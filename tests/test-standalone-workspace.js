@@ -1185,6 +1185,45 @@ testAsync('visible history automatically follows run readiness without replacing
   assert.ok(h.el('history-list').children[0].children[1].children.some(node => node.textContent === 'Jetzt prüfen'));
   assert.equal(h.calls.some(call => call.command === 'continue_history_batch'), false);
 });
+testAsync('expanded current and older runs defer the full result read until the worker has finished delivery', async () => {
+  const reads = [];
+  const h = harness({ invoke(command, args, fallback) {
+    if (command === 'get_document_review_history_summary') {
+      reads.push(args.batchId);
+      return reviewSummary({ reviewable_count: 2, approved_count: 2 });
+    }
+    return fallback();
+  } });
+  await tick();
+  const entry = { batch_id: B, processing_mode: 'markdown-and-anonymize', selected_count: 200, result_count: 150, status: 'processing' };
+  const old = { ...entry, batch_id: A, result_count: 200, status: 'results_available' };
+  h.model.entries = [entry, old];
+  h.model.state = { state: 'processing', batch_id: B, selected_count: 200 };
+  await h.poll();
+  await h.act('nav-history');
+  await toggleHistorySummary(h, B);
+  await toggleHistorySummary(h, A);
+  assert.match(h.el('history-' + B + '-summary').textContent, /nach der laufenden Verarbeitung/u);
+  assert.equal(h.el('history-' + A + '-summary-reload').hidden, true);
+  for (const result_count of [151, 152, 200]) {
+    h.model.entries = [{ ...entry, result_count }, old];
+    await h.poll();
+  }
+  h.model.entries = [{ ...entry, result_count: 200, status: 'export_pending' }, old];
+  h.model.state = { ...h.model.state, state: 'export_pending', delivering: true };
+  await h.poll();
+  await toggleHistorySummary(h, A);
+  assert.deepEqual(reads, []);
+  h.model.state = { ...h.model.state, delivering: false, history_summary_deferred: true };
+  await h.poll();
+  assert.deepEqual(reads, [], 'a terminal snapshot can arrive before the worker exits');
+  h.model.state = { ...h.model.state, history_summary_deferred: false };
+  await h.poll();
+  await tick();
+  assert.deepEqual(reads, [B], 'a stopped delivery is useful and the closed old row stays unread');
+  await h.poll();
+  assert.deepEqual(reads, [B], 'unchanged terminal state does not rescan');
+});
 testAsync('history loads approval metadata only on demand and distinguishes old exports from current approvals', async () => {
   const h = harness({ invoke(command, args, fallback) {
     if (command === 'get_document_review_history_summary') {

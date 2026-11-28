@@ -686,6 +686,24 @@ test('Standalone reports an incomplete visible export instead of a false finishe
   assert.strictEqual(status.export_pending_count, 2);
 });
 
+test('a history summary request cannot take the document lock while a worker is alive (R-043)', () => {
+  let running = true;
+  const historyReads = [];
+  const service = new StandaloneApplicationService({ dependencies: fakeDependencies({
+    localWorkerActive: () => running,
+    documentReviews: { historySummary: id => { historyReads.push(id); return { ok: true }; } }
+  }) });
+  const old = 'a'.repeat(64);
+  assert.equal(service.status().history_summary_deferred, undefined);
+  assert.equal(service.status({ localUi: true }).history_summary_deferred, true);
+  assert.throws(() => service.documentReviewHistorySummary(old), error => error.code === 'STANDALONE_BUSY');
+  assert.deepEqual(historyReads, []);
+  running = false;
+  assert.equal(service.status({ localUi: true }).history_summary_deferred, undefined);
+  assert.deepEqual(service.documentReviewHistorySummary(old), { ok: true });
+  assert.deepEqual(historyReads, [old]);
+});
+
 test('a decided run whose worker still lives is reported as delivering its results (R-040)', () => {
   const batchId = 'a'.repeat(64);
   const decided = { selected_count: 2, completed_count: 2, failed_count: 0, review_count: 0, review_ready: false,

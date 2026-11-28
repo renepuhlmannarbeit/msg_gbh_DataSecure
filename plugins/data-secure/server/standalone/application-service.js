@@ -737,8 +737,9 @@ class StandaloneApplicationService {
     // "preparing" and a continued one as an open delivery, although nothing is
     // being prepared and nothing needs repair yet (R-040). Observation for the
     // local UI only: it neither admits nor refuses any command.
+    const workerActive = this.deps.localWorkerActive?.() === true;
     const delivering = ['preparing', 'export_pending'].includes(state) && currentRunObserved &&
-      latest?.complete === true && (intakePending || this.deps.localWorkerActive?.() === true);
+      latest?.complete === true && (intakePending || workerActive);
     const presentationGeneration = intakeFailure
       ? (intakeFailure.rendered ? null : intakeFailure.generation)
       : currentBatchId || !snapshot
@@ -783,6 +784,7 @@ class StandaloneApplicationService {
       preparing,
       processing,
       ...(delivering ? { delivering: true } : {}),
+      ...(localUi === true && workerActive ? { history_summary_deferred: true } : {}),
       ...(latest?.pause_requested === true ? { pause_requested: true } : {}),
       batch_complete: latest?.complete === true,
       review_required: reviewReady,
@@ -949,7 +951,11 @@ class StandaloneApplicationService {
           item.reason_code === row.reason_code) ? 'ocr_omission' : 'error' })) };
     } catch { return verified; } // unavailable evidence is not a success or OCR choice
   }
-  documentReviewHistorySummary(batchId) { return this.deps.documentReviews.historySummary(batchId); }
+  documentReviewHistorySummary(batchId) {
+    if (this.deps.localWorkerActive?.())
+      throw fixedFailure('STANDALONE_BUSY', 'Der Ergebnisstatus kann nach der laufenden Verarbeitung und Bereitstellung abgeglichen werden.');
+    return this.deps.documentReviews.historySummary(batchId);
+  }
   documentReviewChunk(batchId, documentId, revision, index) { return this.deps.documentReviews.chunk(batchId, documentId, revision, index); }
   documentEntities(batchId, documentId, revision, page) { return this.deps.documentReviews.entities(batchId, documentId, revision, page); }
   decideDocumentReview(batchId, documentId, request) { return this.deps.documentReviews.decide(batchId, documentId, request); }

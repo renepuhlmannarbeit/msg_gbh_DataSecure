@@ -23,6 +23,8 @@
   // The history can show a decided run one status read before the status says
   // so. A run the last status still saw processing is not open for repair either.
   const deliveryOwner = state => state && (delivering(state) || state.state === 'processing') ? state.batch_id || null : null;
+  const runWorking = state => Boolean(state) && (['preparing', 'processing'].includes(state.state) || delivering(state) || state.intake_failure?.worker_active === true);
+  const historySummaryDeferred = state => runWorking(state) || state?.history_summary_deferred === true;
   const reasons = {
     PROCESS_IDENTITY_UNAVAILABLE: 'Der lokale Verarbeitungsprozess konnte nicht eindeutig zugeordnet werden. Der nächste Verarbeitungsschritt wurde vorsichtshalber nicht gestartet. Bitte die Diagnose sichern und den Laufstatus prüfen.',
     PROCESS_IDENTITY_ACCESS_DENIED: 'Das Betriebssystem verweigert die Abfrage zur sicheren Prozesszuordnung. Bitte die Diagnose sichern und mit der IT prüfen; keine Schutzfunktion abschalten.',
@@ -1418,11 +1420,14 @@
     if (!$('file-problems').hidden && problemSignature !== key) { problemSignature = key; problems($('problem-list'), job.batchId); }
     acknowledgeRenderedNotice(state);
   }
-  function historySummary(container, entry, updateAction, hasMainLoader = false) {
+  function historySummary(container, entry, updateAction) {
     const raw = entry.processing_mode === 'markdown-only';
+    // These reads share the worker's native lock even for another run.
+    const deferred = () => historySummaryDeferred(current) || ['preparing', 'processing'].includes(entry.status);
+    const waitingText = 'Der Ergebnisstatus wird nach der laufenden Verarbeitung und Bereitstellung geladen. Der Fortschritt ist bereits sichtbar.';
     const reloadLabel = 'Ergebnisstatus aktualisieren';
     const statusName = 'Ergebnisstatus';
-    const status = element('p', raw
+    const status = element('p', deferred() ? waitingText : raw
       ? 'Optionale Nachkorrekturen und Kopien werden bei Bedarf abgeglichen.' : 'Freigaben und Exportbelege werden bei Bedarf neu abgeglichen.', 'history-meta');
     status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
     const contents = element('div');
@@ -1430,7 +1435,7 @@
     const currentRead = owner => owner && owner.epoch === historySummaryEpoch && owner.connection === connectionEpoch &&
       owner.generation === generation && historySummaryRequests.get(container) === owner.token;
     const load = async () => {
-      if (busy || closed || !(view === 'history' || view === 'details' && runDetails?.batchId === entry.batch_id)) return;
+      if (busy || closed || deferred() || !(view === 'history' || view === 'details' && runDetails?.batchId === entry.batch_id)) return;
       if (currentRead(pendingRead)) return;
       // Closing retires the visible owner, not the physical serialized read.
       // A quick Markdown-details reopen waits for that read to settle before
@@ -1557,15 +1562,15 @@
     };
     const reload = button(raw ? reloadLabel : 'Prüfstatus laden', load);
     reload.id = `history-${entry.batch_id}-summary-reload`;
-    reload.hidden = hasMainLoader;
+    reload.hidden = deferred();
     container.append(status, contents, reload);
     const reset = (message, waitForPending = false) => {
       if (!waitForPending) pendingRead = null;
       loadedRead = null; reloadAfterPending = null;
       historySummaryRequests.delete(container); setControlDisabled(reload, false); container.removeAttribute('aria-busy');
       reload.textContent = reloadLabel;
-      contents.replaceChildren(); status.textContent = message;
-      reload.hidden = updateAction(null) === true;
+      contents.replaceChildren(); status.textContent = deferred() ? waitingText : message;
+      reload.hidden = deferred() || updateAction(null) === true;
     };
     const cancel = () => reset(raw ? 'Kopierstatus geschlossen. Bei Bedarf erneut aktualisieren.'
       : 'Abgleich geschlossen. Bei Bedarf den Ergebnisstatus aktualisieren.', true);
@@ -1680,7 +1685,7 @@
       $('history-status').textContent = data.entries.length ? 'Die letzten 5 Verarbeitungen · neueste zuerst' : 'Keine Verarbeitungen in den letzten 5 Verlaufseinträgen sichtbar.';
       if (data.history_degraded === true) $('history-status').textContent += ' Einige alte Dateistände sind momentan nicht bestätigbar. Die übrigen Laufdaten bleiben sichtbar; es werden keine fehlenden Dateien automatisch neu angelegt.';
       const signature = JSON.stringify([data.entries, job?.batchId || null, reconnecting, contextRequired, detailsBatchId, includeHiddenHistory,
-        deliveryOwner(current)]);
+        deliveryOwner(current), historySummaryDeferred(current)]);
       // Polling must not replace focused controls or expanded file details
       // when the history did not change. Changes retain their explicit state.
       if (signature === historySignature) return;
@@ -2433,7 +2438,6 @@
   // active file is finished, no further file begins, the run stays resumable.
   // A question the user withdraws is told to the shell, so that this request
   // can no longer close the app.
-  const runWorking = state => Boolean(state) && (['preparing', 'processing'].includes(state.state) || delivering(state) || state.intake_failure?.worker_active === true);
   // What this window knows about work that closing would leave without a window.
   function closeQuestion() {
     if (bootstrapFailure) return null; // No core is connected; there is nothing this window could pause.
