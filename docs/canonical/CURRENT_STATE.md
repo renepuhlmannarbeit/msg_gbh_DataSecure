@@ -1,6 +1,16 @@
 # Aktueller Iststand
 
-Stand: 20.11.2026 · 3.2.0-rc179 · Testpakete veröffentlicht
+Stand: 28.11.2026 · 3.2.0-rc179 · Testpakete veröffentlicht
+
+## RC179-Testpakete vom 28.11.2026
+
+[Windows x64, Apple Silicon und Intel](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc179)
+verwenden den Quellcommit `e6ea6159264529516aa404ca6ddc56dd9095e85c` und den Produktfingerprint `629e89f8b3cfc87eeb5e7c3cf7a93381fe700be00971e1fc274bd6c0d6e4be28`.
+R-043 und die drei nachgewiesenen Anonymisierungslücken sind korrigiert.
+Der vollständige Ergebnisabgleich wartet auf das Worker-Ende. Die vorhandenen
+Schutz- und Freigabeprüfungen gelten weiter. Automatisierte Paketprüfungen
+sind bestanden. Die interaktive Desktopabnahme steht aus.
+[Prüfumfang und Downloadbindungen](../RELEASE.md).
 
 ## RC178-Testpakete vom 20.11.2026
 

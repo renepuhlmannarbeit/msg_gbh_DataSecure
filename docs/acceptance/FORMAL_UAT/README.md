@@ -1,12 +1,12 @@
 # Formale N3/N4-Abnahme mit Windows und macOS
 
-Stand: 20.11.2026 · Standalone Windows/macOS RC178 · Linux RC159 · Cowork RC151
+Stand: 28.11.2026 · Standalone Windows/macOS RC179 · Linux RC159 · Cowork RC151
 
 **Aktueller Windows-/Mac-Standalone-Kandidat:** Das
-[RC178-Test-Pre-Release](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc178)
+[RC179-Test-Pre-Release](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc179)
 bindet Windows x64, macOS Apple Silicon und macOS Intel an denselben
 Produktfingerprint. Der Release-Tag verweist auf Quellcommit
-`13ed39ff979a5f5d9bb076d35021164de380b9dd`. Beide Mac-ZIPs und beide DMGs sind
+`e6ea6159264529516aa404ca6ddc56dd9095e85c`. Beide Mac-ZIPs und beide DMGs sind
 Teil derselben Testfreigabe. Der Prüfnachweis im Release dokumentiert die
 automatisierten Paket- und Laufzeittests und ihre jeweiligen Grenzen.
 Für die finale Abnahme auf realen Zielrechnern gilt `USER_PENDING`. Eine neue

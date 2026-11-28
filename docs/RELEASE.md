@@ -1,10 +1,26 @@
 # Release- und Distributionsvertrag
 
-Stand: 06.10.2026 (gebundene Cowork-Buildmetadaten) · 3.2.0-rc179 · Veröffentlichungsnachtrag: 20.11.2026
+Stand: 06.10.2026 (gebundene Cowork-Buildmetadaten) · 3.2.0-rc179 · Veröffentlichungsnachtrag: 28.11.2026
 
-Der aktuelle Quellstand ist RC179-Entwicklungsstand und noch kein neu gebundener Paketkandidat. Die aktuellen Windows- und Mac-Downloads
-gehören zum veröffentlichten RC178. Die interaktive Abnahme bleibt offen.
-Menschliche N3/N4-Produktionsfreigaben bleiben offen.
+Der aktuelle Quellstand ist 3.2.0-rc179. Die aktuellen Windows- und Mac-Downloads
+gehören zum veröffentlichten RC179. Die interaktive Abnahme und die
+menschlichen N3/N4-Produktionsfreigaben bleiben offen.
+
+### RC179 – Standalone Windows sowie macOS ZIP und zusätzlich DMG
+
+Quellcommit `e6ea6159264529516aa404ca6ddc56dd9095e85c` bindet den
+[RC179-Test-Pre-Release](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc179).
+Release-Tag `v3.2.0-rc179`.
+Produktfingerprint `629e89f8b3cfc87eeb5e7c3cf7a93381fe700be00971e1fc274bd6c0d6e4be28`.
+
+RC179 übernimmt den Claude-Reviewstand und die unabhängigen Korrekturen
+am Ergebnisstatus während laufender Verarbeitung und an drei bestätigten
+Namensmustern. Windows x64, Apple Silicon und Intel wurden aus demselben
+Quellstand gebaut. Die Windows-Headless-, Rust-, Konverter- und Paketprüfungen
+sowie die nativen Mac-Consumerprüfungen sind bestanden.
+[Mac-Prüflauf](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/actions/runs/46182461368).
+Die Mac-Pakete sind ad hoc versiegelt. Die interaktive Desktopabnahme steht
+aus. Linux RC159 und Cowork RC151 behalten ihre veröffentlichten Testpakete.
 
 ### RC178 – Standalone Windows sowie macOS ZIP und zusätzlich DMG
 
