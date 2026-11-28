@@ -402,6 +402,50 @@ test('a pending bound content receipt is re-derived from two reads and refuses a
   }
 });
 
+test('the final projection alone refuses a forged, stale or mismatching exported bound receipt (R-042)', () => {
+  // The worker boundary no longer reconciles an exported bound receipt a second time; it relies on
+  // this projection. Real projection, real marker validation, a reader in place of the result files.
+  const { createBatchProgress } = require('../plugins/data-secure/server/gateway/batch-progress');
+  const initial = boundState(3);
+  const written = fixture({ state: initial, publishedPackageRecord: boundReader(initial).read });
+  assert.strictEqual(written.coordinator.writeTerminalEvidence(written.reload()), true);
+  const exported = written.durable();
+  assert.strictEqual(exported.terminal_evidence.status, 'exported');
+  function project(state, change) {
+    const reader = boundReader(initial, change);
+    const progress = createBatchProgress({ deliveryPendingStatus: 'delivery_pending', deferredReviewStatus: 'deferred_review',
+      mappingPendingStatus: 'mapping_pending', observePauseRequested: () => assert.fail('a decided batch observes no pause'),
+      publishedPackageRecord: (item) => reader.read(item.package_id) });
+    return { facts: progress.publicProgress(state), reads: reader.total() };
+  }
+  const genuine = project(exported);
+  assert.strictEqual(genuine.facts.complete, true); assert.strictEqual(genuine.facts.result_grades_verified, true);
+  assert.deepStrictEqual(genuine.facts.result_grade_counts, { complete: 3, usable_with_omissions: 0, not_processed: 0, unavailable: 0 });
+  assert.strictEqual(genuine.reads, 3, 'one read per result');
+  const omitted = releasedDocumentResult({
+    parserWarnings: [], visualResults: [{ status: 'review_required' }], unreviewedVisualCount: 0,
+    imagesRemovedByExplicitRequest: 0
+  });
+  const marker = (change) => { const state = structuredClone(exported); change(state.terminal_evidence, state); return state; };
+  const refused = {
+    'bare forged marker': [marker((value, state) => { state.terminal_evidence = { status: 'exported' }; })],
+    'marker of another receipt id': [marker((value) => { value.receipt_id = 'f'.repeat(32); })],
+    'marker with a foreign record schema': [marker((value) => { value.record.schema = 'datasecure-batch-evidence/2'; })],
+    'marker counts for fewer results': [marker((value) => { value.record.counts = { ...value.record.counts, total: 2, released: 2 };
+      value.record.grade_counts = { ...value.record.grade_counts, complete: 2 }; })],
+    'marker grades differ from the results': [marker((value) => { value.record.grade_counts = { complete: 2, usable_with_omissions: 1, not_processed: 0, unavailable: 0 }; })],
+    'a result changed its grade after the receipt': [exported, (record, packageId) => packageId === initial.items[1].package_id ? { ...record, document_result: omitted } : undefined],
+    'a result is no longer verified': [exported, (_record, packageId) => packageId === initial.items[2].package_id ? { state: 'unsafe', document_result: null } : undefined],
+    'the document control is busy': [exported, () => { throw Object.assign(new Error('STANDALONE_BUSY'), { code: 'STANDALONE_BUSY' }); }]
+  };
+  for (const [name, [state, change]] of Object.entries(refused)) {
+    const { facts } = project(state, change);
+    assert.strictEqual(facts.complete, true, name);
+    assert.strictEqual(facts.result_grades_verified, false, name);
+    assert.deepStrictEqual(facts.result_grade_counts, { complete: 0, usable_with_omissions: 0, not_processed: 0, unavailable: 3 }, name);
+  }
+});
+
 test('a v2 retry re-derives the sealed record and refuses a stale package grade', () => {
   const first = fixture({ state: stateV2(), failAppend: true });
   assert.strictEqual(first.coordinator.reconcileTerminalEvidence(first.reload()), false);
