@@ -1,12 +1,12 @@
 # RC178-Review · Ergebnis und Übergabe an Codex
 
 Gehört zum [Arbeitsauftrag](../AUFTRAG-CLAUDE-RC178-STANDALONE-REVIEW.md).
-Stand 28.11.2026, nach zweiundzwanzig Übergaben; der folgende Absatz nennt sie
+Stand 28.11.2026, nach dreiundzwanzig Übergaben; der folgende Absatz nennt sie
 der Reihe nach. Befunde
 und Annahmen stehen in [BEFUNDE.md](BEFUNDE.md), das Einzelregister in
 [ABDECKUNG.tsv](ABDECKUNG.tsv).
 
-Der Bericht ist über zweiundzwanzig Übergaben gewachsen. Die erste endete mit dem Remote-Stand
+Der Bericht ist über dreiundzwanzig Übergaben gewachsen. Die erste endete mit dem Remote-Stand
 `d07bfced` (geprüfter Code `e1afef0f`). Danach hat der Anwender beauftragt,
 die offenen Befunde zu beheben und erneut zu prüfen. Die zweite Runde umfasst
 20 Codecommits bis `a0d3e340`. Eine dritte Prüfung vor der Übergabe hat in
@@ -85,10 +85,15 @@ echten App gemessen worden; am Produkt ist dabei nichts geändert; dieser
 Stand wurde als `d74f19f7` übergeben. Danach hat der Anwender Schritt 1
 des Vorschlags beauftragt: die Commits `ad621ae6` und `1b4382c7`, dazu
 `32536bd2` (Tests) und `d6d24ce4` (Dokument); dieser Stand wurde als
-`ea7711ee` übergeben. Zuletzt hat der Anwender gefragt, ob ein größerer Umbau
+`ea7711ee` übergeben. Danach hat der Anwender gefragt, ob ein größerer Umbau
 des Laufendes sinnvoll ist; dazu gibt es eine Entscheidungsvorlage mit
-Messung bei 200 Dateien, am Produkt ist nichts geändert. Dieser Bericht
-beschreibt weiter den Endstand `d6d24ce4`.
+Messung bei 200 Dateien, am Produkt wurde dabei nichts geändert; dieser
+Stand wurde als `442daf79` übergeben. Zuletzt hat der Anwender Stufe 1 der
+Vorlage beauftragt: die Commits `7022bede` (Produktcode), `df160cf3` (Test)
+und `c8d51618` (Dokument). Dabei kam der neue Befund R-043 hinzu. Am Abend
+hat der Anwender das Testen beendet und die Übergabe an Codex verlangt; der
+Abschnitt „Auftrag und tatsächlicher Umfang“ fasst dafür den ganzen Review
+zusammen. Dieser Bericht beschreibt den Endstand `c8d51618`.
 
 ## Identität und Umfang
 
@@ -98,14 +103,118 @@ beschreibt weiter den Endstand `d6d24ce4`.
 | GitHub-Arbeitsbranch | [`claude/rc178-standalone-review`](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/tree/claude/rc178-standalone-review) |
 | Eingefrorener Einstieg | `e88f1b8d100421017fb3909d77e338fd25c1b421` (`origin/codex/rc178-claude-review-handoff`) |
 | RC178-Produktbaseline | `v3.2.0-rc178` → `13ed39ff979a5f5d9bb076d35021164de380b9dd`, Fingerprint `b18ce3565265ad0a7d5fff7cb6112ea050cb853c3c62f5a9b6512ca01c824655` (nachgerechnet, 400 Quellinputs) |
-| Geprüfter Produktstand | `d6d24ce45f792b5a9a6606ade3fe0e17e884ee2d` (seit der zwanzigsten Übergabe die Statusabfrage im Core an zwei Stellen, zwei Testdateien und ein Dokument; kein Rust-Code). Fingerprint `2b4100836af6278eb7ef54a22c46cf454d38ccb6b771618db789b2b87fe838f3`. Alle späteren Commits ändern nur `tasks/rc178-claude-review/`. Stand der neunzehnten und zwanzigsten Übergabe: `8369f727`, Fingerprint `d5e7df68…`; der siebzehnten und achtzehnten: `e89069eb`, Fingerprint `c92aba02…`; der fünfzehnten und sechzehnten: `8a167b09`, Fingerprint `d9999cb0…`; der vierzehnten: `3b85e395`, Fingerprint `4b88b0db…`; der dreizehnten: `d474a579`, Fingerprint `6ba59a6f…`; der elften und zwölften: `1d908311`, Fingerprint `383aa344…`; der zehnten: `0bd5e26f`, Fingerprint `5c873336…`; der neunten: `1c8e971c`, Fingerprint `b8ea7acd…`; der achten: `33595449`, Fingerprint `46dd498f…`; der siebten: `2ce74b9f`, Fingerprint `ebc54e3c…`; der sechsten: `e66bab8f`, Fingerprint `bac4432a…`; der fünften: `0f35696e`, Fingerprint `9fe7076e…`; der vierten: `0b99529c`, Fingerprint `b4466f2a…`; der dritten: `ebe526ec`, Fingerprint `043e3b81…`; der zweiten: `ffab4fa7`, Fingerprint `1803bce7…`; der ersten: `e1afef0f`, Fingerprint `5496fabe…`. |
+| Geprüfter Produktstand | `c8d516183f9aaaad5d8d0ee16ca761c4239ba0e7` (seit der zweiundzwanzigsten Übergabe drei Dateien des Core zum Laufende, vier Testdateien und ein Dokument; kein Rust-Code). Fingerprint `53e79e2ad7deab3d1d559ace49a071b9007275de1dc3b46984845ff50b9d8d2d`. Alle späteren Commits ändern nur `tasks/rc178-claude-review/`. Stand der einundzwanzigsten und zweiundzwanzigsten Übergabe: `d6d24ce4`, Fingerprint `2b410083…`; der neunzehnten und zwanzigsten: `8369f727`, Fingerprint `d5e7df68…`; der siebzehnten und achtzehnten: `e89069eb`, Fingerprint `c92aba02…`; der fünfzehnten und sechzehnten: `8a167b09`, Fingerprint `d9999cb0…`; der vierzehnten: `3b85e395`, Fingerprint `4b88b0db…`; der dreizehnten: `d474a579`, Fingerprint `6ba59a6f…`; der elften und zwölften: `1d908311`, Fingerprint `383aa344…`; der zehnten: `0bd5e26f`, Fingerprint `5c873336…`; der neunten: `1c8e971c`, Fingerprint `b8ea7acd…`; der achten: `33595449`, Fingerprint `46dd498f…`; der siebten: `2ce74b9f`, Fingerprint `ebc54e3c…`; der sechsten: `e66bab8f`, Fingerprint `bac4432a…`; der fünften: `0f35696e`, Fingerprint `9fe7076e…`; der vierten: `0b99529c`, Fingerprint `b4466f2a…`; der dritten: `ebe526ec`, Fingerprint `043e3b81…`; der zweiten: `ffab4fa7`, Fingerprint `1803bce7…`; der ersten: `e1afef0f`, Fingerprint `5496fabe…`. |
 | Prüfumgebung | Claude Fable 5.2 (`claude-fable-5-2`) in Claude Code; Windows 11 Pro 10.0.26300 x64; Node 22.23.2 für alle Tests (Host-Node 24.18.0), npm 11.16.0, cargo/rustc 1.98.1, MSVC mit SDK 10.0.26100.0, WebView2 158.0.4370.45 (bis zur dreizehnten Übergabe 158.0.4370.33), Claude CLI 2.1.280 |
 | Verfügbare Zielplattformen | Nur Windows x64. Kein Mac, kein Xcode, kein iOS-Simulator. |
-| Abdeckung | 5 139 erfasste Einheiten in 346 Dateien: 58 `GEPRÜFT`, 2 134 `TEILGEPRÜFT`, 2 947 `OFFEN`; dazu 14 Dateigruppen (6 `TEILGEPRÜFT`, 2 `OFFEN`, 6 `AUSGENOMMEN`). Zahlen je Prüfdimension unten. |
+| Abdeckung | 5 141 erfasste Einheiten in 346 Dateien: 63 `GEPRÜFT`, 2 132 `TEILGEPRÜFT`, 2 946 `OFFEN`; dazu 14 Dateigruppen (6 `TEILGEPRÜFT`, 2 `OFFEN`, 6 `AUSGENOMMEN`). Zahlen je Prüfdimension unten. |
 
 Die Versionskennung `3.2.0-rc178` wurde nicht geändert. Der Stand ist kein
 Release; ein daraus gebautes Paket trägt dieselbe Versionsnummer wie RC178,
-aber den Build-Fingerprint `2b410083…`.
+aber den Build-Fingerprint `53e79e2a…`.
+
+## Auftrag und tatsächlicher Umfang · Übersicht für Codex
+
+Der [Arbeitsauftrag](../AUFTRAG-CLAUDE-RC178-STANDALONE-REVIEW.md) von Codex
+war mit der ersten Übergabe erfüllt, soweit die Umgebung reichte. Alles
+danach hat der Anwender im Gespräch einzeln beauftragt oder entschieden.
+Dieser Abschnitt trennt beides, damit das Review nicht den ganzen Bericht
+lesen muss, um den Umfang zu kennen.
+
+### Umfang in Zahlen
+
+- **Commits:** 137 vom Einstieg `e88f1b8d` bis zum Produktstand `c8d51618`,
+  davon 46 nur am Bericht unter `tasks/rc178-claude-review/`. Vom 23. bis
+  28.11.2026.
+- **Geänderter Produktcode gegenüber dem Einstieg:** 20 Dateien im Core
+  (`plugins/data-secure/server`, +916/−98 Zeilen), 12 der Oberfläche
+  (+438/−1 682, davon 1 558 Zeilen entfernte frühere Oberfläche), 16 der
+  Rust-Hülle samt erzeugter Schemas (+960/−25), 3 Skripte, 1 Workflow,
+  dazu `CLAUDE.md`, `package.json` und zwei Begleitdokumente der App.
+- **Tests und Dokumente:** 42 Testdateien (+3 613/−2 031), 13 Dokumente
+  (+661/−15).
+- **Befunde:** 43 (R-001 bis R-043): 28 behoben, 9 teilweise behoben, 1
+  gelindert (R-042), 1 nach Entscheidung belassen (R-038), 1 Hypothese
+  (R-022), 3 offen (R-006, R-015, R-043). 81 festgehaltene Annahmen, davon
+  die widerlegten jeweils benannt.
+- **Versionskennung:** unverändert `3.2.0-rc178`. Kein Release, kein Merge
+  nach `main`, kein Eingriff am Tag, keine GitHub Actions gestartet.
+
+### Der ursprüngliche Auftrag und wo er im Bericht steht
+
+| Phase des Auftrags | Geliefert | Grenze |
+| --- | --- | --- |
+| A · Analyse vor Produktänderungen | Nutzerablauf, Inventar und Einzelregister ([ABDECKUNG.tsv](ABDECKUNG.tsv)), Baseline-Tests, Befundliste R-001 bis R-025 und Plan vor der ersten Änderung ([BEFUNDE.md](BEFUNDE.md), „Plan vor der Umsetzung“) | Rund 57 % der Einheiten im Register sind `OFFEN`, 41 % `TEILGEPRÜFT`; ein Einzelurteil haben nur die als `GEPRÜFT` geführten. Der Auftrag verlangte jede Einheit; das ist nicht erreicht. |
+| A · iOS-Entscheidungsnachweis | Abschnitt „Entscheidung zu iOS“ | Nur aus Quelltext und Plattformdokumentation; kein Simulator, kein Gerät. |
+| B · Gegenprüfung | Unabhängige Read-only-Prüfungen zu den substanziellen Änderungen; ihre Urteile und die nicht bestandenen Fassungen stehen je Runde in BEFUNDE.md | Die Prüfer haben gelesen, nicht ausgeführt. |
+| C · Umsetzung | Erste Runde: Abschnitt „Ergebnis auf einen Blick“, Punkt 1; Tabelle „Änderungen je Thema“ | — |
+| D · Verifikation | Tabelle „Tests und Nachweise“, je Stand mit Befehl und Ergebnis | Nur Windows x64. |
+| E · Push und Übergabe | dieser Bericht, Übergabenachricht am Ende | — |
+| Priorität Mac und iOS | Abschnitte „Mac-Status“ und „Entscheidung zu iOS“ | **Kein Mac, kein Xcode, kein iOS-Simulator verfügbar.** Der Auftrag nannte den Mac-Client als Priorität; geprüft ist er nur am Quelltext. Der geänderte Stand ist für macOS weder übersetzt noch auf einem Runner gelaufen (keine Actions gestartet). Alle nativen Beobachtungen stammen von Windows. |
+
+### Über den Auftrag hinaus, jeweils auf Anweisung oder Entscheidung des Anwenders
+
+| Übergabe | Anlass | Was dazukam | Produktcommits |
+| --- | --- | --- | --- |
+| 2 | Offene Befunde beheben und erneut prüfen | Zweite Runde und dritte Prüfung; dabei R-026 und R-027 gefunden | 27 Commits bis `ffab4fa7` |
+| 3 | R-027 beheben | Zugangsdaten hinter einem Label mitten in der Zeile | `283e6ed9`, `ebe526ec` |
+| 4, 5 | App bauen, starten, bedienen; Beobachtungen beheben | Erste Läufe in der echten Windows-App. R-028 bis R-030 (Startprobe, belegter Datenordner). R-031: WebView2 baute Verbindungen zu Microsoft auf; abgestellt und als Prüfung in den Release-Workflow eingetragen | `dbf98cbf` bis `0b99529c`, `1c3f36af`, `56d7c744`, `e881cc9c`, `0f35696e` |
+| 6 | Offene Punkte erledigen | Zähltexte, Härtung der Startprobe, Testbindungen. R-032 gefunden: Schließen beendete einen laufenden Stapel nicht | `cebc39a0` bis `e66bab8f` |
+| 7 | **Entscheidung:** Schließen pausiert mit Rückfrage (DS-110, Präzisierung 25.11.) | Rückfrage beim Schließen in Hülle und Oberfläche | `5f670a20`, `2ce74b9f` |
+| 8 bis 10 | Alles Erledigbare; Erkennungslücken | R-033: Aus Word blieben Telefonnummern und Namen im freigegebenen Markdown. Drei Erweiterungen des Datenschutzkerns, jede mit Vergleichslauf alt gegen neu | `d41a042b` bis `33595449`, `1c8e971c`, `0bd5e26f` |
+| 11 bis 13 | **Entscheidung:** frühere Oberfläche entfernen; 52 entfallene Tests einzeln abgleichen | `app.js`, `index.html`, `styles.css` entfernt; [ABGLEICH-ALTE-OBERFLAECHE.md](ABGLEICH-ALTE-OBERFLAECHE.md); R-035, R-036 gefunden und behoben | `8cf5dd93`, `1d908311`, `d474a579` |
+| 14, 15 | Nachprüfung; **Entscheidung:** Netzordner bleibt abgelehnt, wird erklärt (R-038) | Geführte Prüfung nativ bedient, Tests nachgezogen, Meldung zum Netzlaufwerk | `6e10ac80`, `3b85e395`, `8a167b09` |
+| 16, 17 | R-037 klären | R-039 gefunden und behoben: Die Sperre der Dokumentkontrolle konnte hängen bleiben und einen Stapel anhalten | `8ff4979a`, `e89069eb` |
+| 18, 19 | Laufende und Stapelsperre prüfen | R-040 (Anzeige der Bereitstellung), R-041 (Stapelsperre gab nach 185 ms auf), beide behoben; R-042 gefunden | `2795fa32`, `8399045b`, `8369f727` |
+| 20 bis 22 | Vorschlag, Schritt 1, Entscheidungsvorlage zu R-042 | Ursache gemessen; Statusabfrage von der Sperre gelöst; Vorlage mit Messung an der Produktgrenze (200 Dateien) und zwei Fachprüfern | `ad621ae6`, `1b4382c7`, `32536bd2`, `d6d24ce4` |
+| 23 | „Ja, Stufe 1“ | Laufende liest jedes Ergebnis dreimal statt siebenmal; R-043 gefunden, offen | `7022bede`, `df160cf3`, `c8d51618` |
+
+### Entscheidungen des Anwenders, die das Produkt geändert haben
+
+- **Schließen bei laufendem Stapel** pausiert an der Dateigrenze, mit
+  Rückfrage (`docs/canonical/DECISIONS.md`, Präzisierung DS-110 vom
+  25.11.2026; R-032).
+- **Die frühere Oberfläche ist entfernt** (R-019, R-034); 52 Tests entfielen
+  mit ihr, 29 ihrer Verhalten sind an der geladenen Oberfläche nur zum Teil
+  neu geprüft.
+- **Ein Ergebnisordner im Netzwerk bleibt abgelehnt** und wird verständlich
+  erklärt (R-038).
+- **Die Statusabfrage braucht die Betriebssystemsperre nicht mehr** für
+  einen entschiedenen Lauf und während einer Verarbeitung (R-042, Schritt 1).
+- **Das Laufende prüft jedes Ergebnis seltener** (R-042, Stufe 1). Die
+  Änderung nimmt Wiederholungen einer Schutzprüfung zurück, nicht die
+  Prüfung selbst. Bitte zuerst ansehen.
+
+### Was das Review von Codex zuerst wissen sollte
+
+1. **Reihenfolge:** Die Übergabenachricht am Ende zählt alle Änderungen auf,
+   die jüngste zuerst, jeweils mit Datei, Funktion, Test und offenen Fragen.
+2. **Größtes Risiko im Diff:** der Datenschutzkern (`privacy/engine.js`,
+   `privacy/structured.js`, `privacy/person-ambiguities.js`; R-001, R-002,
+   R-017, R-026, R-027, R-033). Mehrere meiner Fassungen haben die
+   Gegenprüfung erst im zweiten oder dritten Anlauf bestanden; Tests und
+   Suite haben zwei echte Lecks nicht gezeigt, ein Vergleichslauf alt gegen
+   neu schon. Bitte mit eigenem Korpus gegenprüfen.
+3. **Nur unter Windows ausgeführt:** die Rust-Hülle (Rückfrage beim
+   Schließen, belegter Datenordner, WebView2-Schalter) und alle
+   Sperrpfade. Die macOS-Zweige sind nicht übersetzt.
+4. **Vier Commit-Nachrichten nennen einen falschen Backlogposten, zwei sind
+   ungenau** (`ad621ae6`: „still refuses every mutation“; `7022bede`:
+   „twice instead of seven times“, richtig dreimal). Die Historie ist nicht
+   umgeschrieben; maßgeblich sind dieser Bericht und
+   `docs/canonical/TRACEABILITY.md`.
+5. **Offen und nicht angefasst:** R-043 (neu), R-006, R-015, Stufe 2 zu
+   R-042, die Reste von R-039 bis R-041, macOS und iOS.
+6. **Keine menschliche Abnahme:** Alle Läufe in der echten App sind eigene
+   Beobachtungen über die Automationsschnittstelle, auf einem Rechner, den
+   der Anwender nebenher benutzt hat. E1 bis E3 bleiben offen.
+7. **Nachprüfen ohne diese Sitzung:** Befehle je Stand in „Tests und
+   Nachweise“. Ein frischer Checkout bringt die Voraussetzungen der Suite
+   nicht mit; sie stehen seit diesem Review in `docs/TESTING.md`
+   (Abhängigkeiten der vier Pilotordner unter `native/`, Node 22.23.2 vorn
+   im Pfad, OCR-Modelle, lokal gebaute Sperre, Laufzeitziel, vorbereitete
+   Standalone-Laufzeit). Danach `npm run test:product:headless` (rund 50
+   Minuten), `npm run test:docs` und `git diff --check e88f1b8d HEAD`; für
+   das Paket die fünf Befehle der Zeile „Windows x64 Paket, Endstand“.
 
 ## Ergebnis auf einen Blick
 
@@ -761,7 +870,7 @@ aber den Build-Fingerprint `2b410083…`.
       Laufende. Der Vertrag sagt „jedes Paket einmal vollständig prüfen“
       (`contracts/RESULT_GRADES_V1.md:88-100`); der Standalone-Pfad liest
       dafür dreimal voll und davor und danach weitere Male.
-    - **Stufe 1, klein (Varianten A und E):** die doppelten Durchgänge
+    - **Stufe 1, klein (Varianten A und E; inzwischen umgesetzt, Punkt 21):** die doppelten Durchgänge
       zurückbauen. Gerechnet bei 200 Dateien rund 100 statt 175 Sekunden
       gesperrt.
     - **Stufe 2, mittel (Variante B):** ein Durchgang nimmt die
@@ -782,7 +891,55 @@ aber den Build-Fingerprint `2b410083…`.
       80 und 200).
     - **Nicht geprüft:** andere Formate, Texterkennung, macOS; die Wirkung
       der Stufen ist bis auf den Durchgang selbst gerechnet.
-21. **Für Codex zuerst** – siehe Übergabenachricht am Ende.
+21. **R-042, Stufe 1 umgesetzt am 28.11. abends; neuer Befund R-043**
+    (Einzelheiten in BEFUNDE.md, Abschnitt „Nachtrag vom 28.11. abends ·
+    R-042, Stufe 1 umgesetzt und gemessen; R-043 neu“). Auftrag des
+    Anwenders: „Ja, Stufe 1“. Commits `7022bede` (Produktcode, Tests,
+    Dokument), `df160cf3` (Test) und `c8d51618` (Dokument).
+    - **Was geändert ist:** Am Ende eines Anonymisierungslaufs im Standalone
+      wird jedes Ergebnis dreimal statt siebenmal gelesen: zweimal für den
+      Abschlussnachweis, einmal für die abschließende Projektion
+      (`gateway/batch-terminal-evidence.js`, `gateway/batch-delivery.js`,
+      `gateway/batch-executor-runner.js`).
+    - **Gemessen bei 200 Dateien, in der echten App:** Sperre 94 statt 175
+      Sekunden am Stück belegt; von der letzten Datei bis zu den Ergebnissen
+      4 Minuten 29 Sekunden statt 7 Minuten 21 Sekunden; keine gescheiterte
+      Statusabfrage.
+    - **Gemessen bei 40 Dateien:** Sperre 20,6 statt rund 36 Sekunden
+      belegt; Ergebnisse 29 Sekunden früher. Nach Pause und Fortsetzen 35
+      Sekunden früher fertig.
+    - **Abschlussnachweis alt gegen neu:** inhaltlich derselbe Eintrag, auch
+      nach Pause und Fortsetzen.
+    - **Unverändert:** die Einzelprüfung je Datei vor der Freigabe, der
+      Export, alle anderen Stapel, das Plugin.
+    - **Unabhängig gegengeprüft, nur lesend, zwei Prüfer:** kein Blocker.
+      Zwei Nachbesserungen (ein Test, eine genauere Formulierung im
+      Dokument), vier Punkte als Grenze festgehalten.
+    - **In Kauf genommen:** Ein Ergebnis, das nur während der früheren
+      mittleren Lesung abwich, fällt nicht mehr auf. Eine liegen gebliebene
+      Ausgangsdatei des Nachweises räumt erst der nächste Wiederanlauf auf.
+    - **Eigener Fehler:** Die Überschrift von `7022bede` sagt „zweimal statt
+      siebenmal“; richtig ist dreimal.
+    - **Neuer Befund R-043, offen, unabhängig von der Änderung:** Mit
+      aufgeklappten Laufdetails eines laufenden großen Anonymisierungslaufs
+      hält jede Abfrage des Ergebnisstatus die Sperre sekundenlang.
+      - **Bremswirkung, zwei von zwei gezielten Läufen:** 14 statt 9
+        Sekunden je Datei bei 80 Dateien, 19,5 statt 9,6 bei 200.
+      - **Stopp, zwei von drei Läufen mit 200 Dateien:** einmal in der
+        Verarbeitung bei 186 von 200, einmal in der Bereitstellung mit 5
+        von 200 Dateien im Ergebnisordner. Dort antwortete der Core danach
+        zwei Minuten nicht und wurde von der Hülle neu gestartet.
+      - **Wiederaufnahme:** Nach Neustart der App stellte „Bereitstellung
+        erneut prüfen“ alle 200 Ergebnisse bereit.
+      - **Herkunft:** Der Code ist seit RC178 unverändert; kein Fehler aus
+        diesem Review. Nichts geändert, Entscheidung des Anwenders.
+    - **Ende des Testens auf Anweisung des Anwenders.** Danach liefen nur
+      noch die vom Auftrag verlangten Abschlussprüfungen. Der Rechner
+      wurde während aller Läufe nebenher benutzt; Sekundenwerte sind als
+      Vergleich alt gegen neu zu lesen.
+    - **Nicht geprüft:** andere Formate, Texterkennung, die geführte
+      Prüfung, macOS. Stufe 2 (gebündelter Durchgang) ist offen.
+22. **Für Codex zuerst** – siehe Übergabenachricht am Ende.
 
 ## Änderungen je Thema
 
@@ -906,6 +1063,8 @@ Runden vom 25.11. abends bis zur vierzehnten Übergabe (BEFUNDE.md, Abschnitte z
 | `ad621ae6` | R-042 | `gateway/batch-progress.js` (`publicProgress`): Die Pausenmarke wird nur noch gelesen, solange der Stapel nicht vollständig entschieden ist. `docs/canonical/TRACEABILITY.md`. | `tests/test-standalone-pause-control.js` (32, zwei neu, der zweite aus `32536bd2`); native Sperrprüfung der Pause; drei native Läufe | Core, beide Produkte laden die Datei; die Stelle wirkt nur für Standalone-Stapel. Nur unter Windows ausgeführt. |
 | `1b4382c7` | R-042 | `standalone/application-service.js` (`observeIntakePending`): Die Statusabfrage liest die Reservierung der Dateiannahme nicht, solange ein Stapel verarbeitet wird, und wiederholt sonst einen abgelehnten Zugriff bis zu einer halben Sekunde. `docs/canonical/TRACEABILITY.md`. | `tests/test-standalone.js` (93, einer neu, erweitert in `32536bd2`); zwei native Läufe, ein Vergleichslauf am alten Paket | Nur Standalone, alle Ziele; belegt meldet die Sperre nur mit nativer Sperre (Windows und macOS). Nur unter Windows ausgeführt. |
 | `32536bd2`, `d6d24ce4` | R-042 | Nur Tests und `docs/canonical/TRACEABILITY.md`, nach der unabhängigen Gegenprüfung: Die Tests vergleichen den ganzen Ausgang mit und ohne die beiden ausgelassenen Lesevorgänge; das Dokument sagt genau, was eine beschädigte Pausenmarke weiter sperrt und was weiterhin scheitert. Kein Produktcode. | die beiden Testdateien selbst | — |
+| `7022bede` | R-042 | `gateway/batch-terminal-evidence.js` (`captureIdentities`, `capturedResolver`, `createBoundRecord`, `existingIdentitiesRemainStable`), `gateway/batch-delivery.js` (`finishLocalDelivery`), `gateway/batch-executor-runner.js` (Ende von `runLocalBatchExecutor`, `boundContentAnonymization`): Für Anonymisierungsstapel mit Inhaltsoptionen wird am Laufende jedes Ergebnis dreimal statt siebenmal gelesen. `docs/canonical/TRACEABILITY.md`. | `tests/test-batch-terminal-evidence.js` (19, vier neu, der vierte aus `df160cf3`), `tests/test-batch-delivery.js` (24, einer neu), `tests/test-batch-executor-runner.js` (16, einer neu); vier native Sperrprüfungen; sieben Läufe (zwei mit 40, zwei mit 80, drei mit 200 Dateien) und ein Neustart, ein Vergleichslauf am alten Paket; Abschlussnachweise alt gegen neu verglichen | Core; die drei Dateien lädt auch das Plugin, die geänderten Stellen wirken nur für Standalone-Stapel. Nur unter Windows ausgeführt. |
+| `df160cf3`, `c8d51618` | R-042 | Nur ein Test und `docs/canonical/TRACEABILITY.md`, nach der unabhängigen Gegenprüfung: Der Test zeigt mit der echten Projektion, dass ein gefälschter, veralteter oder abweichender Nachweis nicht als geprüft gemeldet wird; das Dokument nennt die Zahl der Lesungen genau und sagt, was der Rückbau aufgibt. Kein Produktcode. | die Testdatei selbst | — |
 
 Nicht umgesetzt und begründet (Einzelheiten in BEFUNDE.md, „Entscheidungen je
 Befund“):
@@ -959,14 +1118,19 @@ Befund“):
 - **Tests der geladenen Oberfläche** – 29 der 52 Verhalten aus dem Abgleich
   sind nur zum Teil geprüft (ABGLEICH-ALTE-OBERFLAECHE.md); nicht
   nachgezogen.
-- **R-042, Rest** – Die Betriebssystemsperre bleibt am Ende eines
-  Anonymisierungslaufs rund 0,87 Sekunden je Datei belegt. Eine
-  Statusabfrage scheitert dort weiterhin nach fünf Sekunden; nach Pause
-  und Fortsetzen kommen in der Bereitstellung vier kurze dazu. Schritt 2
-  des Vorschlags (zwei statt vier Prüfdurchgänge, Punkt 18) ist nicht
-  umgesetzt. Bei 200 Dateien gemessen: 175 Sekunden gesperrt, 7 Minuten 21
-  Sekunden bis zu den Ergebnissen. Die Entscheidungsvorlage (Punkt 20)
-  empfiehlt zwei begrenzte Stufen statt eines großen Umbaus. Entscheidung.
+- **R-043** – Offene Laufdetails eines laufenden großen
+  Anonymisierungslaufs bremsen ihn auf rund die halbe Geschwindigkeit und
+  können ihn stoppen, in der Verarbeitung oder in der Bereitstellung
+  (Punkt 21). Nichts geändert. Der kleinste Eingriff wäre, den
+  Ergebnisstatus eines noch laufenden Laufs nicht bei jedem Neuaufbau des
+  Verlaufs neu zu laden. Entscheidung.
+- **R-042, Rest** – Seit Stufe 1 (Punkt 21) liest das Laufende jedes
+  Ergebnis dreimal statt siebenmal. Die Betriebssystemsperre bleibt dort
+  trotzdem am Stück belegt, bei 200 Dateien 94 Sekunden und weitere 34 in
+  der Bereitstellung. Eine Statusabfrage kann am Beginn der Strecke weiter
+  scheitern; nach Pause und Fortsetzen scheitern in der Bereitstellung
+  vier kurze. Stufe 2 der Entscheidungsvorlage (ein gebündelter Durchgang,
+  Punkt 20) ist nicht umgesetzt. Entscheidung.
 - **R-040, Rest** – Der Core weiß nicht, zu welchem Lauf ein lebender
   Arbeitsprozess gehört, und kennt nach einem Neustart der App keinen
   mehr. In beiden Fällen kann die Anzeige der Bereitstellung fehlen oder
@@ -988,8 +1152,9 @@ Befund“):
 ## Tests und Nachweise
 
 Alle Läufe auf Windows 11 x64 mit Node 22.23.2. Logs liegen lokal. Die
-ersten Zeilen gelten der zweiundzwanzigsten Übergabe (Messung ohne Änderung
-am Produkt), die nächsten dem Endstand `d6d24ce4`, dann der zwanzigsten
+ersten Zeilen gelten dem Endstand `c8d51618`, die nächsten der
+zweiundzwanzigsten Übergabe (Messung ohne Änderung am Produkt) und dem Stand
+`d6d24ce4` der einundzwanzigsten, dann der zwanzigsten
 Übergabe (Messung ohne Änderung am Produkt) und dem Stand `8369f727` der
 neunzehnten, dann der achtzehnten
 Übergabe (Prüfung ohne Änderung am Produkt) und dem Stand `e89069eb` der
@@ -999,22 +1164,33 @@ Produktstand (`1d908311`); die zwölfte hat nur den Bericht ergänzt.
 
 | Bereich | Exakter Befehl und Teststand | Umgebung und Architektur | Ergebnis und Exitcode | Beobachtung |
 | --- | --- | --- | --- | --- |
+| Headless, Endstand | `npm run test:product:headless` auf `c8d51618` | Windows x64 | `PASS`, 0 | „Product headless suite passed (366 headless files, no native GUI executed).“ 18:12 bis 19:03 Uhr am 28.11., im ersten vollständigen Lauf auf diesem Stand. Einen Start eine halbe Minute davor habe ich angehalten, weil er mit Node 24 statt Node 22.23.2 lief. Auf `7022bede` und `df160cf3` ist die Suite nicht gelaufen. |
+| Rust / Clippy, Endstand | nicht erneut ausgeführt | — | — | Rust-Quellen sind seit `927fb3bd` unverändert; zuletzt am Stand `1d908311` ausgeführt (339 bestanden). Der Release-Build mit `--locked` ist für das Paket dieser Runde neu gelaufen. |
+| Datenschutzkern und Konverter, Endstand | nicht erneut ausgeführt | — | — | Im Core sind seit `d6d24ce4` nur `gateway/batch-terminal-evidence.js`, `gateway/batch-delivery.js` und `gateway/batch-executor-runner.js` geändert (`git diff --stat d6d24ce4 c8d51618 -- plugins native apps`); Datenschutzkern und Konverter sind unverändert. Statt eines Vergleichslaufs am Kern: Abschlussnachweise alt gegen neu aus drei nativen Läufen verglichen, inhaltlich gleich. |
+| Gezielt, Endstand | `tests/test-batch-terminal-evidence.js` (19, vier neu), `tests/test-batch-delivery.js` (24, einer neu), `tests/test-batch-executor-runner.js` (16, einer neu), `tests/test-batch-local-delivery-diagnostics.js` (19), `tests/test-batch-evidence.js` (20), `tests/test-standalone-anonymized-artifact.js` (38), `tests/test-batch-recovery.js` (36), `tests/test-batch-processing-composition.js` (14), `tests/test-batch-executor-boundaries.js` (23), `tests/test-standalone-continuation.js` (30), `tests/test-batch-session.js` (72), `tests/test-batch-item-processor.js` (27), `tests/test-batch-processing-orchestrator.js` (15), `tests/test-batch-review-orchestrator.js` (47), `tests/test-standalone.js` (93), `tests/test-standalone-history.js`, `tests/test-standalone-sidecar.js`, `tests/test-batch-user-status.js` (11), `tests/test-batch-result-projection.js` (6), `tests/test-markdown-batch-export.js` (22), `tests/test-test-path-separation.js` (18) | Windows x64 | je `PASS`, 0 | Fünf der sechs neuen Tests schlagen am Code von `442daf79` fehl; der sechste (abschließende Projektion) besteht an beiden Ständen und hält die Eigenschaft fest, auf die sich der Rückbau stützt. `tests/test-batch-local-delivery-diagnostics.js` brauchte die neue Abhängigkeit `core/content-options` in seiner Liste erlaubter Module. |
+| Native Sperrprüfungen, Endstand | `node tests/test-native-ownership-guard.js <build-manifest>`, `tests/test-native-ownership-integration.js`, `tests/test-native-ownership-epoch-release.js`, `tests/test-native-standalone-pause-control.js` (dieselbe Angabe) | Windows x64, lokal gebaute Sperre `6d851daf…` | je `PASS`, 0 | 114, 261 und 280 Prüfungen; die Pausenprüfung mit 25 Proben. Am Stand `7022bede` ausgeführt; die beiden späteren Commits ändern nur einen Test und ein Dokument. Die Profile `native-lease-finish` und `native-processing-admission` nicht ausgeführt; ihr Code ist unverändert. |
+| Dokumentation, Endstand | `npm run test:docs` auf `c8d51618` | Windows x64 | `PASS`, 0 | Fünf Testdateien bestanden (31, 3, 6, 5 und 3 Tests); nach dem Berichtscommit wiederholt. |
+| Windows x64 Paket, Endstand | `node scripts/prepare-standalone-runtime.mjs`, `cargo build --release --locked`, `node scripts/build-standalone-package.mjs`, `node scripts/verify-standalone-package.mjs`, `node tests/test-standalone-package-smoke.mjs` auf `7022bede` | Windows x64 | je `PASS`, 0 | Die Commits `df160cf3` und `c8d51618` ändern nur einen Test und ein Dokument; der Build-Fingerprint ist derselbe. Paket `b8f7b0711c33249674e7bf18e0b467016f2816749464f5ce1e49145102954ba1`, 113 622 136 Bytes, 1 203 Einträge, Build `53e79e2a`. |
+| Windows x64 Start mit Außenverbindungsprüfung, Endstand | `tests/manual/standalone-native-windows-launch.ps1 -Archive … -AssertReviewWindow -AssertWorkspace -AssertNoListeners -AssertNoOutbound -EmitEvidence` gegen das Paket `b8f7b071…` | Windows x64, isoliertes Profil | `PASS`, 0 | Start 1 701 ms; 76 652 ms beobachtet, 4 848 Stichproben, 0 Verbindungen, 0 TCP-Listener, 0 UDP-Endpunkte, 10 Prozesse. |
+| Windows x64 Oberfläche, Endstand | eigene Mess- und Startskripte, Bedienung per Windows-UI-Automation; sieben Läufe (zwei mit 40, zwei mit 80, drei mit 200 Dateien) und ein Neustart am Paket `b8f7b071…`, ein Vergleichslauf am alten Paket `5bbfbb21…` | Windows x64, isoliertes Profil | beobachtet, keine Abnahme | siehe „Runde zu R-042, Stufe 1, und R-043“ unter dem nativen Lauf. |
+| Cowork-Plugin, Endstand | `npm run build`, `npm run test:plugin-zip`, `npm run validate:claude-local` | Windows x64 | steht aus (dreiundzwanzigste) | Der Bau verlangt einen sauberen Arbeitsbaum und läuft nach diesem Berichtscommit; das Ergebnis trägt der folgende Commit nach. |
+| `git diff --check`, Endstand | `git diff --check 442daf79 HEAD` und `git diff --cached --check` für den Bericht | — | steht aus (dreiundzwanzigste) | — |
 | Windows x64 Oberfläche, zweiundzwanzigste Übergabe | eigenes Messskript, Bedienung per Windows-UI-Automation, Paket `5bbfbb21…` (Build `2b410083`); zwei Läufe „Anonymisieren“ mit 40 und 200 erfundenen Textdateien, der zweite mit Sperrprobe und Aufzeichnung der Dateinamen | Windows x64, isoliertes Profil | beobachtet, keine Abnahme | siehe „Messläufe zur Entscheidungsvorlage“ unter dem nativen Lauf; 40 von 40 und 200 von 200. |
 | Nachmessung und Prototyp zum Laufende | eigenes Skript mit dem Produktcode von `d6d24ce4` und der echten Betriebssystemsperre, auf den fertigen Testprofilen beider Läufe; der Prototyp ändert den Quelltext nur im Speicher | Windows x64, lokal gebaute Sperre `6d851daf…` | Messung, kein Test | Ein Durchgang wie ausgeliefert 7 677 ms (40 Ergebnisse) und 38 670 ms (200); Prototyp mit einer Dokumentkontrolle und einem Laufverzeichnis 1 142 und 5 407 ms; dieselbe Erwartung für alle Ergebnisse. |
 | Dokumentation, zweiundzwanzigste Übergabe | `npm run test:docs` am Arbeitsstand mit diesem Bericht | Windows x64 | `PASS`, 0 | Fünf Testdateien bestanden (31, 3, 6, 5 und 3 Tests). |
 | `git diff --check`, zweiundzwanzigste Übergabe | `git diff --check ea7711ee` und `git diff --cached --check` | — | ohne Meldung, 0 | Nur `tasks/rc178-claude-review/` ist geändert. |
 | Headless, Rust, Paket, Cowork-Plugin, zweiundzwanzigste Übergabe | nicht erneut ausgeführt | — | — | Am Produkt ist seit `d6d24ce4` nichts geändert; es gelten die Zeilen des Endstands darunter. |
-| Headless, Endstand | `npm run test:product:headless` auf `d6d24ce4` | Windows x64 | `PASS`, 0 | „Product headless suite passed (366 headless files, no native GUI executed).“ 11:54 bis 12:44 Uhr am 28.11., im ersten Lauf auf diesem Stand. Am Stand `ad621ae6` zuvor ebenfalls bestanden (09:41 bis 10:35 Uhr). Einen Lauf auf `1b4382c7` habe ich nach sechs Minuten angehalten, um die Nachbesserungen aus der Gegenprüfung einzutragen. |
-| Rust / Clippy, Endstand | nicht erneut ausgeführt | — | — | Rust-Quellen sind seit `927fb3bd` unverändert; zuletzt am Stand `1d908311` ausgeführt (339 bestanden). Der Release-Build mit `--locked` ist für beide Pakete dieser Runde neu gelaufen. |
-| Datenschutzkern und Konverter, Endstand | nicht erneut ausgeführt | — | — | Im Core sind seit `8369f727` nur `gateway/batch-progress.js` und `standalone/application-service.js` geändert (`git diff --stat 8369f727 d6d24ce4 -- plugins native`); Datenschutzkern und Konverter sind unverändert. |
-| Gezielt, Endstand | `tests/test-standalone.js` (93, einer neu), `tests/test-standalone-pause-control.js` (32, zwei neu), `tests/test-batch-intake-reservation.js` (5), `tests/test-standalone-history.js`, `tests/test-standalone-continuation.js` (30), `tests/test-standalone-sidecar.js`, `tests/test-standalone-desktop-contract.js` (43), `tests/test-batch-processing-composition.js` (14), `tests/test-test-path-separation.js` (18); am Stand `ad621ae6` außerdem `tests/test-batch-local-delivery-diagnostics.js` (19), `tests/test-batch-user-status.js` (11), `tests/test-batch-result-projection.js` (6), `tests/test-batch-review-state.js` (8), `tests/test-batch-continuation.js` (12), `tests/test-batch-recovery.js` (36), `tests/test-batch-delivery.js` (23), `tests/test-batch-terminal-evidence.js` (15) | Windows x64 | je `PASS`, 0 | Der neue Test der Pausenmarke schlägt am Code von `d74f19f7` fehl (30 bestanden, einer nicht); der neue Test der Annahme braucht eine Funktion, die es vor `1b4382c7` nicht gibt. Die Zahlen gelten für `d6d24ce4`. |
-| Native Sperrprüfungen, Endstand | `node tests/test-native-ownership-guard.js <build-manifest>`, `tests/test-native-ownership-integration.js`, `tests/test-native-ownership-epoch-release.js`, `tests/test-native-standalone-pause-control.js` (dieselbe Angabe) | Windows x64, lokal gebaute Sperre `6d851daf…` | je `PASS`, 0 | 114, 261 und 280 Prüfungen; die Pausenprüfung mit 25 Proben. An beiden Ständen dieser Runde ausgeführt. Die Profile `native-lease-finish` und `native-processing-admission` nicht ausgeführt; ihr Code ist unverändert. |
-| Dokumentation, Endstand | `npm run test:docs` auf `d6d24ce4` | Windows x64 | `PASS`, 0 | Fünf Testdateien bestanden (31, 3, 6, 5 und 3 Tests); nach dem Berichtscommit wiederholt. |
-| Windows x64 Paket, Endstand | `node scripts/prepare-standalone-runtime.mjs`, `cargo build --release --locked`, `node scripts/build-standalone-package.mjs`, `node scripts/verify-standalone-package.mjs`, `node tests/test-standalone-package-smoke.mjs` auf `1b4382c7` | Windows x64 | je `PASS`, 0 | Die Commits `32536bd2` und `d6d24ce4` ändern nur Tests und ein Dokument; der Build-Fingerprint ist derselbe. Paket `5bbfbb2113d99409661914412c67c03384454417a5009b1c606ef45f40f50a37`, 113 621 282 Bytes, 1 203 Einträge, Build `2b410083`. Davor am Stand `ad621ae6` dasselbe mit Paket `d25c6394…` (Build `aeff9d48`), ebenfalls `PASS`. |
-| Windows x64 Start mit Außenverbindungsprüfung, Endstand | `tests/manual/standalone-native-windows-launch.ps1 -Archive … -AssertReviewWindow -AssertWorkspace -AssertNoListeners -AssertNoOutbound -EmitEvidence` gegen das Paket `5bbfbb21…` | Windows x64, isoliertes Profil | `PASS`, 0 | Start 1 717 ms; 76 648 ms beobachtet, 3 983 Stichproben, 0 Lesefehler, IPv6-Kontrolle, 0 Verbindungen, 0 Loopback-Versuche, 0 TCP-Listener, 0 UDP-Endpunkte, 10 Prozesse. |
-| Windows x64 Oberfläche, Endstand | eigene Mess- und Startskripte, Bedienung per Windows-UI-Automation; drei Läufe am Paket `d25c6394…`, zwei am Paket `5bbfbb21…`, ein Vergleichslauf am alten Paket `aa93cefb…` | Windows x64, isoliertes Profil | beobachtet, keine Abnahme | siehe „Runde zu R-042, Schritt 1“ unter dem nativen Lauf. |
-| Cowork-Plugin, Endstand | `npm run build`, `npm run test:plugin-zip`, `npm run validate:claude-local` | Windows x64 | je `PASS`, 0 | Ausgeführt auf `7fd07cd0` (Stand `d6d24ce4`, dazu nur der Bericht). Plugin-ZIP 319 Einträge, SHA-256 `f70b364d…`. Der Bau verlangt einen sauberen Arbeitsbaum und lief deshalb nach dem Berichtscommit. Die geänderte Datei `gateway/batch-progress.js` gehört auch zum Plugin; die geänderte Stelle wirkt nur für Standalone-Stapel. `standalone/application-service.js` ist im Plugin-ZIP nicht enthalten. |
-| `git diff --check`, Endstand | `git diff --check d74f19f7 HEAD` und `git diff --cached --check` für den Bericht | — | `PASS`, keine Ausgabe | — |
+| Headless, Stand der einundzwanzigsten Übergabe | `npm run test:product:headless` auf `d6d24ce4` | Windows x64 | `PASS`, 0 | „Product headless suite passed (366 headless files, no native GUI executed).“ 11:54 bis 12:44 Uhr am 28.11., im ersten Lauf auf diesem Stand. Am Stand `ad621ae6` zuvor ebenfalls bestanden (09:41 bis 10:35 Uhr). Einen Lauf auf `1b4382c7` habe ich nach sechs Minuten angehalten, um die Nachbesserungen aus der Gegenprüfung einzutragen. |
+| Rust / Clippy, Stand der einundzwanzigsten Übergabe | nicht erneut ausgeführt | — | — | Rust-Quellen sind seit `927fb3bd` unverändert; zuletzt am Stand `1d908311` ausgeführt (339 bestanden). Der Release-Build mit `--locked` ist für beide Pakete dieser Runde neu gelaufen. |
+| Datenschutzkern und Konverter, Stand der einundzwanzigsten Übergabe | nicht erneut ausgeführt | — | — | Im Core sind seit `8369f727` nur `gateway/batch-progress.js` und `standalone/application-service.js` geändert (`git diff --stat 8369f727 d6d24ce4 -- plugins native`); Datenschutzkern und Konverter sind unverändert. |
+| Gezielt, Stand der einundzwanzigsten Übergabe | `tests/test-standalone.js` (93, einer neu), `tests/test-standalone-pause-control.js` (32, zwei neu), `tests/test-batch-intake-reservation.js` (5), `tests/test-standalone-history.js`, `tests/test-standalone-continuation.js` (30), `tests/test-standalone-sidecar.js`, `tests/test-standalone-desktop-contract.js` (43), `tests/test-batch-processing-composition.js` (14), `tests/test-test-path-separation.js` (18); am Stand `ad621ae6` außerdem `tests/test-batch-local-delivery-diagnostics.js` (19), `tests/test-batch-user-status.js` (11), `tests/test-batch-result-projection.js` (6), `tests/test-batch-review-state.js` (8), `tests/test-batch-continuation.js` (12), `tests/test-batch-recovery.js` (36), `tests/test-batch-delivery.js` (23), `tests/test-batch-terminal-evidence.js` (15) | Windows x64 | je `PASS`, 0 | Der neue Test der Pausenmarke schlägt am Code von `d74f19f7` fehl (30 bestanden, einer nicht); der neue Test der Annahme braucht eine Funktion, die es vor `1b4382c7` nicht gibt. Die Zahlen gelten für `d6d24ce4`. |
+| Native Sperrprüfungen, Stand der einundzwanzigsten Übergabe | `node tests/test-native-ownership-guard.js <build-manifest>`, `tests/test-native-ownership-integration.js`, `tests/test-native-ownership-epoch-release.js`, `tests/test-native-standalone-pause-control.js` (dieselbe Angabe) | Windows x64, lokal gebaute Sperre `6d851daf…` | je `PASS`, 0 | 114, 261 und 280 Prüfungen; die Pausenprüfung mit 25 Proben. An beiden Ständen dieser Runde ausgeführt. Die Profile `native-lease-finish` und `native-processing-admission` nicht ausgeführt; ihr Code ist unverändert. |
+| Dokumentation, Stand der einundzwanzigsten Übergabe | `npm run test:docs` auf `d6d24ce4` | Windows x64 | `PASS`, 0 | Fünf Testdateien bestanden (31, 3, 6, 5 und 3 Tests); nach dem Berichtscommit wiederholt. |
+| Windows x64 Paket, Stand der einundzwanzigsten Übergabe | `node scripts/prepare-standalone-runtime.mjs`, `cargo build --release --locked`, `node scripts/build-standalone-package.mjs`, `node scripts/verify-standalone-package.mjs`, `node tests/test-standalone-package-smoke.mjs` auf `1b4382c7` | Windows x64 | je `PASS`, 0 | Die Commits `32536bd2` und `d6d24ce4` ändern nur Tests und ein Dokument; der Build-Fingerprint ist derselbe. Paket `5bbfbb2113d99409661914412c67c03384454417a5009b1c606ef45f40f50a37`, 113 621 282 Bytes, 1 203 Einträge, Build `2b410083`. Davor am Stand `ad621ae6` dasselbe mit Paket `d25c6394…` (Build `aeff9d48`), ebenfalls `PASS`. |
+| Windows x64 Start mit Außenverbindungsprüfung, Stand der einundzwanzigsten Übergabe | `tests/manual/standalone-native-windows-launch.ps1 -Archive … -AssertReviewWindow -AssertWorkspace -AssertNoListeners -AssertNoOutbound -EmitEvidence` gegen das Paket `5bbfbb21…` | Windows x64, isoliertes Profil | `PASS`, 0 | Start 1 717 ms; 76 648 ms beobachtet, 3 983 Stichproben, 0 Lesefehler, IPv6-Kontrolle, 0 Verbindungen, 0 Loopback-Versuche, 0 TCP-Listener, 0 UDP-Endpunkte, 10 Prozesse. |
+| Windows x64 Oberfläche, Stand der einundzwanzigsten Übergabe | eigene Mess- und Startskripte, Bedienung per Windows-UI-Automation; drei Läufe am Paket `d25c6394…`, zwei am Paket `5bbfbb21…`, ein Vergleichslauf am alten Paket `aa93cefb…` | Windows x64, isoliertes Profil | beobachtet, keine Abnahme | siehe „Runde zu R-042, Schritt 1“ unter dem nativen Lauf. |
+| Cowork-Plugin, Stand der einundzwanzigsten Übergabe | `npm run build`, `npm run test:plugin-zip`, `npm run validate:claude-local` | Windows x64 | je `PASS`, 0 | Ausgeführt auf `7fd07cd0` (Stand `d6d24ce4`, dazu nur der Bericht). Plugin-ZIP 319 Einträge, SHA-256 `f70b364d…`. Der Bau verlangt einen sauberen Arbeitsbaum und lief deshalb nach dem Berichtscommit. Die geänderte Datei `gateway/batch-progress.js` gehört auch zum Plugin; die geänderte Stelle wirkt nur für Standalone-Stapel. `standalone/application-service.js` ist im Plugin-ZIP nicht enthalten. |
+| `git diff --check`, Stand der einundzwanzigsten Übergabe | `git diff --check d74f19f7 HEAD` und `git diff --cached --check` für den Bericht | — | `PASS`, keine Ausgabe | — |
 | Windows x64 Oberfläche, zwanzigste Übergabe | eigenes Messskript, Bedienung per Windows-UI-Automation, Paket `aa93cefb…` (Build `d5e7df68`); ein Lauf „Anonymisieren“ mit 40 erfundenen Textdateien, daneben Aufzeichnung der Dateinamen und Sperrprobe | Windows x64, isoliertes Profil | beobachtet, keine Abnahme | siehe „Messlauf zu R-042“ unter dem nativen Lauf; 40 von 40 Ergebnissen. |
 | Nachmessung und Modell zu R-042 | eigene Skripte mit dem Produktcode von `8369f727` und der echten Betriebssystemsperre, auf dem fertigen Testprofil des Messlaufs | Windows x64, lokal gebaute Sperre `6d851daf…` | Messung, kein Test | Ein Prüfdurchgang über 40 Ergebnisse 7 716 ms. Statuspfad bei belegter Sperre: wie ausgeliefert `OWNERSHIP_GUARD_BUSY` nach 5 077 ms; mit der vorgeschlagenen Änderung (nur im Speicher) 166 ms. |
 | Dokumentation, zwanzigste Übergabe | `npm run test:docs` am Arbeitsstand mit diesem Bericht | Windows x64 | `PASS`, 0 | Fünf Testdateien bestanden (31, 3, 6, 5 und 3 Tests). |
@@ -2032,9 +2208,80 @@ Am Produkt nichts geändert.
 - **Nicht beobachtet** – ein Kontrolllauf mit 200 Dateien ohne Sperrprobe,
   Pause und Fortsetzen bei 200 Dateien, andere Formate, macOS.
 
+#### Runde zu R-042, Stufe 1, und R-043 (Paket `b8f7b071…`, Build `53e79e2a`; Vergleich am Paket `5bbfbb21…`, Build `2b410083`)
+
+Je Lauf ein neues isoliertes Testprofil, erfundene Textdateien,
+„Anonymisieren“ mit automatischer Maskierung. Beobachtung, keine Abnahme.
+
+- **Lauf y** (neu, 40 Dateien, mit Aufzeichnung der Dateinamen und
+  Sperrprobe) – nach der letzten Datei 20,6 Sekunden ohne freie Sperre (96
+  Versuche); 280 Statusabfragen, keine gescheitert. „39 von 40“, 10,2
+  Sekunden später „40 von 40“, weitere 18,4 Sekunden später „Ergebnisse
+  werden bereitgestellt“; fertige Ergebnisse 73,7 Sekunden nach „39 von
+  40“. 40 von 40.
+- **Vergleichslauf z** (altes Paket, 40 Dateien, ohne Aufzeichner) – 292
+  Statusabfragen, eine gescheitert; fertige Ergebnisse 102,7 Sekunden nach
+  „39 von 40“. 40 von 40.
+- **Lauf v2** (neu, 40 Dateien, Pause nach acht Dateien und Fortsetzen) –
+  327 Statusabfragen, vier gescheitert, alle in der Bereitstellung nach je
+  rund 0,55 Sekunden. „40 von 40“ nach 341,5 Sekunden, „Ergebnisse werden
+  bereitgestellt“ nach 360,8, „Anonymisierungslauf abgeschlossen“ nach
+  401,0 (Lauf u am alten Paket: 345,0, 374,4 und 435,5). 40 von 40.
+- **Lauf x3** (neu, 200 Dateien, mit Sperrprobe) – nach der letzten Datei
+  94,0 Sekunden ohne freie Sperre (434 Versuche), danach 84 Sekunden mit
+  zeitweise freier Sperre, 33,9 Sekunden ohne, dann das Kopieren. „200 von
+  200“ um 17:11:07, „Ergebnisse werden bereitgestellt“ um 17:12:38,
+  Ergebnisse um 17:15:35; von der letzten Datei bis zu den Ergebnissen 269
+  Sekunden. 1 402 Statusabfragen, keine gescheitert. 200 von 200.
+- **Abschlussnachweise** der Läufe y, z und v2 – bis auf Beleg-ID und
+  Zeitpunkte gleich: 40 freigegeben, 40 „vollständig“, Ergebnis `complete`.
+  Lauf x3: 200 und 200.
+- **Lauf x2** (neu, 200 Dateien, mit Sperrprobe) – blieb bei 186 von 200
+  stehen. Im Core-Protokoll ab 15:40:45 neun Abfragen des Ergebnisstatus
+  dieses Laufs: sechs gelingen nach 8,7 bis 9,6 Sekunden, drei scheitern
+  sofort mit `STANDALONE_BUSY`. Um 15:41:47 und 15:41:57 meldet der
+  Arbeitsprozess `STANDALONE_OWNERSHIP_CONTROL_BUSY` beim Freigeben
+  (`item_epoch_release`, `executor_lease_release`). Das Messskript klappt
+  die Laufdetails nicht auf; nach eigener Angabe tat es wahrscheinlich der
+  Anwender im sichtbaren Testfenster. R-043.
+- **Kontrolllauf r1** (neu, 80 Dateien, nichts aufgeklappt, ohne Sperrprobe)
+  – keine Abfrage des Ergebnisstatus; 543 Statusabfragen, keine
+  gescheitert; „80 von 80“ um 16:21:18, „Ergebnisse werden bereitgestellt“
+  um 16:21:52, Ergebnisse um 16:23:20. 80 von 80.
+- **Lauf r2** (neu, 80 Dateien, Laufdetails per Automation bei 60 von 80
+  aufgeklappt) – 43 Abfragen des Ergebnisstatus in 5 Minuten 13 Sekunden:
+  33 gelingen nach 3,1 bis 4,2 Sekunden, zehn scheitern sofort mit
+  `STANDALONE_BUSY`. Die Verarbeitung braucht danach rund 14 statt rund 9
+  Sekunden je Datei. Kein Stopp; eine gescheiterte Statusabfrage von 495
+  (5 053 ms). 80 von 80.
+- **Lauf r3** (neu, 200 Dateien, Laufdetails per Automation bei 150 von 200
+  aufgeklappt, ohne Sperrprobe) – in der Verarbeitung 57 Abfragen des
+  Ergebnisstatus nach 8,0 bis 12,3 Sekunden, 48 sofort abgewiesen; 19,5
+  statt 9,6 Sekunden je Datei; kein Stopp bis „200 von 200“ um 17:57:36.
+  „Ergebnisse werden bereitgestellt“ um 17:59:14. Um 18:02:12, am Ende
+  einer Abfrage von 10,0 Sekunden, meldet der Arbeitsprozess
+  `STANDALONE_OWNERSHIP_CONTROL_BUSY` in `result_export_copy` und
+  `result_export_claim_release`; im Ergebnisordner 5 von 200 Dateien. Die
+  nächste Statusabfrage bleibt 120 Sekunden ohne Antwort
+  (`STANDALONE_IPC_TIMEOUT` in der Hülle), die Hülle startet den Core neu
+  (40,6 Sekunden). Anzeige ab 18:04:57 „Bereitstellung offen“.
+- **Lauf r3, Neustart** (dasselbe Testprofil) – Start des Core 39,4
+  Sekunden; „Bereitstellung erneut prüfen“ um 18:08:37 ausgelöst, um
+  18:11:45 „Anonymisierungslauf abgeschlossen“ und „Ergebnisordner
+  öffnen“. Im Ergebnisordner 200 Ergebnisse und drei Zuordnungsdateien;
+  Nachweis 200 freigegeben, 200 „vollständig“. Die Wiederholung lief als
+  eine Anfrage von 185,7 Sekunden.
+- **Hinweis zu allen Läufen** – Der Rechner wurde währenddessen vom
+  Anwender benutzt. Nach Lauf r3 hat der Anwender das Testen beendet.
+- **Startprobe am Endstand** – `PASS`: Start 1 701 ms, Beobachtungsfenster 77 s mit Haupt- und
+  Prüffenster, 4 848 Stichproben, keine Verbindung, 0 TCP-Listener, 0
+  UDP-Endpunkte.
+- **Nicht beobachtet** – andere Formate, Texterkennung, die geführte
+  Prüfung, „Nur umwandeln“ mit aufgeklappten Laufdetails, macOS.
+
 ## Urteil je Prüfdimension
 
-Zahlen aus ABDECKUNG.tsv am Stand `d6d24ce4`, nur Einzeleinheiten. Das
+Zahlen aus ABDECKUNG.tsv am Stand `c8d51618`, nur Einzeleinheiten. Das
 Register zählte in der ersten Runde Produktivcode hinter einem
 `#[cfg(test)]` irrtümlich als Rust-Testmodul und damit als offen. Die
 Erkennung ist korrigiert; dadurch gelten rund 460 Rust-Einheiten jetzt als
@@ -2044,12 +2291,12 @@ ist eine Korrektur der Zählung, keine zusätzliche Prüfung.
 | Dimension | Urteil | Befunde | Abdeckung (geprüft / teilgeprüft / offen) und Grenze |
 | --- | --- | --- | --- |
 | Fachlichkeit und Formatqualität | Text und CSV solide; die belegten stillen Verluste in DOCX, XLSX und CSV sind behoben oder als Hinweis sichtbar, bis auf den Zustand alter Formular-Kontrollkästchen. Listen bleiben Tabellen. Ein Lebenslauf mit Namenslink ist jetzt automatisch verarbeitbar. | R-003 bis R-006, R-018, R-026, R-038 | 5 / 277 / 603. PDF, Scan-PDF, Bild-OCR und Office-OCR im Review nicht ausgeführt; Diagramme, SmartArt, Formeln nur über die Suite. |
-| Anonymisierung und Zuordnungen | Neu am 25.11. abends: Name hinter einer Rolle, Namensliste unter einem Label und derselbe Name an weiteren Stellen werden ersetzt (R-033b bis d); der dadurch häufiger erreichte Stopp bei `Label Name Nummer` ist behoben (`0bd5e26f`): Redaktion und Schlussprüfung lesen Platzhalter jetzt gleich. Neu am 25.11.: Aus Word blieben Telefonnummern, Namen hinter Titeln, Geburtsdaten und Kennungen stehen, weil der Kern den maskierten Punkt nicht las (R-033, für fünf Regeln behoben). Offen bleiben vier Formen unabhängig vom Format: voller Name in Prosa ohne Hinweisverb, einzelner Nachname, Telefonnummer ohne Label, Geburtsname. Mehrere Leckmuster und eine Überredaktion behoben; zwei eigene Lecks der zweiten Runde vor der Übergabe gefunden und behoben. Gegenüber RC178 zeigt der Differenzlauf am Endstand keine Verschlechterung außer den zehn gewollten Fällen von R-024. Zugangsdaten mitten in der Zeile werden für ein Wort ersetzt (R-027, Teil). Offen: die dokumentierten Grenzen von R-027 und der Namenserkennung. Zuordnungen und CSV-/XLSX-Escaping ohne Befund. | R-001, R-002, R-017, R-024, R-026, R-027, R-033 | 10 / 251 / 443. Geführte Entscheidungen nur in einzelnen nativen Läufen, zuletzt am 27.11. drei Entscheidungen für 63 Fundstellen oft genannter Namen; `privacy/entities.js`, `credentials.js` und `person-ambiguities.js` nur in Teilen gelesen (laut Register 23 von 113 Einheiten teilgeprüft). |
+| Anonymisierung und Zuordnungen | Neu am 25.11. abends: Name hinter einer Rolle, Namensliste unter einem Label und derselbe Name an weiteren Stellen werden ersetzt (R-033b bis d); der dadurch häufiger erreichte Stopp bei `Label Name Nummer` ist behoben (`0bd5e26f`): Redaktion und Schlussprüfung lesen Platzhalter jetzt gleich. Neu am 25.11.: Aus Word blieben Telefonnummern, Namen hinter Titeln, Geburtsdaten und Kennungen stehen, weil der Kern den maskierten Punkt nicht las (R-033, für fünf Regeln behoben). Offen bleiben vier Formen unabhängig vom Format: voller Name in Prosa ohne Hinweisverb, einzelner Nachname, Telefonnummer ohne Label, Geburtsname. Mehrere Leckmuster und eine Überredaktion behoben; zwei eigene Lecks der zweiten Runde vor der Übergabe gefunden und behoben. Gegenüber RC178 zeigt der Differenzlauf am Endstand keine Verschlechterung außer den zehn gewollten Fällen von R-024. Zugangsdaten mitten in der Zeile werden für ein Wort ersetzt (R-027, Teil). Offen: die dokumentierten Grenzen von R-027 und der Namenserkennung. Zuordnungen und CSV-/XLSX-Escaping ohne Befund. | R-001, R-002, R-017, R-024, R-026, R-027, R-033 | 10 / 252 / 442. Geführte Entscheidungen nur in einzelnen nativen Läufen, zuletzt am 27.11. drei Entscheidungen für 63 Fundstellen oft genannter Namen; `privacy/entities.js`, `credentials.js` und `person-ambiguities.js` nur in Teilen gelesen (laut Register 23 von 113 Einheiten teilgeprüft). |
 | Oberfläche, UX und Accessibility | Ablauf entspricht DS-086; kein kritischer Befund. Texte und Rollen nachgebessert. Die eingebettete Prüfung ist mehrfach nativ bedient (Ersetzen, Beibehalten, Später entscheiden und Wiederaufnahme); die Zähltexte haben ihre Einzahl. Schließen während eines Laufs führt über eine Rückfrage zur Pause; nativ bedient sind die Rückfrage, Bleiben, Pausieren und Jetzt schließen (R-032). Fehlermeldungen der geladenen Oberfläche nennen seit `8cf5dd93` und `d474a579` die Ursache und die betroffenen Dateien; der Hinweis auf einen Ergebnisordner im Netzwerk (DS-080) ist eingebaut (R-034 bis R-036), in Standalone unter Windows aber nicht erreichbar, weil dort kein Netzordner angenommen wird (R-038); die Ablehnung nennt seit `8a167b09` das Netzlaufwerk als mögliche Ursache. | R-008, R-009, R-020, R-025, R-032, R-034 bis R-036 | 11 / 245 / 0. Die 46 offenen Einheiten waren die frühere Oberfläche; sie sind entfernt, nicht geprüft. Quelltext plus Windows-Läufe; kein Screenreader, kein WKWebView; Seitenzoom nur unter Windows beobachtet. |
 | Architektur und Plattform | Grenzen Oberfläche → Rust → Core → Worker nachvollzogen; Produkttrennung in der Projektion wirksam. Fünf Befunde der Rust-Shell behoben oder eingegrenzt, zuletzt die Startverweigerung bei belegter Ordnerkette. | R-011 bis R-014, R-022, R-028, R-032 | 25 / 755 / 546. Rust-Tests nur für Windows; macOS-Zweige siehe Mac-Status. |
 | Implementierung und Wartbarkeit | `main.rs` (rund 4 500 Zeilen), `ooxml.js` (226 KB) und `privacy/engine.js` sind zu groß für sichere Einzeländerungen; im Datenschutzkern überlagern sich Regeln über Ränge, sodass eine neue Regel an entfernten Stellen wirkt. Dreifache NtCreateFile-Hüllen; toter Code (`adaptive-resource-policy.js`, vier native Befehle ohne Aufrufer in der geladenen Oberfläche). Seit RC178 ist `main.rs` um rund 420 Zeilen gewachsen. | — (Verbesserungen, nicht als Befund geführt) | 6 / 231 / 649. Kein systematischer Durchgang. |
 | Datenschutz und Sicherheitsgrenzen | Export überschreibt nie, Pfade handle-relativ, Diagnose mit geschlossenem Vokabular, keine Listener. Das neue Diagnoseereignis trägt nur Fehlerklasse und Systemcode. Shell und Core bauen keine Verbindungen auf. Die WebView2-Komponente meldete sich bis zum vierten Übergabestand regelmäßig bei Microsoft; am Endstand ist in zehn Minuten keine Verbindung mehr zu beobachten. | R-010, R-012, R-031 | 0 / 20 / 168. JS-Diagnose, Ergebnisexport und Prüfspeicher nicht gelesen. |
-| Nebenläufigkeit, Zustandsmodell und Betrieb | Serielle Veröffentlichung belegt, zweispurige Vorbereitung belegt. Verwaiste Vorbereitungen werden bereinigt; eine laufende Veröffentlichung schützt allein ihr Alter. Neu am 27.11.: Eine Leseaktion im Verlauf konnte die gemeinsame Sperre der Dokumentkontrolle stehen lassen und damit einen laufenden Stapel bis zum Neustart anhalten (R-039); behoben in `8ff4979a` und in der echten App nachgeprüft. Dass das Öffnen während eines anderen Laufs oft mit „Bitte warten“ antwortet, bleibt. Geprüft am 27.11. nachts: Nach der letzten Datei hieß der Lauf bis zum Ende der Bereitstellung „Wird vorbereitet“ (R-040); behoben in `8399045b` und `8369f727`, auch für fortgesetzte Läufe, und in der echten App nachgeprüft. Die Stapelsperre gleicher Bauart beendete bei kurz belegter Betriebssystemsperre den Lauf (R-041); sie wartet seit `2795fa32` rund zwei Sekunden. Am Ende eines Anonymisierungslaufs mit 80 Dateien scheitern die Statusabfragen über eine Minute lang, weil sie auf die Betriebssystemsperre warten, die der Arbeitsprozess hält; die Anzeige steht solange (R-042; gemessen am 28.11.: Die Übergabe der letzten Datei hält die Sperre über den Abschlussnachweis, rund 0,87 Sekunden je Datei. Seit `ad621ae6` und `1b4382c7` braucht die Statusabfrage die Sperre für einen entschiedenen Lauf und während einer Verarbeitung nicht mehr: Am Laufende scheitert noch eine Abfrage statt fünf, die Anzeige läuft weiter, auch nach Pause und Fortsetzen. Die Sperre selbst bleibt so lange belegt, bei 200 Dateien gemessen 175 Sekunden; eine Entscheidungsvorlage empfiehlt dafür zwei begrenzte Stufen statt eines großen Umbaus). | R-007, R-010, R-022 (Hypothese), R-032, R-039 | 1 / 286 / 321. Wiederaufnahme nach „Später entscheiden“ einmal, nach „Pausieren und schließen“ und nach „Jetzt schließen“ je einmal nativ beobachtet; Absturzpfade, Beenden durch das Betriebssystem und voller Datenträger nicht untersucht. |
+| Nebenläufigkeit, Zustandsmodell und Betrieb | Serielle Veröffentlichung belegt, zweispurige Vorbereitung belegt. Verwaiste Vorbereitungen werden bereinigt; eine laufende Veröffentlichung schützt allein ihr Alter. Neu am 27.11.: Eine Leseaktion im Verlauf konnte die gemeinsame Sperre der Dokumentkontrolle stehen lassen und damit einen laufenden Stapel bis zum Neustart anhalten (R-039); behoben in `8ff4979a` und in der echten App nachgeprüft. Dass das Öffnen während eines anderen Laufs oft mit „Bitte warten“ antwortet, bleibt. Geprüft am 27.11. nachts: Nach der letzten Datei hieß der Lauf bis zum Ende der Bereitstellung „Wird vorbereitet“ (R-040); behoben in `8399045b` und `8369f727`, auch für fortgesetzte Läufe, und in der echten App nachgeprüft. Die Stapelsperre gleicher Bauart beendete bei kurz belegter Betriebssystemsperre den Lauf (R-041); sie wartet seit `2795fa32` rund zwei Sekunden. Am Ende eines Anonymisierungslaufs mit 80 Dateien scheitern die Statusabfragen über eine Minute lang, weil sie auf die Betriebssystemsperre warten, die der Arbeitsprozess hält; die Anzeige steht solange (R-042; gemessen am 28.11.: Die Übergabe der letzten Datei hält die Sperre über den Abschlussnachweis, rund 0,87 Sekunden je Datei. Seit `ad621ae6` und `1b4382c7` braucht die Statusabfrage die Sperre für einen entschiedenen Lauf und während einer Verarbeitung nicht mehr: Am Laufende scheitert noch eine Abfrage statt fünf, die Anzeige läuft weiter, auch nach Pause und Fortsetzen. Die Sperre selbst blieb so lange belegt, bei 200 Dateien gemessen 175 Sekunden. Seit `7022bede` (Stufe 1 der Entscheidungsvorlage) liest das Laufende jedes Ergebnis dreimal statt siebenmal: gemessen 94 Sekunden, bis zu den Ergebnissen 4 Minuten 29 Sekunden statt 7 Minuten 21 Sekunden; am Stück belegt bleibt sie weiterhin). Neu am 28.11. abends: Offene Laufdetails eines laufenden großen Anonymisierungslaufs lassen die Oberfläche den Ergebnisstatus rund zweimal je Datei neu laden; jede Abfrage hält die Sperre bei 200 Dateien 8 bis 12 Sekunden, die Verarbeitung wird halb so schnell, und in zwei von drei solchen Läufen stoppte der Lauf (R-043, offen, in RC178 schon vorhanden). | R-007, R-010, R-022 (Hypothese), R-032, R-039 | 6 / 283 / 321. Wiederaufnahme nach „Später entscheiden“ einmal, nach „Pausieren und schließen“ und nach „Jetzt schließen“ je einmal nativ beobachtet; Absturzpfade, Beenden durch das Betriebssystem und voller Datenträger nicht untersucht. |
 | Leistung und Ressourcen | Keine Lastmessung, nur Vorher-nachher-Vergleiche des Datenschutzkerns: nach der zweiten Runde 109 KB Prosa 0,86 s zu 0,89 s und 328 KB 5,9 s zu 5,7 s; seit R-027 für Dokumente mit vielen Zugangsdaten-Labels 26 bis 45 % länger; seit `0bd5e26f` bei vielen Platzhaltern das 1,3- bis 1,6-Fache. Der Kern skaliert schon in RC178 überlinear. | — | Dazu Startzeit und Suite-Laufzeiten. BL-047.5 bleibt ohne Zielhostmessung. |
 | Tests und Orakel | Breite Suite mit realen Aufrufpfaden, aber teuer und mit blinden Flecken. Für den Datenschutzkern fehlt ein Vergleichsorakel: die Regressionen der zweiten Runde zeigte erst der Differenzlauf gegen den alten Kern. Die Windows-Startprobe konnte einen WebView2-Endpunkt nicht zuordnen, ihr Abbau wartete auf keinen Prozess, und ihr Messskript lief auf diesem Host nicht durch, ohne dass ein Test es zeigte; behoben. Die Tests der früheren Oberfläche prüften Code, den kein Fenster lud, und verdeckten R-034 bis R-036; sie sind entfernt. Von ihren 52 Verhalten sind an der geladenen Oberfläche 29 nur zum Teil geprüft; neun bis dahin ungeprüfte haben seit `3b85e395` einen Test (ABGLEICH-ALTE-OBERFLAECHE.md). Drei Testhelfer ließen eine vorgesehene Antwort des Core nicht zu und brachen deshalb selten ab (R-037, behoben in `e89069eb`). Ein Test schrieb das Verhalten hinter R-039 fest, ohne dessen Folge zu prüfen; er ist ersetzt. Die native Prüfung der Dokumentkontrolle belegt die Betriebssystemsperre nur für einen einzelnen Freigabeversuch; anhaltender Wettbewerb kam erst in einer eigenen Probe vor. | R-019, R-029, R-030, R-034, R-037 | Gruppe `TEILGEPRÜFT`; Bewertung im nächsten Abschnitt. |
 | Abhängigkeiten, CI und Lieferkette | Locks, Pins und Rechte sauber; paketierte JavaScript-Abhängigkeiten lokal ohne bekannten Befund. Nachweis für Windows und Schutz von Tag und Release fehlen. | R-015, R-016, R-023 | 0 / 73 / 219. Paketinhalte der Release-Assets nicht geprüft; `cargo audit` am 25.11. ausgeführt, zwei Befunde angehoben, zehn Hinweise bleiben. |
@@ -2206,15 +2453,100 @@ Swift (zweite Core-Kopie, widerspricht CLAUDE.md).
 ## Übergabenachricht zum Weiterreichen
 
 ```text
-Claude-Code-Review für DataSecure RC178, Stand nach zweiundzwanzig Übergaben (Befunde R-001 bis R-042), abgeschlossen.
+Claude-Code-Review für DataSecure RC178, Stand nach dreiundzwanzig Übergaben (Befunde R-001 bis R-043), abgeschlossen.
 Branch: https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/tree/claude/rc178-standalone-review
 Einstiegscommit: e88f1b8d100421017fb3909d77e338fd25c1b421
-Geprüfter Produktstand: d6d24ce45f792b5a9a6606ade3fe0e17e884ee2d (spätere Commits nur tasks/rc178-claude-review/)
+Geprüfter Produktstand: c8d516183f9aaaad5d8d0ee16ca761c4239ba0e7 (spätere Commits nur tasks/rc178-claude-review/)
 Veröffentlichter Remote-HEAD mit Bericht: siehe Nachricht des Anwenders
 Ergebnisbericht: tasks/rc178-claude-review/ERGEBNIS.md am Remote-HEAD
+Umfang (Einzelheiten: ERGEBNIS.md, Abschnitt "Auftrag und tatsächlicher Umfang · Übersicht für Codex"):
+Der ursprüngliche Auftrag (Phasen A bis E) war mit der ersten Übergabe erfüllt, soweit die Umgebung reichte
+(nur Windows x64; kein Mac, kein iOS-Simulator; das Einzelregister ist zu rund 57 % offen). Die 22 weiteren
+Übergaben hat der Anwender einzeln beauftragt oder entschieden: Behebung und Nachprüfung der Befunde, Läufe in
+der echten Windows-App, daraus 18 weitere Befunde (R-026 bis R-043) und ihre Behebung.
+137 Commits seit dem Einstieg bis zum Produktstand, 46 davon nur am Bericht. Geändert: 20 Dateien im Core,
+12 der Oberfläche (frühere Oberfläche entfernt), 16 der Rust-Hülle, 42 Testdateien, 13 Dokumente.
+43 Befunde: 28 behoben, 9 teilweise, 1 gelindert (R-042), 1 nach Entscheidung belassen (R-038), 1 Hypothese
+(R-022), 3 offen (R-006, R-015, R-043).
+Produktentscheidungen des Anwenders in dieser Zeit: Schließen pausiert mit Rückfrage (DS-110, 25.11.);
+frühere Oberfläche entfernt; Netzordner bleibt abgelehnt und wird erklärt; Statusabfrage ohne
+Betriebssystemsperre für entschiedene Läufe; weniger Wiederholungen der Ergebnisprüfung am Laufende.
+Am 28.11. abends hat der Anwender das Testen beendet und die Übergabe an Codex verlangt. Alle Läufe in der
+echten App sind eigene Beobachtungen auf einem nebenher benutzten Rechner, keine Abnahme.
 Für Codex zuerst prüfen (die jüngste Änderung zuerst):
-1. Entscheidungsvorlage zum Laufende (R-042, Rest), vom 28.11. nachmittags auf Frage des Anwenders, ob ein
-   größerer Umbau sinnvoll ist. Am Produkt nichts geändert (weiter d6d24ce4). Einzelheiten: BEFUNDE.md,
+1. R-042, Stufe 1 umgesetzt (Commits 7022bede Produktcode, Tests und docs/canonical/TRACEABILITY.md; df160cf3 nur
+   ein Test; c8d51618 nur docs/canonical/TRACEABILITY.md), vom 28.11. abends auf Auftrag des Anwenders. Dazu
+   der neue offene Befund R-043. Einzelheiten: BEFUNDE.md, "Nachtrag vom 28.11. abends".
+   Geändert, nur für Inhaltsstapel der Anonymisierung (contentOptionsForBatch und nicht isMarkdownBatch), also
+   nur Standalone:
+   gateway/batch-delivery.js:303-304, finishLocalDelivery: publicProgress(state, { skipResultProjection: true })
+   statt der vollen Projektion; die Schleife des Arbeitsprozesses liest aus dieser Antwort nur Zähler, die
+   Abschlussmeldung (gateway/batch-worker.js:179-188) nimmt ihre Grade aus dem Rückgabewert von
+   runLocalBatchExecutor.
+   gateway/batch-terminal-evidence.js: captureIdentities (:72) führt für Inhaltsstapel den gelesenen Record
+   mit und vergleicht publication_binding und document_result; capturedResolver (:87) gibt makeRecord die
+   Records der ersten Lesung; createBoundRecord (:100) und existingIdentitiesRemainStable (:110) lesen
+   davor und danach, die mittlere Lesung durch makeRecord entfällt. Eine nicht erfasste Kennung ergibt
+   { state: 'unsafe' }.
+   gateway/batch-executor-runner.js:247-262, Ende von runLocalBatchExecutor: Vollständigkeit ohne
+   Ergebnisprojektion; writeTerminalEvidence entfällt, wenn terminal_evidence.status schon 'exported' ist;
+   danach eine volle Projektion. boundContentAnonymization (:264) fängt Fehler der Erkennung ab und fällt
+   dann auf den alten Ablauf zurück.
+   Lesungen je Ergebnis am Laufende: drei statt sieben (zwei für den Nachweis, eine abschließende
+   Projektion). Die Überschrift von 7022bede sagt ungenau "twice instead of seven times".
+   Tests: tests/test-batch-terminal-evidence.js (19, vier neu), tests/test-batch-delivery.js (24, einer neu),
+   tests/test-batch-executor-runner.js (16, einer neu); tests/test-batch-local-delivery-diagnostics.js nur die
+   Liste erlaubter Module. Fünf der sechs neuen Tests sind am Code von 442daf79 rot; der sechste
+   (abschließende Projektion gegen acht gefälschte oder veraltete Nachweise) ist an beiden Ständen grün.
+   In der echten App (Paket b8f7b071…, Build 53e79e2a, Anonymisieren, erfundene
+   Textdateien; Vergleich Paket 5bbfbb21…): 200 Dateien: Sperre 94,0 s statt 175,1 s am Stück belegt, 269 s
+   statt 441 s von der letzten Datei bis zu den Ergebnissen, 1 402 Statusabfragen ohne Fehlschlag. 40
+   Dateien: 20,6 s statt 34,7 bis 37,5 s belegt, 73,7 s statt 102,7 s. Sperrzyklen der Dokumentkontrolle in
+   der Strecke: 2,0 bis 2,2 je Datei statt 4,0 bis 4,2. Abschlussnachweis (DataSecure-Batch-Nachweis.json)
+   aus drei Läufen alt, neu und neu nach Pause und Fortsetzen bis auf Beleg-ID und Zeitpunkte gleich.
+   Ablauf am Laufende bei 200 Dateien jetzt: 94 s Übergabe mit Nachweis (Sperre durchgehend), 84 s
+   abschließende Projektion und Exportplanung (Sperre zeitweise frei), 34 s zweite belegte Strecke im Export,
+   55 s Kopieren.
+   Zwei unabhängige Prüfer, nur lesend (Datenschutz; Laufzeit): kein Blocker.
+   Zu prüfen: (a) Ob der Verzicht auf die mittlere Lesung recht ist: Ein Ergebnis, das nur dort abwich und
+   davor und danach stimmte, fällt nicht mehr auf. (b) Bei Marker 'exported' läuft am Ende des
+   Arbeitsprozesses kein removePending mehr; eine liegen gebliebene Ausgangsdatei des Nachweises räumt erst
+   repairPendingEvidenceOutbox beim nächsten Wiederanlauf auf. Ohne Test. (c) Der Kommentar im Runner sagt
+   "same results"; der entfallene exportedMarkerMatchesState verglich außerdem Profil, Bildbehandlung und
+   Schema, sein Rückgabewert wurde an dieser Stelle nie verwendet. (d) Kein Test fährt den ganzen Ablauf mit
+   dem echten Leser und zählt drei Lesungen. (e) Stufe 2 (ein Durchgang unter einer Dokumentkontrolle,
+   BL-047.6) ist offen; die Sperre bleibt am Laufende am Stück belegt. (f) Geprüft mit kleinen Textdateien
+   unter Windows; andere Formate, Texterkennung, die geführte Prüfung und macOS nicht.
+   R-043 (neu, offen, nichts geändert; Code seit v3.2.0-rc178 unverändert): Sind im Verlauf die
+   "Ausführlichen Laufdetails" (history-<id>-disclosure-toggle) eines laufenden Anonymisierungslaufs offen,
+   lädt frontend/workspace.js bei jedem Neuaufbau des Verlaufs jede offene Zusammenfassung neu
+   (reopenedSummaries, :1664, :2011, :2107-2112; historySummary :1421, invoke
+   get_document_review_history_summary :1460), rund zweimal je fertiger Datei. Im Core liest
+   gateway/standalone-document-review-store.js:1152-1179 (historySummary -> locked -> listLocked) unter
+   Betriebssystemsperre und Dokumentkontrolle alle fertigen Dokumente neu, rund 50 ms je Dokument.
+   Gemessen (Paket b8f7b071…, erfundene Textdateien): 80 Dateien, aufgeklappt bei 60: 33 Abfragen zu 3,1
+   bis 4,2 s, zehn sofort STANDALONE_BUSY, 14 statt 9 s je Datei, kein Stopp. 200 Dateien, aufgeklappt bei
+   150: 57 Abfragen zu 8,0 bis 12,3 s, 48 sofort abgewiesen, 19,5 statt 9,6 s je Datei; kein Stopp in der
+   Verarbeitung, aber in der Bereitstellung: batch_worker_failed mit STANDALONE_OWNERSHIP_CONTROL_BUSY in
+   result_export_copy und result_export_claim_release (gateway/result-export.js:1700-1719), 5 von 200 Dateien
+   im Ergebnisordner. Danach beantwortet der Core get_public_state 120 s nicht (Hülle:
+   STANDALONE_IPC_TIMEOUT), die Hülle startet ihn neu, product_bootstrap dauert 40,6 s, Anzeige
+   "Bereitstellung offen". Nach Neustart der App (Bootstrap 39,4 s) stellt "Bereitstellung erneut prüfen"
+   alle 200 Ergebnisse bereit; das läuft als eine get_run_history-Anfrage von 185,7 s. In einem dritten Lauf
+   mit 200 Dateien (Details vom Anwender im Testfenster aufgeklappt, mit Sperrprobe) stoppte der Lauf bei 186
+   von 200: batch_worker_failed in item_epoch_release und executor_lease_release (Rest von R-041: die
+   Freigabe wartet rund 2 s, die Abfrage hält die Sperre 9 s). Kontrollläufe ohne offene Details: 80 von 80
+   und 200 von 200, keine solche Abfrage.
+   Zu prüfen: (g) kleinster Eingriff wäre, den Ergebnisstatus eines noch verarbeitenden Laufs nicht über
+   reopenedSummaries neu zu laden (Schaltfläche "Ergebnisstatus aktualisieren" bleibt); (h) warum der Core
+   nach dem gescheiterten Export 120 s nicht antwortet, und warum der Bootstrap mit einem unfertigen
+   200-Dateien-Lauf rund 40 s dauert (ein Prüfdurchgang über 200 Ergebnisse dauert gemessen 38,7 s; Vermutung,
+   nicht belegt); (i) ob "Bereitstellung erneut prüfen" ohne Neustart genügt (nicht geprüft); (j) die Anzeige
+   sagt zwischen Stopp und Neustart des Core knapp drei Minuten weiter "Ergebnisse werden bereitgestellt".
+   Der Stopp in der Bereitstellung ist einmal beobachtet. Der Anwender hat das Testen danach beendet; der
+   Rechner wurde während aller Läufe nebenher benutzt, Zeiten sind als Vergleich alt gegen neu zu lesen.
+2. Entscheidungsvorlage zum Laufende (R-042, Rest), vom 28.11. nachmittags auf Frage des Anwenders, ob ein
+   größerer Umbau sinnvoll ist. Am Produkt damals nichts geändert (Stufe 1 inzwischen umgesetzt: Punkt 1). Einzelheiten: BEFUNDE.md,
    "Nachtrag vom 28.11. nachmittags".
    Urteil: kein großer Umbau, zwei begrenzte Stufen. Keine Anforderung verlangt die Durchgänge am Laufende;
    contracts/RESULT_GRADES_V1.md:88-100 sagt "einmal vollständig geprüft", gateway/batch-terminal-evidence.js
@@ -2245,7 +2577,7 @@ Für Codex zuerst prüfen (die jüngste Änderung zuerst):
    Zu prüfen: (a) batch-executor-runner.js:240-244 schreibt den Laufzustand, falls der Nachweis in der
    Übergabe gescheitert war, ohne die Stapelsperre; nicht untersucht. (b) Kein Test zählt die Prüfungen je
    Ergebnis am Laufende; tests/test-batch-terminal-evidence.js:163 gilt nur für eine eingesetzte Prüffunktion.
-2. R-042, Schritt 1 umgesetzt (Commits ad621ae6 und 1b4382c7; dazu 32536bd2 nur Tests, d6d24ce4 nur
+3. R-042, Schritt 1 umgesetzt (Commits ad621ae6 und 1b4382c7; dazu 32536bd2 nur Tests, d6d24ce4 nur
    docs/canonical/TRACEABILITY.md), vom 28.11. mittags auf Auftrag des Anwenders.
    ad621ae6, gateway/batch-progress.js, publicProgress: deps.observePauseRequested wird nur noch aufgerufen,
    wenn core.progressFacts(state, …).complete nicht true ist. core/batch-progress.js verwirft die
@@ -2277,17 +2609,17 @@ Für Codex zuerst prüfen (die jüngste Änderung zuerst):
    Fortsetzen scheitern in der Bereitstellung vier Abfragen nach je rund 0,55 s: Dort ist die Sperre 7,4 s am
    Stück belegt und nichts wird verarbeitet. (c) Der Titel heißt in der belegten Strecke "Wird verarbeitet ·
    40 von 40 Dateien abgeschlossen" und wechselt erst rund 29 s später auf "Ergebnisse werden
-   bereitgestellt"; im Vorschlag (Punkt 3) hatte ich den sofortigen Wechsel vorhergesagt. (d) Ob das
+   bereitgestellt"; im Vorschlag (Punkt 4) hatte ich den sofortigen Wechsel vorhergesagt. (d) Ob das
    Auslassen der Reservierungsprüfung während einer Verarbeitung und die halbe Sekunde Wartezeit recht
-   sind. (e) Schritt 2 aus Punkt 3 (zwei statt vier Prüfdurchgänge in der Übergabe) ist offen. (f) Geprüft
+   sind. (e) Schritt 2 aus Punkt 4 (zwei statt vier Prüfdurchgänge in der Übergabe) ist offen. (f) Geprüft
    mit 40 kleinen Textdateien unter Windows; 80 und 200 Dateien, "Nur umwandeln" nach Pause und Fortsetzen,
    andere Formate, die geführte Prüfung und macOS nicht.
    (g) Unabhängige Gegenprüfung, nur lesend: kein Blocker. Festgehalten, nicht geändert: lightweightStatus
    liest erst die Stapel, dann die Annahme; wechselt ein Arbeitsprozess, der nicht zu diesem Core gehört,
    dazwischen von der Annahme in die Verarbeitung, sieht eine Abfrage keins von beiden. publicProgress
    berechnet die Fakten eines Standalone-Stapels jetzt zweimal.
-3. R-042 gemessen, Vorschlag zur Behebung, vom 28.11. vormittags auf Auftrag des Anwenders. Am Produkt
-   damals nichts geändert (Schritt 1 inzwischen umgesetzt: Punkt 2).
+4. R-042 gemessen, Vorschlag zur Behebung, vom 28.11. vormittags auf Auftrag des Anwenders. Am Produkt
+   damals nichts geändert (Schritt 1 inzwischen umgesetzt: Punkt 3).
    Ursache, gemessen in der echten App (Paket aa93cefb…, 40 Dateien, Anonymisieren): finishLocalDelivery
    (gateway/batch-delivery.js:259-315) läuft im Standalone als eine synchrone Transaktion unter einer
    Betriebssystemsperre (gateway/batch.js:430-432 und :900, gateway/batch-active-lock.js:475-483). Bei der
@@ -2311,10 +2643,10 @@ Für Codex zuerst prüfen (die jüngste Änderung zuerst):
    createBoundRecord erstellt den Nachweis aus der Erfassung "davor", der Vergleich davor/danach bleibt;
    zusammen zwei statt vier Durchgänge, gerechnet die halbe belegte Zeit. (2c) ein Durchgang unter einer
    Dokumentkontrolle und (2d) Nachweis außerhalb der Übergabe: zurückgestellt.
-   Berichtigt gegenüber Punkt 4: Die Aufrufstelle ist batch-delivery.js:301, nicht
+   Berichtigt gegenüber Punkt 5: Die Aufrufstelle ist batch-delivery.js:301, nicht
    batch-processing-orchestrator.js:69-79; es sind vier Durchgänge, nicht drei; eine Verarbeitung nimmt
    höchstens 200 Dateien an (resource-limits.js:12), die Hochrechnung auf 1 000 war falsch.
-4. R-040 und R-041 behoben, R-042 eingegrenzt (offen), vom 27.11. spätnachts auf Auftrag des Anwenders.
+5. R-040 und R-041 behoben, R-042 eingegrenzt (offen), vom 27.11. spätnachts auf Auftrag des Anwenders.
    R-040 (Commits 8399045b und 8369f727): standalone/application-service.js, status, trägt jetzt
    "delivering: true", wenn der beobachtete Lauf vollständig entschieden ist, der Zustand "preparing" oder
    "export_pending" lautet und die Annahme noch offen ist oder ein Arbeitsprozess dieses Core noch lebt
@@ -2356,9 +2688,9 @@ Für Codex zuerst prüfen (die jüngste Änderung zuerst):
    (gateway/standalone-pause.js:90-114) und ob der Abschlussnachweis dreimal prüfen und die Sperre dabei
    durchgehend belegen muss. (e) R-041 ist gelindert, nicht beseitigt. (f) Geprüft mit 80 und 40 kleinen
    Textdateien unter Windows; größere Stapel, andere Formate, die geführte Prüfung und macOS nicht.
-5. R-040, R-041 und R-042 wie am 27.11. nachts gefunden, damals ohne Änderung am Produkt (R-040 und R-041
-   inzwischen behoben, R-042 eingegrenzt: Punkt 4). Auftrag des
-   Anwenders: zwei offene Beobachtungen aus Punkt 6 prüfen.
+6. R-040, R-041 und R-042 wie am 27.11. nachts gefunden, damals ohne Änderung am Produkt (R-040 und R-041
+   inzwischen behoben, R-042 eingegrenzt: Punkt 5). Auftrag des
+   Anwenders: zwei offene Beobachtungen aus Punkt 7 prüfen.
    R-040 (mittel): Nach der letzten Datei stellt der Arbeitsprozess die Ergebnisse bereit
    (gateway/batch-worker.js:172) und endet erst danach (:215). Der Core meldet in dieser Zeit den Zustand
    "preparing", weil die Annahme bis zum Ende des Arbeitsprozesses als offen gilt und nichts mehr verarbeitet
@@ -2396,11 +2728,11 @@ Für Codex zuerst prüfen (die jüngste Änderung zuerst):
    Betriebssystemsperre lesen muss, und welcher Schritt des Arbeitsprozesses die Sperre am Ende eines
    Anonymisierungslaufs über eine Minute hält. (c) Ob die Stapelsperre dieselbe längere Wartezeit bekommen
    soll wie die Dokumentkontrolle in 8ff4979a; der Arbeitsprozess hat keine Frist der Hülle.
-   (d) Berichtigt: Die Aussage in Punkt 6, rund acht Sekunden nach "Lauf abgeschlossen" fehle die
+   (d) Berichtigt: Die Aussage in Punkt 7, rund acht Sekunden nach "Lauf abgeschlossen" fehle die
    Schaltfläche des Ergebnisordners, war falsch gelesen; der Lauf war noch nicht als abgeschlossen gemeldet.
    Die Aussage in BEFUNDE.md, get_public_state laufe ohne Warten ab, war falsch. (e) Geprüft nur mit 80
    kleinen Textdateien unter Windows; größere Stapel, andere Formate und die geführte Prüfung nicht.
-6. R-039 behoben (Commit 8ff4979a) und R-037 behoben (Commit e89069eb), vom 27.11. spätabends auf Auftrag des
+7. R-039 behoben (Commit 8ff4979a) und R-037 behoben (Commit e89069eb), vom 27.11. spätabends auf Auftrag des
    Anwenders. R-039: gateway/standalone-document-control.js, withDocumentControl. releaseAsync wartet bei
    OWNERSHIP_GUARD_BUSY jetzt rund zwei Sekunden (RELEASE_BACKOFF_MS: 10, 25, 50, 100, danach 18-mal 100 ms)
    statt 185 ms. Danach erhält der Aufrufer wie bisher seine Ablehnung, und recoverRelease fragt mit derselben
@@ -2425,13 +2757,13 @@ Für Codex zuerst prüfen (die jüngste Änderung zuerst):
    tests/test-native-ownership-epoch-release.js schreiben die vier Pausen fest. (c) Unverändert antwortet
    "Ergebnisordner öffnen" während eines anderen Laufs oft mit "Bitte warten" (acquireActiveLock ohne
    Wiederholung, standalone-document-control.js). (d) Wer die Betriebssystemsperre hielt, als die Freigabe in
-   der echten App scheiterte, ist nicht festgestellt; die Aussage dazu in Punkt 7 ist nicht belegt.
+   der echten App scheiterte, ist nicht festgestellt; die Aussage dazu in Punkt 8 ist nicht belegt.
    (e) macOS nicht ausgeführt. (f) Geprüft nur mit 80 kleinen Textdateien in "Nur umwandeln".
    (g) An altem und neuem Paket gleich beobachtet, nicht untersucht: Rund acht Sekunden nach "Lauf
    abgeschlossen" eines Laufs mit 80 Dateien fehlt die Schaltfläche des Ergebnisordners noch, und ein Schließen
    führt zur Rückfrage "Dieser Lauf lässt sich gerade nicht pausieren."; eine Statusabfrage dauert am Laufende
    einmal 1,5 bis 2,9 s.
-7. R-039 und R-037 wie am 27.11. abends gefunden, damals ohne Änderung am Produkt (beide inzwischen behoben, Punkt 6). R-039: In der
+8. R-039 und R-037 wie am 27.11. abends gefunden, damals ohne Änderung am Produkt (beide inzwischen behoben, Punkt 7). R-039: In der
    echten App kann die Sperre der Dokumentkontrolle hängen bleiben. Ablauf: Ein Lauf arbeitet, der Anwender
    wählt im Verlauf "Ergebnisordner öffnen" eines fertigen Laufs (frontend/workspace.js:1883-1885, :1926;
    main.rs:2819-2859 reicht ohne Wiederholung durch). resolveResultsGeneration
@@ -2456,20 +2788,20 @@ Für Codex zuerst prüfen (die jüngste Änderung zuerst):
    innerhalb ihrer Frist erneut. Weitere Beobachtung: Ein zweiter Lauf, der ohne Abstand nach dem ersten
    gestartet wird, endet als fehlgeschlagen und nicht fortsetzbar; mit 0,5 s Abstand nicht; über die
    Oberfläche nicht erreichbar.
-8. R-038, Commit 8a167b09, vom 27.11. auf Entscheidung des Anwenders (docs/canonical/DECISIONS.md, Präzisierung
+9. R-038, Commit 8a167b09, vom 27.11. auf Entscheidung des Anwenders (docs/canonical/DECISIONS.md, Präzisierung
    DS-080 vom 27.11.2026): frontend/workspace.js (showError: folderHint, wenn configure_results mit
    AI_EXPORT_CONFLICT oder STANDALONE_OPERATION_FAILED scheitert) nennt das Netzlaufwerk als mögliche Ursache.
    Test: tests/test-standalone-workspace.js, letzter Test der Datei, dazu der angepasste Test "unknown configure
    failure never becomes a preparation diagnosis or raw text". Dokumente: PRODUCT.md, DECISIONS.md,
    CURRENT_STATE.md, TRACEABILITY.md, docs/ANLEITUNG.md. Hülle und Core sind unverändert; der Befund selbst
-   steht in Punkt 9 unter (g). Zu prüfen: (a) Der Hinweis ist eine mögliche Ursache und erscheint bei jeder
+   steht in Punkt 10 unter (g). Zu prüfen: (a) Der Hinweis ist eine mögliche Ursache und erscheint bei jeder
    Ablehnung der Ordnerwahl mit diesen beiden Codes, auch ohne Netzlaufwerk und auch unter macOS. (b) Ob
    Standalone Netzordner unterstützen soll (export_directory.rs: open_directory lässt nur Prefix::Disk zu;
    result-folder-config.js: inspectRoot vergleicht mit fs.realpathSync.native); dann mit einem echten
    Dateiserver und unter macOS testen. (c) Das Cowork-Plugin ist nicht geändert; der Core lehnt dort ein
    Netzlaufwerk mit Laufwerksbuchstaben nach einer Gegenprobe ebenfalls ab. (d) Nativ beobachtet nur mit
    \\localhost\C$.
-9. Nachprüfung vom 27.11., Commits 6e10ac80 und 3b85e395. 6e10ac80: frontend/workspace.js (reasons: vier
+10. Nachprüfung vom 27.11., Commits 6e10ac80 und 3b85e395. 6e10ac80: frontend/workspace.js (reasons: vier
    Sätze für LOCAL_REVIEW_START_MISSING, _DENIED, _ARCHITECTURE und _FAILED; sourceDetailText nennt eine
    einzelne Datei mit dem Code der Meldung nur mit Namen). 3b85e395: tests/test-standalone-workspace.js
    (acht Tests am Dateiende; das Testgerüst kennt initialCatalogue und listenFails und gibt windowEvents
@@ -2482,37 +2814,37 @@ Für Codex zuerst prüfen (die jüngste Änderung zuerst):
    nicht ausgewertet); keine dokumentierte Anforderung gefunden. (d) Einen Wettlauf zwischen Leeren der
    Auswahl und Drop schließt selection_guard in main.rs aus, die Oberfläche allein nicht. (e) Ein
    unabhängiger Leser hat ERGEBNIS.md gegengelesen; die Berichtigungen stehen in 84474ffe, die Punkte
-   dieser Nachricht sind seitdem fortlaufend nummeriert. (f) R-037, damals Hypothese (inzwischen geklärt, Punkt 7): Der erste Lauf der Suite
+   dieser Nachricht sind seitdem fortlaufend nummeriert. (f) R-037, damals Hypothese (inzwischen geklärt, Punkt 8): Der erste Lauf der Suite
    am Endstand brach in tests/test-standalone-sidecar.js ab (tests/helpers/standalone-packaged-markdown.mjs:126-130,
    "initial readiness never retries a conflict"): resolve_history_results antwortete direkt nach Laufende
    mit STANDALONE_BUSY (resolveResultsGeneration nimmt die Sperre des Laufs; standalone-document-control.js:41-42).
    Nicht reproduziert (sieben weitere Läufe der Testdatei bestanden, vier davon gleichzeitig); zweiter Lauf der Suite bestanden; Code seit RC178 unverändert.
-   (g) R-038 (Meldung inzwischen verbessert, Punkt 8), aus einem Nachtrag vom selben Tag, nativ beobachtet: Standalone unter Windows nimmt
+   (g) R-038 (Meldung inzwischen verbessert, Punkt 9), aus einem Nachtrag vom selben Tag, nativ beobachtet: Standalone unter Windows nimmt
    keinen Ergebnisordner im Netzwerk an, entgegen docs/canonical/PRODUCT.md:270-274. UNC-Pfad:
    tauri-contract/src/export_directory.rs:1146-1149 (open_directory lässt nur Prefix::Disk zu) ergibt
    AI_EXPORT_CONFLICT. Zugeordneter Laufwerksbuchstabe: gateway/result-folder-config.js:53-63 (inspectRoot
    vergleicht mit fs.realpathSync.native, das den UNC-Namen liefert) ergibt RESULT_ROOT_UNSAFE, sichtbar als
-   STANDALONE_OPERATION_FAILED. Der Hinweis aus Punkt 10 ist dort deshalb nicht erreichbar. Der Core-Teil
+   STANDALONE_OPERATION_FAILED. Der Hinweis aus Punkt 11 ist dort deshalb nicht erreichbar. Der Core-Teil
    gilt auch für das Cowork-Plugin (dort nicht ausgeführt). Geprüft mit \\localhost\C$, nicht mit einem
    Dateiserver; macOS nicht geprüft. (h) Manuelle Maskierung in der Nachbearbeitung nativ per Tastatur
    gespeichert; über UI-Automation Invoke und einen nachgestellten Mausklick wurde nichts gespeichert und
    nichts gemeldet (Ursache offen, document-review.js: currentTextSelection, Klick auf document-redact).
-10. R-035 und R-036, Commit d474a579: frontend/workspace.js (configure: Hinweis bei
+11. R-035 und R-036, Commit d474a579: frontend/workspace.js (configure: Hinweis bei
    network_folder_notice; errorDetails, sourceDetailText, admissionHints, showError mit drittem
    Argument; fünf Texte in reasons) und workspace.css (.notice mit white-space:pre-line). Test:
    tests/test-standalone-workspace.js, fünf Tests am Dateiende. Zu prüfen: (a) der Core erkennt ein
    Netzlaufwerk nur am UNC-Pfad (gateway/result-folder-config.js, isNetworkResultFolder); zugeordnete
    Laufwerksbuchstaben und /Volumes lösen den Hinweis nicht aus; der Anwender hat entschieden, das
    vorerst so zu belassen. (b) Nativ beobachtet ist nur die abgelehnte Auswahl mit einer
-   Office-Sperrdatei (Punkt 9), nicht der Hinweis auf ein Netzlaufwerk.
+   Office-Sperrdatei (Punkt 10), nicht der Hinweis auf ein Netzlaufwerk.
    (c) Die Meldung nennt höchstens zehn Namen; Namen mit Richtungs- oder
    Zeilentrennzeichen werden gezählt, nicht gezeigt (im Dateibaum weiterhin gezeigt, Rest von R-020).
    (d) Die Korrekturen nach der Gegenprüfung sind nur getestet.
    Die Befunde stammen aus dem Einzelabgleich der 52 entfallenen Tests
    (tasks/rc178-claude-review/ABGLEICH-ALTE-OBERFLAECHE.md) und gelten auch für den Tag v3.2.0-rc178.
-   Die drei nicht belegten Punkte des Abgleichs und die neun ungeprüften Verhalten behandelt Punkt 9;
+   Die drei nicht belegten Punkte des Abgleichs und die neun ungeprüften Verhalten behandelt Punkt 10;
    29 Verhalten bleiben an der geladenen Oberfläche nur zum Teil geprüft.
-11. R-019 und R-034, Commits 8cf5dd93 und 1d908311, vom 25.11. nachts, auf Entscheidung des Anwenders:
+12. R-019 und R-034, Commits 8cf5dd93 und 1d908311, vom 25.11. nachts, auf Entscheidung des Anwenders:
    frontend/index.html, app.js und styles.css sind entfernt, ebenso tests/test-standalone-frontend.js
    (52 Tests nur für app.js) und tests/manual/standalone-ui-browser.mjs. Das Fenster lud nur
    workspace.html. tests/test-standalone-desktop-contract.js liest jetzt die geladenen Skripte;
@@ -2521,12 +2853,12 @@ Für Codex zuerst prüfen (die jüngste Änderung zuerst):
    STANDALONE_NO_ADMISSION, BATCH_PSEUDONYM_CAPACITY_EXCEEDED und
    STANDALONE_RESULT_BINDING_UNAVAILABLE (vorher nur app.js). Zu prüfen: (a) ob von den 52
    entfallenen Tests ein Verhalten für die neue Oberfläche ungeprüft bleibt (nicht Test für Test
-   abgeglichen; nachgeholt, siehe Punkt 10); (b) die vier nativen Befehle ohne Aufrufer in der geladenen Oberfläche
+   abgeglichen; nachgeholt, siehe Punkt 11); (b) die vier nativen Befehle ohne Aufrufer in der geladenen Oberfläche
    (remove_admitted_source, open_review_window, open_local_ledger, shutdown) samt dem getrennten
    Prüffenster und capabilities/review.json; (c) der Mac- und Linux-Build (der eingebettete Ordner
    ändert sich dort ebenso; Rust-Quellen sind unverändert); (d) docs/canonical/TRACEABILITY.md nennt
    die entfernten Dateien an 18 älteren Stellen, die nicht einzeln nachgezogen sind.
-12. R-033, Commit 0bd5e26f, vom 25.11. spät: privacy/structured.js (findStructuredSpans: zweiter Blick
+13. R-033, Commit 0bd5e26f, vom 25.11. spät: privacy/structured.js (findStructuredSpans: zweiter Blick
    über maskPlaceholders, wie scanResidual den Text liest; Spannen, die einen Platzhalter oder eine
    Spanne des ersten Blicks berühren, werden verworfen) und gateway/privacy-text-operation.js
    (weitere Stellen eines Kandidatennamens werden wieder reserviert). Behebt den Stopp RESIDUAL_PII
@@ -2541,14 +2873,14 @@ Für Codex zuerst prüfen (die jüngste Änderung zuerst):
    (d) Laufzeit des Kerndurchlaufs bei vielen Platzhaltern 1,3- bis 1,6-fach. Eine Gegenprüfung mit
    rund 1 800 gezielten und 30 000 Zufallsfällen fand keinen Fall mit mehr Klartext und keinen neuen
    Stopp.
-13. R-033b bis d, Commit 1c8e971c, vom 25.11. abends: privacy/person-ambiguities.js (ROLE_CUE,
+14. R-033b bis d, Commit 1c8e971c, vom 25.11. abends: privacy/person-ambiguities.js (ROLE_CUE,
    roleLabelNameSpans, withoutFollowingWords, labelledNameListSpans, die Ausweitung in
    personProseCandidateSpans mit der Marke "further" und ihr Überspringen in personProseAmbiguities),
    gateway/privacy-text-operation.js (weitere Stellen werden nicht reserviert; reviewOf liest erst die
    Restfunde), privacy/base.js (Rückruf unter/an), privacy/entities.js (contactAfter). Nur Standalone,
    bis auf das Telefonlabel und die maskierte Klammer. Test: tests/test-privacy-role-labels-and-name-lists.js. Drei
    Gegenprüfungen; verworfen wurden Rollen als Personenfelder, eine Regel für "Name hat … Partizip"
-   und eine für den Geburtsnamen. Zu prüfen: (a) [behoben in 0bd5e26f, siehe Punkt 12] der Stopp RESIDUAL_PII bei "Label Name Nummer"
+   und eine für den Geburtsnamen. Zu prüfen: (a) [behoben in 0bd5e26f, siehe Punkt 13] der Stopp RESIDUAL_PII bei "Label Name Nummer"
    ("Tel. Hans Müller 030 …", auch Steuer-ID, Aktenzeichen, Geburtsdatum, Personalnr., Notfallkontakt,
    Mobil), sobald der Name an anderer Stelle Personenhinweis ist; vorher gab der Kern dort Name und
    Nummer frei, und RC178 stoppt bei "Name: Hans Müller" plus dieser Zeile genauso. Die Ursache liegt
@@ -2560,7 +2892,7 @@ Für Codex zuerst prüfen (die jüngste Änderung zuerst):
    (e) Die Korrekturen nach der dritten Gegenprüfung sind nicht mehr unabhängig gegengeprüft.
    Offen bleibt die eigentliche Lücke: voller Name in Prosa ohne Hinweisverb, einzelner Nachname,
    Telefonnummer ohne Label, Geburtsname. Der Kern kennt Namen nur an der Form.
-14. R-033, Commit 3ba2b8fb, neu am 25.11. und schon in RC178 vorhanden: Markdown aus Office- und
+15. R-033, Commit 3ba2b8fb, neu am 25.11. und schon in RC178 vorhanden: Markdown aus Office- und
    PDF-Quellen schreibt jeden Punkt als "\."; die Regeln für "Tel."/"Fax.", Titel ("Dr."), "geb.",
    "z. Hd." und abgekürzte Nummernlabels ("Personalnr.", "Az.") lasen das nicht. Aus einem
    Word-Dokument blieben Telefonnummer, Name hinter dem Titel, Geburtsdatum und Kennung im
@@ -2571,33 +2903,33 @@ Für Codex zuerst prüfen (die jüngste Änderung zuerst):
    Text). Die maskierte Klammer hinter einem Namen liest seit 1c8e971c contactAfter. Offen: getippte
    maskierte Listen- und Hervorhebungszeichen, XLSX/PPTX/PDF nicht einzeln ausgeführt. Tragfähig
    wäre eine einheitliche unmaskierte Sicht des Kerns auf solches Markdown statt Regel für Regel.
-   R-033b bis d: siehe Punkt 13. Derselbe Commit enthält R-027: Zugangsdaten in
+   R-033b bis d: siehe Punkt 14. Derselbe Commit enthält R-027: Zugangsdaten in
    Anführungszeichen werden ganz ersetzt, mit Rückfall auf das erste Wort.
-15. R-027, Commit 283e6ed9: privacy/base.js (CREDENTIAL_INLINE_FIELD_RE), privacy/structured.js
+16. R-027, Commit 283e6ed9: privacy/base.js (CREDENTIAL_INLINE_FIELD_RE), privacy/structured.js
    (findInlineCredentialSpans, getrennt von findStructuredSpans) und gateway/privacy-text-operation.js
    (prepareTextPrivacyReview: Ersetzung nach dem Kern, nur wenn die Prüfung danach dieselben offenen
    Entscheidungen ergibt). Vier frühere Fassungen haben Namen freigegeben oder Dokumente gestoppt;
    die Gegenfälle stehen in tests/test-privacy-inline-credentials.js. Bewusst eng: ein Wort je Label
-   (seit 3ba2b8fb ein Wert in Anführungszeichen ganz, Punkt 14).
-16. privacy/engine.js, Commits cfee417a bis ffab4fa7 als Ganzes, nicht einzeln: Die Zwischenstände
+   (seit 3ba2b8fb ein Wert in Anführungszeichen ganz, Punkt 15).
+17. privacy/engine.js, Commits cfee417a bis ffab4fa7 als Ganzes, nicht einzeln: Die Zwischenstände
    bis a0d3e340 enthalten zwei Lecks (Aufzählung voller Namen, E-Mail-Adresse mit Namen in der Domain).
    Endstand: linkIdentityHits, asciiNameSpellings, matchOnly, forwardFullNames und die Link-Schleife
    der drei strengen Profile. Neu bekannt: „Meier, Anna Schmidt“ bei bekannter Anna Meier wird als
    umgestellter Name gelesen. Ein eigener Vergleich RC178-Kern gegen diesen Kern mit fremdem Korpus
    wäre der beste Gegenbeleg.
-17. Rust-Shell (5f8bf47b bis 22688d75, d5992265): nur für Windows übersetzt und getestet. Auf einem
+18. Rust-Shell (5f8bf47b bis 22688d75, d5992265): nur für Windows übersetzt und getestet. Auf einem
    Mac-Runner zuerst cargo test und clippy; 8c0dd30b und b30a6dbc übersetzen für sich nicht.
-18. R-028, Commit b71439b2: private_namespace.rs (is_contention, open_waiting) und main.rs
+19. R-028, Commit b71439b2: private_namespace.rs (is_contention, open_waiting) und main.rs
    (namespace_bootstrap_code, release_unspawned_generation). Die Freigabe der Ordnerkette ist
    unverändert; neu sind die Ursache STANDALONE_DATA_ROOT_BUSY, ein Warten von höchstens rund zwei
    Sekunden vor dem Anlegen und dass ein solcher Versuch nicht gegen die 16 Startversuche zählt.
    Zu prüfen: ob ein Rückgeben der Generation an anderer Stelle der Wiederanlauf-Logik stört, und
    der Mac-Build (der Code ist cfg(windows), übersetzt wurde nur Windows).
-19. R-029 und R-030, Commits dbf98cbf, b11a6131, 0b99529c: Die Startprobe verglich den WebView2-
+20. R-029 und R-030, Commits dbf98cbf, b11a6131, 0b99529c: Die Startprobe verglich den WebView2-
    Profilordner ohne den Unterordner EBWebView; ihr Abbau hat deshalb nie auf WebView2 gewartet und
    tut es jetzt. Im Release-Workflow und in scripts/run-pkg-04.ps1 läuft das zum ersten Mal wirklich.
-   Der UDP-Endpunkt, an dem die alte Probe scheiterte, gehört zum Verkehr aus Punkt 20.
-20. R-031, Commits 1c3f36af und 56d7c744: Bis 0b99529c (also auch in RC178) fragte die WebView2-
+   Der UDP-Endpunkt, an dem die alte Probe scheiterte, gehört zum Verkehr aus Punkt 21.
+21. R-031, Commits 1c3f36af und 56d7c744: Bis 0b99529c (also auch in RC178) fragte die WebView2-
    Komponente beim Start config.edge.skype.com ab und meldete sich danach alle 20 bis 40 Sekunden bei
    edge.microsoft.com/componentupdater, dazu eine Proxy-Suche (wpad). Jetzt starten beide Fenster
    WebView2 mit --disable-background-networking --disable-component-update --no-proxy-server
@@ -2609,7 +2941,7 @@ Für Codex zuerst prüfen (die jüngste Änderung zuerst):
    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS aus seiner Umgebung entfernen soll. Die Kontrolle des
    Beobachters läuft seit 1db8c744 und 98b426dd auch über seinen Hintergrundthread; der Zweig für
    Hosts ohne IPv6 ist nicht ausgeführt.
-21. R-032, Commits 5f670a20 und 2ce74b9f, auf Entscheidung des Anwenders (DECISIONS.md, Präzisierung
+22. R-032, Commits 5f670a20 und 2ce74b9f, auf Entscheidung des Anwenders (DECISIONS.md, Präzisierung
    DS-110 vom 25.11.2026): Schließen des Hauptfensters fragt bei arbeitendem Lauf und pausiert über
    das vorhandene pause_batch. Hülle: close_prompt.rs, main.rs (request_native_close,
    acknowledge_close_request, decline_close_request, confirm_close), ipc_transport.rs (ExitGate::begun),
@@ -2623,7 +2955,7 @@ Für Codex zuerst prüfen (die jüngste Änderung zuerst):
    (workBegins/workReturns statt markWorkStarting; Klick auf "Pausieren und schließen" nach
    Verbindungsverlust). Die Rückfrage "Aufbewahrung 0 Tage" ist im Paket nicht erreichbar, weil
    configure_core_environment EU_PRIVACY_RETENTION_DAYS nicht weiterreicht.
-22. R-025, Commits 907efc14, 8c452ac4, 1126dc36 und e66bab8f: nur Texte der Oberfläche. 8c452ac4 hatte
+23. R-025, Commits 907efc14, 8c452ac4, 1126dc36 und e66bab8f: nur Texte der Oberfläche. 8c452ac4 hatte
    eine Verbform verdorben und rund fünfzehn Texte übersehen (zweite Gegenprüfung), danach fehlten
    noch zwei (dritte Gegenprüfung).
    Zu prüfen: ob weitere Zähltexte fehlen (der Wächter in tests/test-standalone-workspace.js kennt
@@ -2638,10 +2970,10 @@ zurückgenommen, weil das Zeichen die Erkennung eines Namens dahinter verhindert
 Offen oder blockiert: macOS arm64/x64 und iOS-Simulator (keine Geräte); R-006 (Listen als Tabellen),
 R-015, R-022; R-032 beim Beenden durch das Betriebssystem und bei Absturz; R-028 bei langer Belegung; R-031 hängt an nicht zugesicherten WebView2-Schaltern; Grenzen von R-027 (mehrwortige Geheimnisse, Labels in
 Überschriften, Tabellen und Links); vier Commit-Nachrichten mit falschem Backlogposten (siehe Bericht);
-Rest von R-003 (Kontrollkästchen) und von R-033 (siehe Punkte 12 und 13); Entscheidungen zu Protokollaufbewahrung, den vier nativen Befehlen ohne Aufrufer
+Rest von R-003 (Kontrollkästchen) und von R-033 (siehe Punkte 13 und 14); Entscheidungen zu Protokollaufbewahrung, den vier nativen Befehlen ohne Aufrufer
 (remove_admitted_source, open_review_window, open_local_ledger, shutdown) und Seitenzoom unter macOS/Linux;
 die Erkennung eines Netzlaufwerks nur am UNC-Pfad (nach Entscheidung des Anwenders vorerst belassen);
 29 Verhalten der geladenen Oberfläche mit nur teilweisem Test; keine Rückmeldung nach erfolgreichem Öffnen
-(Entscheidung); Vergabe der 500 weiteren Stellen eines Namens in Reihenfolge der Namen (Punkt 9); Rest von R-039 (Stapelsperre gleicher Bauart unverändert; "Bitte warten" beim Öffnen während eines anderen Laufs; Punkt 6); R-038 (Standalone unter Windows nimmt weiter keinen
-Ergebnisordner im Netzwerk an; jetzt erklärt, echte Unterstützung ist eine Entscheidung); rund 59 % der Einheiten im Register offen.
+(Entscheidung); Vergabe der 500 weiteren Stellen eines Namens in Reihenfolge der Namen (Punkt 10); R-043 (aufgeklappte Laufdetails eines laufenden großen Laufs, Punkt 1); Rest von R-039 (Stapelsperre gleicher Bauart unverändert; "Bitte warten" beim Öffnen während eines anderen Laufs; Punkt 7); R-038 (Standalone unter Windows nimmt weiter keinen
+Ergebnisordner im Netzwerk an; jetzt erklärt, echte Unterstützung ist eine Entscheidung); rund 57 % der Einheiten im Register offen.
 ```

@@ -877,6 +877,20 @@
           "R-040"
         ],
         "remark": "neu in 8399045b; nur unter Windows ausgeführt"
+      },
+      "historySummary": {
+        "status": "TEILGEPRÜFT",
+        "purpose": "Ergebnisstatus in den Laufdetails einer Verlaufszeile laden und anzeigen; Aufrufer Aufbau des Verlaufs",
+        "trust": "Antwort des Core, auf Form geprüft",
+        "evidence": "drei native Läufe mit aufgeklappten Laufdetails (80 und 200 Dateien), Core-Protokoll",
+        "findings": [
+          "R-008",
+          "R-009",
+          "R-020",
+          "R-025",
+          "R-043"
+        ],
+        "remark": "unverändert in diesem Punkt; der Verlauf lädt jede offene Zusammenfassung bei jedem Neuaufbau erneut (reopenedSummaries); nur unter Windows ausgeführt"
       }
     },
     "plugins/data-secure/server/privacy/engine.js": {
@@ -1695,6 +1709,103 @@
           "R-042"
         ],
         "remark": "neu in 1b4382c7; nur unter Windows ausgeführt"
+      }
+    },
+    "plugins/data-secure/server/gateway/batch-terminal-evidence.js": {
+      "captureIdentities": {
+        "status": "GEPRÜFT",
+        "purpose": "Identität aller freigegebenen Ergebnisse erfassen; Aufrufer createBoundRecord und existingIdentitiesRemainStable",
+        "invariant": "für Inhaltsstapel je Ergebnis eine volle geprüfte Lesung; nur ein geprüftes Ergebnis mit Bindung wird erfasst, sonst PACKAGE_IDENTITY_CHANGED; verglichen werden Bindung und Ergebnisgrad",
+        "trust": "Laufzustand aus dem Journal; Ergebnisse über den gebundenen Leser des Standalone-Pfads",
+        "evidence": "tests/test-batch-terminal-evidence.js (19, vier neu; drei davon am Code von 442daf79 rot); Läufe in der echten App mit 40 und 200 Dateien am Paket b8f7b071, Abschlussnachweise alt gegen neu verglichen; zwei unabhängige Gegenprüfungen am Quelltext",
+        "findings": [
+          "R-042"
+        ],
+        "remark": "geändert in 7022bede; nur unter Windows ausgeführt"
+      },
+      "capturedResolver": {
+        "status": "GEPRÜFT",
+        "purpose": "dem Nachweis die Ergebnisse der ersten Lesung geben statt einer weiteren Lesung; Aufrufer createBoundRecord und existingIdentitiesRemainStable",
+        "invariant": "eine nicht erfasste Kennung ergibt ein unsicheres Ergebnis; für alle anderen Stapel der unveränderte Leser",
+        "trust": "Laufzustand aus dem Journal; Ergebnisse über den gebundenen Leser des Standalone-Pfads",
+        "evidence": "tests/test-batch-terminal-evidence.js (19, vier neu; drei davon am Code von 442daf79 rot); Läufe in der echten App mit 40 und 200 Dateien am Paket b8f7b071, Abschlussnachweise alt gegen neu verglichen; zwei unabhängige Gegenprüfungen am Quelltext",
+        "findings": [
+          "R-042"
+        ],
+        "remark": "neu in 7022bede; nur unter Windows ausgeführt"
+      },
+      "createBoundRecord": {
+        "status": "GEPRÜFT",
+        "purpose": "Abschlussnachweis zwischen zwei Lesungen aller Ergebnisse bilden; Aufrufer reconcileTerminalEvidence",
+        "invariant": "der Nachweis entsteht aus der Lesung davor; weicht die Lesung danach in Bindung oder Ergebnisgrad ab, entsteht keiner",
+        "trust": "Laufzustand aus dem Journal; Ergebnisse über den gebundenen Leser des Standalone-Pfads",
+        "evidence": "tests/test-batch-terminal-evidence.js (19, vier neu; drei davon am Code von 442daf79 rot); Läufe in der echten App mit 40 und 200 Dateien am Paket b8f7b071, Abschlussnachweise alt gegen neu verglichen; zwei unabhängige Gegenprüfungen am Quelltext",
+        "findings": [
+          "R-042"
+        ],
+        "remark": "geändert in 7022bede; die frühere mittlere Lesung entfällt; nur unter Windows ausgeführt"
+      },
+      "existingIdentitiesRemainStable": {
+        "status": "GEPRÜFT",
+        "purpose": "einen angefangenen Nachweis zwischen zwei Lesungen neu ableiten und vergleichen; Aufrufer reconcileTerminalEvidence",
+        "invariant": "wie createBoundRecord; ein Fehler der Ableitung gilt als nicht stabil",
+        "trust": "Laufzustand aus dem Journal; Ergebnisse über den gebundenen Leser des Standalone-Pfads",
+        "evidence": "tests/test-batch-terminal-evidence.js (19, vier neu; drei davon am Code von 442daf79 rot); Läufe in der echten App mit 40 und 200 Dateien am Paket b8f7b071, Abschlussnachweise alt gegen neu verglichen; zwei unabhängige Gegenprüfungen am Quelltext",
+        "findings": [
+          "R-042"
+        ],
+        "remark": "geändert in 7022bede; nur unter Windows ausgeführt"
+      }
+    },
+    "plugins/data-secure/server/gateway/batch-delivery.js": {
+      "finishLocalDelivery": {
+        "status": "TEILGEPRÜFT",
+        "purpose": "eine veröffentlichte Datei im Laufzustand als freigegeben eintragen und für die letzte den Abschlussnachweis schreiben; Aufrufer Arbeitsprozess über batch.js",
+        "invariant": "für Anonymisierungsstapel mit Inhaltsoptionen berechnet die Übergabe nur Zähler; alle anderen Stapel unverändert mit voller Projektion",
+        "trust": "Laufzustand aus dem Journal; Ergebnis über den gebundenen Leser",
+        "evidence": "tests/test-batch-delivery.js (24, einer neu, am Code von 442daf79 rot); Läufe in der echten App mit 40 und 200 Dateien; zwei unabhängige Gegenprüfungen am Quelltext",
+        "findings": [
+          "R-042"
+        ],
+        "remark": "geändert in 7022bede (eine Stelle); der Rest der Funktion ist gelesen, nicht einzeln beurteilt; nur unter Windows ausgeführt"
+      }
+    },
+    "plugins/data-secure/server/gateway/batch-executor-runner.js": {
+      "runLocalBatchExecutor": {
+        "status": "TEILGEPRÜFT",
+        "purpose": "Schleife des Arbeitsprozesses über alle Dateien eines Stapels und Abschluss nach Freigabe der Ausführung; Aufrufer batch-worker.js",
+        "invariant": "am Ende für Anonymisierungsstapel mit Inhaltsoptionen: Vollständigkeit ohne Ergebnisprüfung, ein geschriebener Nachweis wird nicht erneut abgeglichen, danach genau eine volle Projektion; ein fehlender oder angefangener Nachweis wird wie bisher abgeglichen",
+        "trust": "Laufzustand aus dem Journal",
+        "evidence": "tests/test-batch-executor-runner.js (16, einer neu, am Code von 442daf79 rot); tests/test-batch-terminal-evidence.js (abschließende Projektion gegen acht gefälschte oder veraltete Nachweise); Läufe in der echten App, auch nach Pause und Fortsetzen",
+        "findings": [
+          "R-041",
+          "R-042"
+        ],
+        "remark": "Ende der Funktion geändert in 7022bede; die Schleife davor ist gelesen, nicht einzeln beurteilt; nur unter Windows ausgeführt"
+      },
+      "boundContentAnonymization": {
+        "status": "GEPRÜFT",
+        "purpose": "erkennen, ob ein Stapel ein Anonymisierungsstapel mit Inhaltsoptionen ist; Aufrufer runLocalBatchExecutor",
+        "invariant": "ein nicht lesbarer Vertrag gilt als nein, dann läuft der unveränderte Ablauf",
+        "trust": "Laufzustand aus dem Journal",
+        "evidence": "tests/test-batch-executor-runner.js (16, einer neu)",
+        "findings": [
+          "R-042"
+        ],
+        "remark": "neu in 7022bede"
+      }
+    },
+    "plugins/data-secure/server/gateway/standalone-document-review-store.js": {
+      "historySummary": {
+        "status": "TEILGEPRÜFT",
+        "purpose": "Ergebnisstatus eines Laufs für die Laufdetails im Verlauf; Aufrufer application-service.js (documentReviewHistorySummary)",
+        "trust": "Laufkennung von der Oberfläche, auf Form geprüft; Prüfstände aus dem privaten Speicher",
+        "effects": "liest unter der Betriebssystemsperre und der Dokumentkontrolle des Laufs alle bisher fertigen Dokumente neu",
+        "evidence": "drei native Läufe mit aufgeklappten Laufdetails (80 und 200 Dateien), Core-Protokoll",
+        "findings": [
+          "R-043"
+        ],
+        "remark": "unverändert seit v3.2.0-rc178; gelesen sind diese Funktion und locked, listLocked nur in Ausschnitten; nur unter Windows ausgeführt"
       }
     }
   },

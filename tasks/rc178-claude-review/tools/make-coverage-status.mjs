@@ -482,6 +482,55 @@ sym(`${app}frontend/workspace.js`, 'delivering', { status: 'TEILGEPRÜFT',
   evidence: 'tests/test-standalone-workspace.js (drei Tests zu R-040); sechs native Läufe', findings: ['R-040'],
   remark: 'neu in 8399045b; nur unter Windows ausgeführt' });
 
+// Dreiundzwanzigste Übergabe: weniger Lesungen am Laufende (R-042, Stufe 1) und Ergebnisstatus im Verlauf (R-043).
+const trimEvidence = 'tests/test-batch-terminal-evidence.js (19, vier neu; drei davon am Code von 442daf79 rot); ' +
+  'Läufe in der echten App mit 40 und 200 Dateien am Paket b8f7b071, Abschlussnachweise alt gegen neu verglichen; ' +
+  'zwei unabhängige Gegenprüfungen am Quelltext';
+for (const [name, purpose, invariant, remark] of [
+  ['captureIdentities', 'Identität aller freigegebenen Ergebnisse erfassen; Aufrufer createBoundRecord und existingIdentitiesRemainStable',
+    'für Inhaltsstapel je Ergebnis eine volle geprüfte Lesung; nur ein geprüftes Ergebnis mit Bindung wird erfasst, sonst PACKAGE_IDENTITY_CHANGED; verglichen werden Bindung und Ergebnisgrad',
+    'geändert in 7022bede'],
+  ['capturedResolver', 'dem Nachweis die Ergebnisse der ersten Lesung geben statt einer weiteren Lesung; Aufrufer createBoundRecord und existingIdentitiesRemainStable',
+    'eine nicht erfasste Kennung ergibt ein unsicheres Ergebnis; für alle anderen Stapel der unveränderte Leser',
+    'neu in 7022bede'],
+  ['createBoundRecord', 'Abschlussnachweis zwischen zwei Lesungen aller Ergebnisse bilden; Aufrufer reconcileTerminalEvidence',
+    'der Nachweis entsteht aus der Lesung davor; weicht die Lesung danach in Bindung oder Ergebnisgrad ab, entsteht keiner',
+    'geändert in 7022bede; die frühere mittlere Lesung entfällt'],
+  ['existingIdentitiesRemainStable', 'einen angefangenen Nachweis zwischen zwei Lesungen neu ableiten und vergleichen; Aufrufer reconcileTerminalEvidence',
+    'wie createBoundRecord; ein Fehler der Ableitung gilt als nicht stabil',
+    'geändert in 7022bede']
+]) sym(`${srv}gateway/batch-terminal-evidence.js`, name, { purpose, invariant,
+  trust: 'Laufzustand aus dem Journal; Ergebnisse über den gebundenen Leser des Standalone-Pfads',
+  evidence: trimEvidence, findings: ['R-042'], remark: `${remark}; nur unter Windows ausgeführt` });
+sym(`${srv}gateway/batch-delivery.js`, 'finishLocalDelivery', { status: 'TEILGEPRÜFT',
+  purpose: 'eine veröffentlichte Datei im Laufzustand als freigegeben eintragen und für die letzte den Abschlussnachweis schreiben; Aufrufer Arbeitsprozess über batch.js',
+  invariant: 'für Anonymisierungsstapel mit Inhaltsoptionen berechnet die Übergabe nur Zähler; alle anderen Stapel unverändert mit voller Projektion',
+  trust: 'Laufzustand aus dem Journal; Ergebnis über den gebundenen Leser',
+  evidence: 'tests/test-batch-delivery.js (24, einer neu, am Code von 442daf79 rot); Läufe in der echten App mit 40 und 200 Dateien; zwei unabhängige Gegenprüfungen am Quelltext',
+  findings: ['R-042'], remark: 'geändert in 7022bede (eine Stelle); der Rest der Funktion ist gelesen, nicht einzeln beurteilt; nur unter Windows ausgeführt' });
+sym(`${srv}gateway/batch-executor-runner.js`, 'runLocalBatchExecutor', { status: 'TEILGEPRÜFT',
+  purpose: 'Schleife des Arbeitsprozesses über alle Dateien eines Stapels und Abschluss nach Freigabe der Ausführung; Aufrufer batch-worker.js',
+  invariant: 'am Ende für Anonymisierungsstapel mit Inhaltsoptionen: Vollständigkeit ohne Ergebnisprüfung, ein geschriebener Nachweis wird nicht erneut abgeglichen, danach genau eine volle Projektion; ein fehlender oder angefangener Nachweis wird wie bisher abgeglichen',
+  trust: 'Laufzustand aus dem Journal',
+  evidence: 'tests/test-batch-executor-runner.js (16, einer neu, am Code von 442daf79 rot); tests/test-batch-terminal-evidence.js (abschließende Projektion gegen acht gefälschte oder veraltete Nachweise); Läufe in der echten App, auch nach Pause und Fortsetzen',
+  findings: ['R-041', 'R-042'], remark: 'Ende der Funktion geändert in 7022bede; die Schleife davor ist gelesen, nicht einzeln beurteilt; nur unter Windows ausgeführt' });
+sym(`${srv}gateway/batch-executor-runner.js`, 'boundContentAnonymization', {
+  purpose: 'erkennen, ob ein Stapel ein Anonymisierungsstapel mit Inhaltsoptionen ist; Aufrufer runLocalBatchExecutor',
+  invariant: 'ein nicht lesbarer Vertrag gilt als nein, dann läuft der unveränderte Ablauf',
+  trust: 'Laufzustand aus dem Journal',
+  evidence: 'tests/test-batch-executor-runner.js (16, einer neu)', findings: ['R-042'], remark: 'neu in 7022bede' });
+sym(`${srv}gateway/standalone-document-review-store.js`, 'historySummary', { status: 'TEILGEPRÜFT',
+  purpose: 'Ergebnisstatus eines Laufs für die Laufdetails im Verlauf; Aufrufer application-service.js (documentReviewHistorySummary)',
+  trust: 'Laufkennung von der Oberfläche, auf Form geprüft; Prüfstände aus dem privaten Speicher',
+  effects: 'liest unter der Betriebssystemsperre und der Dokumentkontrolle des Laufs alle bisher fertigen Dokumente neu',
+  evidence: 'drei native Läufe mit aufgeklappten Laufdetails (80 und 200 Dateien), Core-Protokoll', findings: ['R-043'],
+  remark: 'unverändert seit v3.2.0-rc178; gelesen sind diese Funktion und locked, listLocked nur in Ausschnitten; nur unter Windows ausgeführt' });
+sym(`${app}frontend/workspace.js`, 'historySummary', { status: 'TEILGEPRÜFT',
+  purpose: 'Ergebnisstatus in den Laufdetails einer Verlaufszeile laden und anzeigen; Aufrufer Aufbau des Verlaufs',
+  trust: 'Antwort des Core, auf Form geprüft',
+  evidence: 'drei native Läufe mit aufgeklappten Laufdetails (80 und 200 Dateien), Core-Protokoll', findings: ['R-008', 'R-009', 'R-020', 'R-025', 'R-043'],
+  remark: 'unverändert in diesem Punkt; der Verlauf lädt jede offene Zusammenfassung bei jedem Neuaufbau erneut (reopenedSummaries); nur unter Windows ausgeführt' });
+
 Object.assign(groups, {
   'G-FRONTEND-STATIC': { status: 'TEILGEPRÜFT', findings: ['R-008', 'R-020'],
     remark: 'workspace.html, review.html, workspace.css, review.css, review-workspace.css und design-tokens.css vollständig gelesen (Oberflächen-Review); index.html und styles.css (frühere Oberfläche) sind seit 1d908311 entfernt und wurden nie gelesen' },
