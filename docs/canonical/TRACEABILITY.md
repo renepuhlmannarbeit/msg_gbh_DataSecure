@@ -1,6 +1,25 @@
 # Entscheidungs-Traceability
 
-Stand: 16.10.2026 · 3.2.0-rc178 · veröffentlicht Standalone RC178 (Mac- und Windows-Test-Pre-Release, 20.11.2026), Linux RC159 / Cowork RC151
+Stand: 16.10.2026 · 3.2.0-rc179 · veröffentlicht Standalone RC178 (Mac- und Windows-Test-Pre-Release, 20.11.2026), Linux RC159 / Cowork RC151
+
+RC178-Review R-043 (BL-010.13, BL-010.14, BL-047.6) → Offene Laufdetails
+zeigen während Verarbeitung und Bereitstellung den vorhandenen Fortschritt.
+Der vollständige Ergebnisabgleich wartet auch bei älteren eingeblendeten
+Läufen auf das Worker-Ende, da die Dokumentsperre gemeinsam genutzt wird.
+Die Sidecar-API beantwortet veraltete Abgleichanfragen währenddessen mit
+`STANDALONE_BUSY`. Nach Ende des Workers kann ein offener Bereich den
+Abgleich laden, auch bei einer unterbrochenen Bereitstellung. Die bestehenden
+Dateibindungen, Belegprüfungen und Eigentümersperren bleiben maßgeblich.
+`test-standalone-workspace.js` und `test-standalone.js` prüfen die Übergänge.
+
+RC178-Gegenprüfung des Datenschutzkerns (BL-050.6, R-033, R-017) →
+Die Rollenangabe „Projektleitung“ und Namenslisten hinter Anwesenheitslabels
+erzeugen im Standalone dieselben quellgebundenen Fundstellen wie bestehende
+Personenhinweise. Fach- und Abteilungsangaben sind Gegenproben. Eine im
+Dokument belegte mehrteilige Identität wird auch in Punkt- und
+Unterstrich-Kennungen maskiert. Ein isolierter Bezeichner belegt weiterhin
+keine Identität. Die formale Prüfung, was davon im Ergebnis publiziert
+werden darf, läuft über den bestehenden Review- und Freigabepfad.
 
 RC178-Review R-019 und R-034 (BL-050.6) → Die frühere Standalone-Oberfläche
 (`frontend/index.html`, `frontend/app.js`, `frontend/styles.css`), ihr Test

@@ -1,6 +1,6 @@
 # Aktueller Iststand
 
-Stand: 20.11.2026 · 3.2.0-rc178 · Testpakete veröffentlicht
+Stand: 20.11.2026 · 3.2.0-rc179 · Testpakete veröffentlicht
 
 ## RC178-Testpakete vom 20.11.2026
 

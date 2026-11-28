@@ -1,6 +1,6 @@
 # Aktuelle Format-Coverage
 
-Stand: 20.11.2026 · 3.2.0-rc178
+Stand: 20.11.2026 · 3.2.0-rc179
 
 RC178 übernimmt das Formatverhalten des veröffentlichten RC177 vom 20.11.2026.
 
