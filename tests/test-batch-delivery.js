@@ -676,6 +676,53 @@ test('plain-work validation rejects an inode substitution hidden by Number round
   assert.strictEqual(closes, 1);
 });
 
+test('local finalization asks for counters only when the terminal evidence reads every bound content result anyway (R-042)', () => {
+  // The actual delivery module, with the two artifact readers replaced by fixed answers: this test is
+  // about which progress the transaction requests, not about reading a result.
+  const deliveryFile = require.resolve('../plugins/data-secure/server/gateway/batch-delivery');
+  const stubs = new Map([
+    [require.resolve('../plugins/data-secure/server/gateway/standalone-anonymized-batch'),
+      { privatePublicationRecord: () => ({ state: 'verified' }), confirmPublication: () => ({ state: 'verified' }) }],
+    [require.resolve('../plugins/data-secure/server/standalone/markdown-store'), { verifyMarkdownItem: () => true }]
+  ]);
+  const saved = new Map([deliveryFile, ...stubs.keys()].map(file => [file, require.cache[file]]));
+  let isolated;
+  try {
+    delete require.cache[deliveryFile];
+    for (const [file, exports] of stubs) require.cache[file] = { id: file, filename: file, loaded: true, exports };
+    isolated = require(deliveryFile).createBatchDelivery;
+  } finally {
+    for (const [file, entry] of saved) { if (entry) require.cache[file] = entry; else delete require.cache[file]; }
+  }
+  const content = { schema: 'datasecure-content-options/1', markdownOutput: 'content-v1', scanOcr: true, imageOcr: false };
+  const missingWork = path.join(fixtureRoot, 'no-such-work');
+  function finalize(state, id) {
+    const calls = [];
+    let durable = structuredClone(state);
+    const delivery = isolated({ active: new Set(), io: fs, path, workPath: () => missingWork,
+      withSynchronousActiveLock: (_token, action) => action(),
+      readState: () => structuredClone(durable), writeState(value) { calls.push('write'); durable = structuredClone(value); },
+      assertLocalExecutorAccess() {}, regularPublishedPackage: () => true,
+      publicProgress(value, ...rest) { calls.push(['progress', ...rest]); return { complete: value.items.every(entry => entry.status === 'released') }; },
+      writeTerminalEvidence() { calls.push('evidence'); return true; },
+      deliveryPendingStatus: 'delivery_pending', mappingPendingStatus: 'mapping_pending' });
+    const result = delivery.finalizePublishedPackageLocally(token, id, {});
+    return { calls, result, durable };
+  }
+  const bound = finalize({ schema: 'datasecure-batch/7', product_channel: 'standalone', processing_mode: 'markdown-and-anonymize',
+    standalone_document_review: true, content_options: content, token, items: [item(0)] }, ids[0]);
+  assert.deepStrictEqual(bound.calls, ['write', ['progress', { skipResultProjection: true }], 'evidence']);
+  assert.strictEqual(bound.result.complete, true); assert.strictEqual(bound.result.local_evidence_exported, true);
+  assert.strictEqual(bound.durable.items[0].status, 'released');
+  // A pure conversion with content options and a batch without them keep the full projection.
+  const converted = finalize({ schema: 'datasecure-batch/7', product_channel: 'standalone', processing_mode: 'markdown-only',
+    standalone_document_review: true, content_options: content, token,
+    items: [{ ...item(0), package_id: undefined, artifact_id: `dm_${'1'.repeat(32)}` }] }, `dm_${'1'.repeat(32)}`);
+  assert.deepStrictEqual(converted.calls, ['write', ['progress'], 'evidence']);
+  const general = finalize({ schema: 'datasecure-batch/4', token, items: [item(0)] }, ids[0]);
+  assert.deepStrictEqual(general.calls, ['write', ['progress'], 'evidence']);
+});
+
 test('the batch composition root preserves every delivery facade', () => {
   const batch = require('../plugins/data-secure/server/gateway/batch');
   for (const name of ['acknowledgeDeliveredPackage', 'acknowledgeDeliveredPackages', 'finalizePublishedPackageLocally']) {

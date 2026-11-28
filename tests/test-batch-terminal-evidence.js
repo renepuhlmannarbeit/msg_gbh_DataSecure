@@ -297,6 +297,111 @@ test('marker and receipt expose no document, package, token, path or hash identi
   assert.doesNotMatch(encoded, /Alice|Example|package_id|batch_token|sha256|path|a{64}/iu);
 });
 
+// A bound content result (Standalone) has no stat identity; every capture is
+// the full verified read. R-042: the receipt is built from the read before it.
+function boundState(count = 3) {
+  const documentResult = releasedDocumentResult({
+    parserWarnings: [], visualResults: [], unreviewedVisualCount: 0, imagesRemovedByExplicitRequest: 0
+  });
+  return {
+    schema: 'datasecure-batch/7', token, created_at: '2026-08-26T10:00:00.000Z', profile: 'general', remove_images: false,
+    product_channel: 'standalone', processing_mode: 'markdown-and-anonymize', standalone_document_review: true,
+    content_options: { schema: 'datasecure-content-options/1', markdownOutput: 'content-v1', scanOcr: true, imageOcr: false },
+    output_naming_mode: 'neutral',
+    items: Array.from({ length: count }, (_, index) => ({
+      status: 'released', package_id: `ds_${String(index + 1).repeat(32)}`, document_result: structuredClone(documentResult)
+    }))
+  };
+}
+function boundReader(initial, change = () => undefined) {
+  const reads = new Map();
+  return {
+    reads,
+    total: () => [...reads.values()].reduce((sum, value) => sum + value, 0),
+    read(packageId) {
+      const number = (reads.get(packageId) || 0) + 1;
+      reads.set(packageId, number);
+      const item = initial.items.find((candidate) => candidate.package_id === packageId);
+      const verified = { state: 'verified', document_result: structuredClone(item.document_result),
+        publication_binding: { package_id: packageId, document_sha256: 'a'.repeat(64) } };
+      return change(verified, packageId, number) || verified;
+    }
+  };
+}
+
+test('a bound content batch reads every result exactly twice for its receipt and builds it from the first read (R-042)', () => {
+  const initial = boundState(3);
+  const reader = boundReader(initial);
+  const value = fixture({ state: initial, publishedPackageRecord: reader.read });
+  assert.strictEqual(value.coordinator.writeTerminalEvidence(value.reload()), true);
+  assert.deepStrictEqual([...reader.reads.values()], [2, 2, 2], 'one read before and one after, none while the record is created');
+  assert.strictEqual(value.records.size, 1);
+  const [record] = value.records.values();
+  assert.deepStrictEqual(record.counts, { total: 3, released: 3, stopped: 0, retryable: 0, pending: 0 });
+  assert.deepStrictEqual(record.grade_counts, { complete: 3, usable_with_omissions: 0, not_processed: 0, unavailable: 0 });
+  assert.strictEqual(value.durable().terminal_evidence.status, 'exported');
+  assert.strictEqual(value.durable().items.some((item) => Object.hasOwn(item, 'package_identity')), false, 'no stat identity is stored');
+});
+
+test('a bound content receipt still fails closed on every change between or within its two reads (R-042)', () => {
+  const omitted = releasedDocumentResult({
+    parserWarnings: [], visualResults: [{ status: 'review_required' }], unreviewedVisualCount: 0,
+    imagesRemovedByExplicitRequest: 0
+  });
+  const target = `ds_${'2'.repeat(32)}`;
+  const busy = Object.assign(new Error('STANDALONE_BUSY'), { code: 'STANDALONE_BUSY' });
+  const cases = {
+    'binding changes after the record': (record, packageId, number) => packageId === target && number === 2
+      ? { ...record, publication_binding: { ...record.publication_binding, document_sha256: 'b'.repeat(64) } } : undefined,
+    'grade changes after the record': (record, packageId, number) => packageId === target && number === 2
+      ? { ...record, document_result: omitted } : undefined,
+    'grade differs from the journal in the first read': (record, packageId, number) => packageId === target && number === 1
+      ? { ...record, document_result: omitted } : undefined,
+    'first read is not verified': (record, packageId, number) => packageId === target && number === 1
+      ? { state: 'unsafe', document_result: null } : undefined,
+    'second read is not verified': (record, packageId, number) => packageId === target && number === 2
+      ? { state: 'unsafe', document_result: null } : undefined,
+    'first read has no binding': (record, packageId, number) => packageId === target && number === 1
+      ? { state: 'verified', document_result: record.document_result } : undefined,
+    'the document control is busy': (_record, packageId, number) => { if (packageId === target && number === 2) throw busy; }
+  };
+  for (const [name, change] of Object.entries(cases)) {
+    const initial = boundState(3);
+    const reader = boundReader(initial, change);
+    const value = fixture({ state: initial, publishedPackageRecord: reader.read });
+    assert.strictEqual(value.coordinator.writeTerminalEvidence(value.reload()), false, name);
+    assert.strictEqual(value.records.size, 0, name);
+    assert.strictEqual(value.outbox.size, 0, name);
+    assert.strictEqual(value.durable().terminal_evidence, undefined, name);
+    assert.deepStrictEqual(value.events, [], name);
+    assert.ok(Math.max(...reader.reads.values()) <= 2, name);
+  }
+});
+
+test('a pending bound content receipt is re-derived from two reads and refuses a changed result (R-042)', () => {
+  const initial = boundState(2);
+  const first = fixture({ state: initial, publishedPackageRecord: boundReader(initial).read, failAppend: true });
+  assert.strictEqual(first.coordinator.reconcileTerminalEvidence(first.reload()), false);
+  const pending = first.durable();
+  assert.strictEqual(pending.terminal_evidence.status, 'pending');
+  const reader = boundReader(initial);
+  const restarted = fixture({ state: pending, publishedPackageRecord: reader.read });
+  assert.strictEqual(restarted.coordinator.reconcileTerminalEvidence(restarted.reload()), true);
+  assert.deepStrictEqual([...reader.reads.values()], [2, 2]);
+  assert.deepStrictEqual([...restarted.records.values()][0], pending.terminal_evidence.record);
+  const omitted = releasedDocumentResult({
+    parserWarnings: [], visualResults: [{ status: 'review_required' }], unreviewedVisualCount: 0,
+    imagesRemovedByExplicitRequest: 0
+  });
+  for (const changedRead of [1, 2]) {
+    const stale = boundReader(initial, (record, _packageId, number) => number === changedRead ? { ...record, document_result: omitted } : undefined);
+    const again = fixture({ state: pending, publishedPackageRecord: stale.read });
+    assert.strictEqual(again.coordinator.reconcileTerminalEvidence(again.reload()), false);
+    assert.strictEqual(again.records.size, 0);
+    assert.strictEqual(again.durable().terminal_evidence.status, 'pending');
+  }
+});
+
 test('a v2 retry re-derives the sealed record and refuses a stale package grade', () => {
   const first = fixture({ state: stateV2(), failAppend: true });
   assert.strictEqual(first.coordinator.reconcileTerminalEvidence(first.reload()), false);

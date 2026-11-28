@@ -6,6 +6,7 @@ const { ownErrorCode, recordBatchExecutionFailure, documentStabilizationBlocked 
 const { appendMapping, STOPPED } = require('./mapping');
 const { classifyPrepublicationError, applyRetryBudget } = require('./prepublication-error');
 const { isMarkdownBatch } = require('../core/processing-mode');
+const { contentOptionsForBatch } = require('../core/content-options');
 
 function createBatchExecutorRunner(options = {}) {
   const ErrorType = options.SafeError || SafeError;
@@ -238,13 +239,31 @@ function createBatchExecutorRunner(options = {}) {
     // write cannot race the bounded terminal IPC summary. The operation is
     // idempotent and never changes a released/stopped document decision.
     let finalState = readState(token);
-    let finalProgress = publicProgress(finalState);
+    // For a bound content result every projection and every reconcile is a
+    // full verified read of all results. Completeness needs none, and a
+    // receipt that is already exported is checked against the same results by
+    // the final projection below, so such a batch is read once here instead of
+    // three times (R-042). A missing or pending receipt is reconciled as before.
+    const bound = boundContentAnonymization(finalState);
+    let finalProgress = bound ? publicProgress(finalState, { skipResultProjection: true }) : publicProgress(finalState);
     if (finalProgress.complete === true && typeof writeTerminalEvidence === 'function') {
-      writeTerminalEvidence(finalState);
-      finalProgress = publicProgress(readState(token));
+      if (!(bound && finalState.terminal_evidence?.status === 'exported')) {
+        writeTerminalEvidence(finalState);
+        finalState = readState(token);
+      }
+      finalProgress = publicProgress(finalState);
+    } else if (bound && finalProgress.complete === true) {
+      finalProgress = publicProgress(finalState);
     }
     return { ok: !interrupted, ...finalProgress,
       ...(interrupted ? { error: 'CONVERSION_TERMINATION_UNCONFIRMED' } : {}), raw_content_sent_to_claude: false };
+  }
+
+  // An unreadable contract is no reason to fail the worker boundary: such a
+  // state simply keeps the unchanged general path.
+  function boundContentAnonymization(state) {
+    try { return Boolean(contentOptionsForBatch(state)) && !isMarkdownBatch(state); }
+    catch { return false; }
   }
 
   function usesUnconfirmedConversion(error) {

@@ -296,7 +296,12 @@ function createBatchDelivery(options = {}) {
         }
         writeState(state);
         step = 'BATCH_LOCAL_DELIVERY_PROGRESS_FAILED';
-        const progress = publicProgress(state);
+        // For a bound content result the projection is a full verified read
+        // of every result. The terminal evidence below reads them all anyway,
+        // and the worker projects the final progress again after this
+        // transaction; here only the counters are needed (R-042).
+        const progress = !converting && contentOptionsForBatch(state)
+          ? publicProgress(state, { skipResultProjection: true }) : publicProgress(state);
         step = 'BATCH_LOCAL_DELIVERY_EVIDENCE_FAILED';
         const evidence = writeTerminalEvidence(state);
         const result = {

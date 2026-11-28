@@ -46,6 +46,7 @@ function fixture(options = {}) {
     progress: progress()
   }) };
   let reads = 0;
+  const projections = [];
   let processCalls = 0;
   let finalizeCalls = 0;
   let stoppedMappings = 0;
@@ -69,10 +70,15 @@ function fixture(options = {}) {
       events.push('live');
       return options.live !== false && value.local_executor_pid !== undefined;
     },
-    publicProgress(value) {
+    publicProgress(value, projection) {
       events.push('progress');
+      projections.push(projection);
       return { ...value.progress };
     },
+    ...(options.writeTerminalEvidence ? { writeTerminalEvidence(value) {
+      events.push('evidence');
+      return options.writeTerminalEvidence(value, current);
+    } } : {}),
     prepareProcessingRun(deps) {
       events.push('prepare');
       assert.strictEqual(deps.marker, options.marker);
@@ -135,6 +141,7 @@ function fixture(options = {}) {
       ...(options.executorPid === undefined ? {} : { executorPid: options.executorPid })
     }),
     counts: () => ({ reads, processCalls, finalizeCalls }),
+    projections,
     stoppedMappings: () => stoppedMappings,
     cleaned: () => cleaned,
     state: () => current,
@@ -526,6 +533,61 @@ testAsync('production safety failures stop immediately and never become a retrya
     assert.strictEqual(value.state().items[0].status, 'stopped');
     assert.strictEqual(value.state().items[0].error_code, code);
     assert.strictEqual(value.state().items[0].retry_failure_count, undefined);
+  }
+});
+
+testAsync('the worker boundary projects a bound content batch once and reconciles only a receipt that is not exported (R-042)', async () => {
+  const skip = { skipResultProjection: true };
+  const bound = (overrides = {}) => ({
+    schema: 'datasecure-batch/7', product_channel: 'standalone', processing_mode: 'markdown-and-anonymize',
+    standalone_document_review: true,
+    content_options: { schema: 'datasecure-content-options/1', markdownOutput: 'content-v1', scanOcr: true, imageOcr: false },
+    token, local_executor_pid: pid, items: [{ status: 'released' }], io_summary: {},
+    progress: progress({ completed: 1, complete: true }), ...overrides
+  });
+  const boundary = (value) => {
+    const release = value.events.findIndex((event) => event.startsWith('release:'));
+    return value.events.slice(release + 1).map((event) => event.startsWith('read:') ? 'read' : event);
+  };
+  // Exported receipt: no reconcile, no second journal read, one projection.
+  const exported = fixture({ state: bound({ terminal_evidence: { status: 'exported' } }),
+    writeTerminalEvidence: () => assert.fail('an exported bound receipt is not reconciled again') });
+  const result = await exported.run();
+  assert.deepStrictEqual(boundary(exported), ['read', 'progress', 'progress']);
+  assert.deepStrictEqual(exported.projections.slice(-2), [skip, undefined], 'completeness without results, then the one full projection');
+  assert.strictEqual(result.complete, true); assert.strictEqual(result.ok, true);
+  // Missing or pending receipt: reconciled exactly as before, then projected from the fresh journal.
+  for (const marker of [undefined, { status: 'pending' }]) {
+    let reconciled = 0;
+    const open = fixture({ state: bound(marker ? { terminal_evidence: marker } : {}),
+      writeTerminalEvidence(value, current) { reconciled++; assert.strictEqual(value, current); current.terminal_evidence = { status: 'exported' }; return true; } });
+    await open.run();
+    assert.strictEqual(reconciled, 1);
+    assert.deepStrictEqual(boundary(open), ['read', 'progress', 'evidence', 'read', 'progress']);
+    assert.deepStrictEqual(open.projections.slice(-2), [skip, undefined]);
+  }
+  // Not complete: nothing but the completeness check.
+  const partial = fixture({ state: bound({ items: [{ status: 'released' }, { status: 'stopped' }], terminal_evidence: undefined,
+    progress: progress({ completed: 1, retryable: 1 }) }), writeTerminalEvidence: () => assert.fail('not complete') });
+  await partial.run();
+  assert.deepStrictEqual(boundary(partial), ['read', 'progress']);
+  assert.deepStrictEqual(partial.projections.slice(-1), [skip]);
+  // Without a receipt writer the complete bound batch still returns the full projection.
+  const bare = fixture({ state: bound({ terminal_evidence: { status: 'exported' } }) });
+  await bare.run();
+  assert.deepStrictEqual(boundary(bare), ['read', 'progress', 'progress']);
+  assert.deepStrictEqual(bare.projections.slice(-2), [skip, undefined]);
+  // Every other batch keeps the unchanged boundary: a pure conversion with content options and a
+  // batch without them.
+  for (const state of [bound({ processing_mode: 'markdown-only', terminal_evidence: { status: 'exported' } }),
+    { token, local_executor_pid: pid, items: [{ status: 'released' }], io_summary: {}, progress: progress({ completed: 1, complete: true }),
+      terminal_evidence: { status: 'exported' } }]) {
+    let reconciled = 0;
+    const general = fixture({ state, writeTerminalEvidence() { reconciled++; return true; } });
+    await general.run();
+    assert.strictEqual(reconciled, 1);
+    assert.deepStrictEqual(boundary(general), ['read', 'progress', 'evidence', 'read', 'progress']);
+    assert.deepStrictEqual(general.projections.slice(-2), [undefined, undefined]);
   }
 });
 

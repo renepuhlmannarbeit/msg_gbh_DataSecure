@@ -64,16 +64,29 @@ function createBatchTerminalEvidence(options = {}) {
     });
   }
 
-  function captureIdentities(state) {
+  // A bound content result has no stat identity: every capture is the full
+  // verified read. The read before the record is therefore also the one the
+  // record is built from (R-042); `records` keeps exactly those verified
+  // reads. The binding AND the result grade of the read after it must equal
+  // them, so a result that changes in between still yields no receipt.
+  function captureIdentities(state, records) {
     const captured = new Map();
     for (const item of releasedItems(state)) {
       if (contentOptionsForBatch(state)) {
         const record = publishedPackageRecord(item.package_id, state, item);
         if (record?.state !== 'verified' || !record.publication_binding) throw new Error('PACKAGE_IDENTITY_CHANGED');
-        captured.set(item.package_id, JSON.stringify(record.publication_binding));
+        captured.set(item.package_id, JSON.stringify([record.publication_binding, record.document_result ?? null]));
+        records?.set(item.package_id, record);
       } else captured.set(item.package_id, capturePackageIdentity(item.package_id));
     }
     return captured;
+  }
+
+  // Only a bound content batch is answered from its own capture. Every other
+  // batch keeps its single full package read while the record is created.
+  function capturedResolver(state, records) {
+    if (!contentOptionsForBatch(state)) return publishedPackageRecord;
+    return (packageId) => records.get(packageId) || { state: 'unsafe', document_result: null };
   }
 
   function identitiesMatch(left, right) {
@@ -85,8 +98,9 @@ function createBatchTerminalEvidence(options = {}) {
   }
 
   function createBoundRecord(state, recordedAt, receiptId) {
-    const before = captureIdentities(state);
-    const record = makeRecord(state, recordedAt, receiptId, { publishedPackageRecord });
+    const records = new Map();
+    const before = captureIdentities(state, records);
+    const record = makeRecord(state, recordedAt, receiptId, { publishedPackageRecord: capturedResolver(state, records) });
     const after = captureIdentities(state);
     if (!identitiesMatch(before, after)) throw new Error('PACKAGE_IDENTITY_CHANGED');
     if (!contentOptionsForBatch(state)) for (const item of releasedItems(state)) item.package_identity = after.get(item.package_id);
@@ -94,11 +108,12 @@ function createBatchTerminalEvidence(options = {}) {
   }
 
   function existingIdentitiesRemainStable(state, operation) {
-    const before = captureIdentities(state);
+    const records = new Map();
+    const before = captureIdentities(state, records);
     for (const item of contentOptionsForBatch(state) ? [] : releasedItems(state)) {
       if (!samePackageIdentity(before.get(item.package_id), item.package_identity)) return null;
     }
-    const result = operation();
+    const result = operation(capturedResolver(state, records));
     const after = captureIdentities(state);
     return identitiesMatch(before, after) ? result : null;
   }
@@ -160,8 +175,8 @@ function createBatchTerminalEvidence(options = {}) {
     if (markerWasPresent && marker.schema === MARKER_SCHEMA) {
       let expected;
       try {
-        expected = existingIdentitiesRemainStable(state, () =>
-          makeRecord(state, marker.record.recorded_at, marker.receipt_id, { publishedPackageRecord }));
+        expected = existingIdentitiesRemainStable(state, (resolvePublished) =>
+          makeRecord(state, marker.record.recorded_at, marker.receipt_id, { publishedPackageRecord: resolvePublished }));
       } catch {
         return false;
       }

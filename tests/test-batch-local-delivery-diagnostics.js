@@ -191,7 +191,7 @@ function fixture(options = {}) {
   const runner = evaluate('plugins/data-secure/server/gateway/batch-executor-runner.js', {
     '../runtime': { SafeError }, './document-result-grade': grade, './batch-execution-diagnostic': diagnostic,
     './mapping': { appendMapping() { throw Error('UNEXPECTED_MAPPING'); }, STOPPED: 'stopped' },
-    './prepublication-error': prepublication, '../core/processing-mode': modes
+    './prepublication-error': prepublication, '../core/processing-mode': modes, '../core/content-options': content
   }).createBatchExecutorRunner({ SafeError, currentPid: () => pid, readState: () => structuredClone(state),
     liveLocalExecutor: current => current.local_executor_pid === pid, publicProgress: progress,
     writeState() { throw Error('UNEXPECTED_STABILIZATION'); }, incrementPrivateIoSummary: () => false,
@@ -244,7 +244,7 @@ function initialProgressFixture(options = {}) {
   const runner = evaluate('plugins/data-secure/server/gateway/batch-executor-runner.js', {
     '../runtime': { SafeError }, './document-result-grade': grade, './batch-execution-diagnostic': diagnostic,
     './mapping': { appendMapping: action('mapping'), STOPPED: 'stopped' },
-    './prepublication-error': prepublication, '../core/processing-mode': modes
+    './prepublication-error': prepublication, '../core/processing-mode': modes, '../core/content-options': content
   }).createBatchExecutorRunner({ SafeError, currentPid: () => pid,
     readState(batchToken) { calls.push('read'); assert.equal(batchToken, token); return state; },
     liveLocalExecutor() { calls.push('live'); return options.invalidLease !== true; },

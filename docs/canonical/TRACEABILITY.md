@@ -121,6 +121,26 @@ Verarbeitung, sieht eine einzelne Abfrage keins von beiden. `test-standalone.js`
 prüft die Beobachtung, die Form aller Verwendungen und dass die Statusantwort
 während einer Verarbeitung dieselbe bleibt.
 
+RC178-Review R-042, Rückbau der doppelten Prüfdurchgänge (BL-010.13, BL-050.6,
+BL-047.6; `contracts/RESULT_GRADES_V1.md`, „einmal vollständig geprüft“) → Für
+gebundene Standalone-Ergebnisse gibt es keinen Stat-Cache; jede Erfassung ist
+die volle geprüfte Lesung. Am Laufende wurde deshalb jedes Ergebnis in der
+Übergabe der letzten Datei viermal und danach dreimal gelesen. Jetzt, nur für
+Anonymisierungsstapel mit Inhaltsoptionen: `gateway/batch-delivery.js`
+(`finishLocalDelivery`) berechnet dort nur die Zähler;
+`gateway/batch-terminal-evidence.js` (`createBoundRecord`,
+`existingIdentitiesRemainStable`) baut den Nachweis aus der Lesung davor und
+vergleicht mit der Lesung danach Bindung und Ergebnisgrad; und
+`gateway/batch-executor-runner.js` gleicht einen schon geschriebenen Nachweis
+am Ende des Arbeitsprozesses nicht ein zweites Mal ab, sondern projiziert den
+Fortschritt einmal. Das sind zwei Lesungen je Ergebnis in der Übergabe und eine
+danach. Unverändert: die Einzelprüfung je Datei vor der Freigabe, der Export,
+der jedes Ergebnis selbst neu liest, der Abgleich des Ergebnisgrads zwischen
+Laufzustand und Ergebnis, das Ausbleiben des Nachweises bei jeder Abweichung,
+der Abgleich eines fehlenden oder angefangenen Nachweises und alle anderen
+Stapel. `test-batch-terminal-evidence.js`, `test-batch-delivery.js` und
+`test-batch-executor-runner.js` zählen die Lesungen und prüfen die Fehlfälle.
+
 M2-Zielhostfehler RC161 → Die deduplizierten Desktop-Ereignisse zeigen
 `runtime_resolved` und `sidecar_spawned`, danach 16-mal Signal 5 vor
 `sidecar_entry`/Ready. Der aktuelle lokale `tauri-contract/src/main.rs`
