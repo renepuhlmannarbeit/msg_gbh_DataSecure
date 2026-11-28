@@ -290,6 +290,20 @@
       ],
       "remark": "Datei im R-042-Review vollständig gelesen; kein Einzelurteil je Einheit festgehalten"
     },
+    "plugins/data-secure/server/gateway/batch-intake-reservation.js": {
+      "symbolStatus": "TEILGEPRÜFT",
+      "findings": [
+        "R-042"
+      ],
+      "remark": "Datei im R-042-Review vollständig gelesen; kein Einzelurteil je Einheit festgehalten"
+    },
+    "plugins/data-secure/server/gateway/package-identity.js": {
+      "symbolStatus": "TEILGEPRÜFT",
+      "findings": [
+        "R-042"
+      ],
+      "remark": "Datei im R-042-Review vollständig gelesen; kein Einzelurteil je Einheit festgehalten"
+    },
     "plugins/data-secure/server/document-parser.js": {
       "symbolStatus": "TEILGEPRÜFT",
       "findings": [

@@ -137,7 +137,7 @@ behoben`, `offen`, `Hypothese` (nicht reproduziert), `verworfen`.
 | R-039 | hoch | Nebenläufigkeit und Betrieb; Standalone, nativ unter Windows beobachtet (Core, dem Code nach alle Ziele) | Öffnet der Anwender im Verlauf den Ergebnisordner eines fertigen Laufs, während ein anderer Lauf arbeitet, kann die Sperre der Dokumentkontrolle hängen bleiben: Die Abfrage nimmt die Sperre, kann sie nach 185 ms vergeblicher Versuche nicht freigeben und lässt sie stehen. Danach antworten jede weitere Abfrage und auch „Fortsetzen“ mit „Ein lokaler Vorgang ist bereits aktiv. Bitte warten.“, und der laufende Stapel bleibt stehen (im ersten Versuch bei 65 von 80 Dateien). Erst ein Neustart der App löst die Sperre. Zweimal in zwei Versuchen beobachtet, beim vierten und beim zehnten Klick. Kein Datenverlust, Originale unverändert. In RC178 ist der Code derselbe. | BL-010.13 (DS-086), BL-050.6 | behoben in `8ff4979a`: Die Freigabe wartet rund zwei Sekunden und fragt danach mit derselben Berechtigung bis zu zehn Minuten weiter; in der echten App nachgeprüft. Offen bleiben die Stapelsperre gleicher Bauart (R-041) und „Bitte warten“ beim gewöhnlichen Wettbewerb |
 | R-040 | mittel | Oberfläche und Zustandsmodell; Standalone, nativ unter Windows beobachtet (Core, dem Code nach alle Ziele) | Nach der letzten Datei stellt der Arbeitsprozess die Ergebnisse bereit (bei 80 kleinen Textdateien rund 20 Sekunden in „Nur umwandeln“, rund zwei Minuten beim Anonymisieren). In dieser Zeit heißt der Lauf „Wird vorbereitet“, der Verlauf bietet „Bereitstellung erneut prüfen“ an (ein Klick darauf meldet „Die Bereitstellung konnte nicht bestätigt werden“), und Schließen führt zur Rückfrage „Die Dateien werden gerade vorbereitet“. Kein Datenverlust. Zustand und Schaltfläche sind in RC178 gleich; der Satz der Rückfrage stammt aus `5f670a20` dieses Reviews. | BL-010.13 (DS-086), BL-010.14 (DS-110) | behoben in `8399045b` und `8369f727`: Der Core meldet die laufende Bereitstellung; die Oberfläche benennt sie, bietet für diesen Lauf weder Reparatur noch Aufgeben noch eine neue Verarbeitung an und fragt beim Schließen passend. In der echten App nachgeprüft, auch nach Pause und Fortsetzen. Grenzen im Nachtrag vom 27.11. spätnachts |
 | R-041 | niedrig | Nebenläufigkeit und Betrieb; Standalone (Core, dem Code nach alle Ziele mit nativer Sperre) | Die Stapelsperre gibt ihre Freigabe nach 185 ms vergeblicher Versuche auf (dieselbe Bauart wie R-039 vor der Behebung). Der Arbeitsprozess beendet dann den Lauf; der nächste Prozess übernimmt den liegen gebliebenen Eintrag, ein Neustart ist nicht nötig. Nur in einer Probe mit der echten Betriebssystemsperre aufgetreten (16 von 77 Freigaben, wenn ein dritter Prozess die Sperre zu 75 % belegt; 0 von 88 mit den Abfragen des Core allein), in der echten App nie. In RC178 ist der Code derselbe. | BL-010.14, BL-050.6 | behoben in `2795fa32`: Die Freigabe wartet rund zwei Sekunden statt 185 ms. Länger belegt, stoppt der Lauf wie zuvor |
-| R-042 | mittel | Nebenläufigkeit und Betrieb; Standalone, nativ unter Windows beobachtet (Core, dem Code nach alle Ziele mit nativer Sperre) | Am Ende eines Anonymisierungslaufs mit 80 Dateien scheitern die Statusabfragen über eine Minute lang, jede nach fünf Sekunden Wartezeit auf die Betriebssystemsperre (in zwei von zwei Läufen elf Abfragen nacheinander, rund 69 Sekunden). Die Anzeige bleibt solange bei „79 von 80“ stehen, ohne Hinweis; in der Wartezeit beantwortet der Core keine andere Anfrage. Der Lauf endet regulär. In „Nur umwandeln“ dauert dieselbe Stelle einmal je Lauf rund zwei Sekunden. Die Sperre hält die Übergabe der letzten Datei, über den ganzen Abschlussnachweis (gemessen am 28.11.). In RC178 ist der Code derselbe. | BL-010.13 (DS-086), BL-050.6 | gelindert in `ad621ae6` und `1b4382c7` (Schritt 1 des Vorschlags): Die Statusabfrage braucht die Sperre für einen entschiedenen Lauf und während einer Verarbeitung nicht mehr. Am Laufende scheitert noch eine Abfrage statt fünf, die Anzeige läuft weiter; in der echten App nachgeprüft, auch nach Pause und Fortsetzen. Offen: Die Sperre bleibt rund 0,87 Sekunden je Datei belegt (Schritt 2) |
+| R-042 | mittel | Nebenläufigkeit und Betrieb; Standalone, nativ unter Windows beobachtet (Core, dem Code nach alle Ziele mit nativer Sperre) | Am Ende eines Anonymisierungslaufs mit 80 Dateien scheitern die Statusabfragen über eine Minute lang, jede nach fünf Sekunden Wartezeit auf die Betriebssystemsperre (in zwei von zwei Läufen elf Abfragen nacheinander, rund 69 Sekunden). Die Anzeige bleibt solange bei „79 von 80“ stehen, ohne Hinweis; in der Wartezeit beantwortet der Core keine andere Anfrage. Der Lauf endet regulär. In „Nur umwandeln“ dauert dieselbe Stelle einmal je Lauf rund zwei Sekunden. Die Sperre hält die Übergabe der letzten Datei, über den ganzen Abschlussnachweis (gemessen am 28.11.). In RC178 ist der Code derselbe. | BL-010.13 (DS-086), BL-050.6 | gelindert in `ad621ae6` und `1b4382c7` (Schritt 1 des Vorschlags): Die Statusabfrage braucht die Sperre für einen entschiedenen Lauf und während einer Verarbeitung nicht mehr. Am Laufende scheitert noch eine Abfrage statt fünf, die Anzeige läuft weiter; in der echten App nachgeprüft, auch nach Pause und Fortsetzen. Offen: Die Sperre bleibt rund 0,87 Sekunden je Datei belegt, bei 200 Dateien gemessen 175 Sekunden, und bis zu den Ergebnissen vergehen dort 7 Minuten 21 Sekunden. Entscheidungsvorlage vom 28.11. nachmittags: kein großer Umbau, zwei begrenzte Stufen empfohlen |
 
 ## Einzelbefunde
 
@@ -3285,6 +3285,9 @@ Anonymisierungslauf ist ihre Folge größer als dort gesehen.
 - **Nachtrag vom 28.11. mittags:** Schritt 1 ist umgesetzt (`ad621ae6`,
   `1b4382c7`) und in der echten App nachgeprüft, siehe „Nachtrag vom 28.11.
   mittags“. Schritt 2 ist offen.
+- **Nachtrag vom 28.11. nachmittags:** Entscheidungsvorlage zum Rest, mit
+  Messung bei 200 Dateien und zwei unabhängigen Fachprüfern; siehe „Nachtrag
+  vom 28.11. nachmittags“.
 
 ### R-041 · Stapelsperre gibt die Freigabe nach 185 ms auf, der Lauf stoppt dann
 
@@ -4061,6 +4064,212 @@ sich nicht“) hat er am Quelltext bestätigt. Sechs Punkte:
   vier Aufrufer hat sie nicht vollständig gelesen.
 - **Schritt 2** (zwei statt vier Prüfdurchgänge) ist nicht umgesetzt.
 
+## Nachtrag vom 28.11. nachmittags · R-042: Lohnt ein größerer Umbau am Laufende? Entscheidungsvorlage
+
+Frage des Anwenders: ob nach Fachprüfung und guter Praxis, gemessen an den
+eigenen Anforderungen der Software, ein größerer Umbau sinnvoll ist oder ob
+es bei meiner Empfehlung („vorerst nicht“) bleiben soll. Am Produkt ist
+nichts geändert; Produktstand weiter `d6d24ce4`, Paket `5bbfbb21…`.
+
+### Ergebnis
+
+- **Ein großer Umbau ist nicht sinnvoll.** Zwei der größeren Varianten
+  scheiden aus: Eine widerspricht einer ausdrücklichen Entwurfsentscheidung,
+  die andere bringt nach den kleineren Schritten wenig zusätzlich und schafft
+  einen neuen Zwischenzustand.
+- **Meine Empfehlung von vorhin ändere ich trotzdem.** „Vorerst nicht“ war zu
+  zurückhaltend. Die vielen Prüfdurchgänge am Laufende sind eine Abweichung
+  vom eigenen Vertrag der Software („jedes Paket einmal vollständig prüfen“)
+  und keine Anforderung.
+- **Empfohlen sind zwei begrenzte Stufen:**
+  - Stufe 1, klein: die doppelten Durchgänge zurückbauen (Varianten A und E).
+  - Stufe 2, mittel: einen Durchgang gebündelt lesen (Variante B). Am
+    Prototyp gemessen rund siebenmal schneller je Durchgang.
+- **Der Grenzfall ist gemessen:** Bei 200 Dateien ist die Sperre 2 Minuten 55
+  Sekunden am Stück belegt, und vom Ende der letzten Datei bis zu den
+  fertigen Ergebnissen vergehen 7 Minuten 21 Sekunden. Mit beiden Stufen
+  wären es gerechnet rund zwei Minuten.
+
+### Was die Anforderungen sagen
+
+- **Keine Anforderung verlangt das heutige Verhalten.** Weder ich noch die
+  beiden Prüfer haben im Kanon eine Vorgabe gefunden, jedes Ergebnis am
+  Laufende mehrfach oder unter einer durchgehend gehaltenen Sperre zu
+  lesen. Ein Zeitziel für das Laufende gibt es auch nicht.
+- **Der Abschlussnachweis ist keine Freigabe:** „Transparenzartefakt, keine
+  Freigabeautorität“ (`docs/canonical/contracts/BATCH_EVIDENCE_V1.md:7-10`);
+  Inhalt nur Versionen, Zeitpunkte, Zähler und Codes (DS-025,
+  `docs/canonical/DECISIONS.md:226-230`).
+- **Der Vertrag sagt „einmal“:** Bei der Erzeugung des Nachweises wird jedes
+  freigegebene Paket einmal vollständig geprüft; davor und danach werden nur
+  Dateiidentitäten erfasst
+  (`docs/canonical/contracts/RESULT_GRADES_V1.md:88-100`). Der Code sagt es
+  im Kommentar ebenso (`gateway/batch-terminal-evidence.js:106-108`).
+- **Für Standalone-Ergebnisse gilt ausdrücklich kein Metadaten-Cache:**
+  „vollständiger `/4`-Reader statt öffentlichem `/3` oder altem Stat-Cache“
+  (`docs/canonical/TRACEABILITY.md:1004-1009`, DS-085/DS-110, BL-010.53.6;
+  `gateway/standalone-anonymized-batch.js:3-5`). Deshalb liest der
+  Standalone-Pfad auch dort voll, wo der Vertrag Metadaten vorsieht. Daraus
+  werden drei volle Lesungen statt einer.
+- **Der Kanon nennt den Weg für genau solche Wiederholungen:** BL-047.6,
+  offen: „wiederholte Manifest-/Statusrekonstruktion messen und begrenzt
+  zusammenlegen“, mit der Grenze „gehaltene unveränderliche
+  Operationsobjekte statt globalem Freigabecache; Durability nicht pauschal
+  abschalten“
+  (`docs/acceptance/RC176_RUN_COMPARISON_AND_PERFORMANCE_BACKLOG_20261025.md:67`).
+  BL-047.7, offen, verlangt vorher die Messung, auch für den Abschluss.
+- **Die Obergrenze** ist 200 Dateien und 500 MB je Verarbeitung.
+
+### Zwei unabhängige Fachprüfer
+
+Beide haben nur gelesen und nichts ausgeführt. Sie kannten meine Empfehlung
+nicht und kamen unabhängig zum selben Urteil.
+
+| | Laufzeit und Nebenläufigkeit | Datenschutz und Sicherheit |
+| --- | --- | --- |
+| Urteil | kleiner Rückbau (A und E), danach messen; B nachrangig; C und D jetzt nicht | A und E ohne Schutzverlust; B schutzneutral; C nur mit Vorsicht; D zuletzt |
+| Wichtigster Grund | Der Ist-Zustand weicht vom Vertrag „einmal“ ab; kein Zeitziel, keine Vorgabe zur Sperre | Die Durchgänge am Laufende entscheiden nichts über das, was der Anwender erhält |
+| Maßgebliche Prüfung | Einzelprüfung je Datei bei der Übergabe | Einzelprüfung je Datei und der Export, der jedes Ergebnis selbst neu liest und die Prüfsumme vergleicht |
+| Zu D | widerspricht dem Wortlaut von DS-085/DS-110 | ohne Prüfsumme nur ein Cache; ein Austausch bei gleicher Größe und Zeit bliebe unbemerkt |
+| Zu C | größter Hebel für die Sperre, aber neuer Zwischenzustand „geliefert, noch ohne Nachweis“ | der Nachweis schreibt den ganzen Laufzustand; außerhalb der Sperre droht ein verlorenes Update |
+
+- **Nie abzuschwächen** (Datenschutz-Prüfer): die Einzelprüfung vor der
+  Freigabe je Datei; das Lesen mit Prüfsumme, genauer Dateiliste und
+  Identitätsprüfung; im Export das erneute Lesen, der Vergleich mit dem Plan
+  und das Rücklesen; dass eine belegte Sperre nie als „geprüft“ oder
+  „unsicher“ umgedeutet wird; dass der Nachweis nie zur Freigabe wird.
+- **Testlücke** (Laufzeit-Prüfer): Kein Test zählt, wie oft ein Ergebnis am
+  Laufende geprüft wird. Der Test „an exported v2 receipt reuses its verified
+  aggregate without reopening every package“
+  (`tests/test-batch-terminal-evidence.js:163`) läuft mit einer eingesetzten
+  Prüffunktion und gilt für den echten Standalone-Pfad nicht.
+- **Verdacht, widerlegt:** Der Laufzeit-Prüfer hielt ein überproportionales
+  Wachstum für möglich. Die Messung zeigt gleichmäßiges Wachstum (unten).
+
+### Messung
+
+Lauf x: „Anonymisieren“ mit automatischer Maskierung, 200 erfundene
+Textdateien, Paket `5bbfbb21…`, mit Sperrprobe und Aufzeichnung der
+Dateinamen. Lauf w: derselbe Ablauf mit 40 Dateien, ohne Aufzeichner.
+
+| | 40 Dateien | 80 Dateien | 200 Dateien |
+| --- | --- | --- | --- |
+| Sperre am Stück belegt | 34,7 bis 37,5 s | rund 69 s | 175,1 s |
+| je Datei | 0,87 bis 0,94 s | 0,86 s | 0,88 s |
+| Letzte Datei bis fertige Ergebnisse | rund 98 s | nicht erfasst | 441 s |
+| Zweite belegte Strecke in der Bereitstellung | 7,4 s | nicht erfasst | 33,9 s |
+
+- **Bei 200 Dateien** dauert die Verarbeitung selbst rund 31 Minuten; das
+  Laufende macht 19 % der gesamten Laufzeit aus. Das gilt für kleine
+  Textdateien; bei Dokumenten mit Texterkennung ist der Anteil kleiner.
+- **Statusabfragen bei 200 Dateien:** 1 516, keine gescheitert. Die Anzeige
+  zeigt rund drei Minuten „Wird verarbeitet · 200 von 200“ und danach rund
+  viereinhalb Minuten „Ergebnisse werden bereitgestellt“.
+- **Die Werte für 80 Dateien** stammen aus der achtzehnten Übergabe (altes
+  Paket, aus den gescheiterten Statusabfragen abgeleitet).
+
+Nachmessung der Durchgänge auf den fertigen Testprofilen, App geschlossen:
+
+| Ein Durchgang über alle Ergebnisse | 40 Dateien | 200 Dateien | je Ergebnis |
+| --- | --- | --- | --- |
+| wie ausgeliefert | 7 677 ms | 38 670 ms | 192 bis 193 ms |
+| Prototyp: eine Dokumentkontrolle, ein Laufverzeichnis, dieselben Lesungen je Ergebnis | 1 142 ms | 5 407 ms | 27 bis 29 ms |
+| nur Metadaten (Variante D, zum Vergleich) | 12 ms | 30 ms | 0,2 bis 0,3 ms |
+
+- **Der Prototyp** ändert nur den Quelltext im Speicher, nichts im
+  Repository. Er liest je Ergebnis weiter die Prüfgrundlage und das Ergebnis
+  mit Prüfsumme; seine Erwartung stimmt für alle 40 und alle 200 Ergebnisse
+  mit der ausgelieferten überein. Er ist kein Produktcode: Ein Fehler bei
+  einem Ergebnis bricht dort den ganzen Durchgang ab.
+- **Wo die Zeit entsteht:** Von rund 2 400 Pfadprüfungen je Einzelprüfung
+  kommen 63 % aus der wiederholten Prüfung der Ordnerkette
+  (`gateway/common.js`, `storageStatus`), weitere 12 % aus der erneuten
+  Bindung des Verzeichnisses beim Lesen. Das Lesen und Prüfen der Ergebnisse
+  selbst ist der kleinere Teil.
+
+### Die Varianten
+
+| Variante | Was sich ändert | Wirkung bei 200 Dateien | Passt zum Kanon? | Urteil |
+| --- | --- | --- | --- | --- |
+| 0 · so lassen | nichts | 175 s gesperrt, 441 s bis zu den Ergebnissen | kein Verstoß gegen ein Zeitziel, aber Abweichung von „einmal prüfen“ | nicht empfohlen |
+| A · Rückbau in der Übergabe | Fortschritt dort ohne Ergebnisprüfung; Nachweis aus der Erfassung „davor“; vier Durchgänge werden zwei | gerechnet rund 100 s gesperrt | ja; führt auf den Vertrag zurück | empfohlen, Stufe 1 |
+| E · Rückbau danach | für einen Stapel mit schon geschriebenem Nachweis ein Durchgang statt drei | gerechnet rund 75 s weniger bis zu den Ergebnissen | ja | empfohlen, Stufe 1 |
+| B · gebündelter Durchgang | ein Durchgang nimmt die Dokumentkontrolle einmal und liest das Laufverzeichnis einmal | je Durchgang 5,4 statt 38,7 s (Prototyp) | ja; wörtlich BL-047.6 („gehaltene unveränderliche Operationsobjekte“) und Muster im Prüfspeicher (`standalone-document-review-store.js:84-95`) | empfohlen, Stufe 2 |
+| C · Nachweis außerhalb der Übergabe | die Sperre wird zwischen den Ergebnissen frei | keine durchgehend belegte Sperre mehr | zulässig, aber neuer Zwischenzustand und Schreiben des Laufzustands ohne Sperre | nicht empfohlen |
+| D · Metadaten statt erneutem Lesen | spätere Durchgänge vergleichen nur Dateiidentitäten | praktisch keine Prüfzeit mehr | nein; widerspricht DS-085/DS-110 und BL-047.6 | ausgeschlossen |
+
+- **Stufe 1 und Stufe 2 zusammen**, gerechnet aus den Messwerten: rund 30
+  Sekunden gesperrt statt 175, rund zwei Minuten statt 7 Minuten 21 Sekunden
+  bis zu den Ergebnissen. Nicht gemessen.
+- **Warum C dann nicht mehr lohnt:** Nach den beiden Stufen bliebe die Sperre
+  bei 200 Dateien gerechnet rund eine halbe Minute belegt. Dafür einen neuen
+  Zustand „geliefert, noch ohne Nachweis“ einzuführen, den Anzeige und
+  Wiederanlauf kennen müssen, steht in keinem Verhältnis.
+
+### Empfehlung
+
+1. **Stufe 1 umsetzen (A und E), nur für Standalone-Stapel.** Klein, von
+   beiden Prüfern getragen, ohne Schutzverlust. Bedingungen:
+   - Die Erfassung davor und danach bleibt je Ergebnis eine volle Lesung.
+   - Der Abgleich des Ergebnisgrads zwischen Laufzustand und Ergebnis bleibt.
+   - Schlägt eine Prüfung fehl, wird kein Nachweis geschrieben.
+   - Der Abgleich am Ende des Arbeitsprozesses bleibt für einen fehlenden
+     oder angefangenen Nachweis; nur der schon geschriebene Fall wird
+     kürzer.
+   - Ein neuer Test zählt die Prüfungen je Ergebnis am Laufende.
+2. **Stufe 2 (B) als eigenen Auftrag unter BL-047.6 führen.** Mittlerer
+   Eingriff in den Prüfspeicher, nah am Datenschutzkern. Bedingungen:
+   - Jede Prüfung je Ergebnis bleibt einzeln; ein Fehler betrifft nur dieses
+     Ergebnis.
+   - Eine belegte Sperre wird weiter als solche gemeldet.
+   - Vergleichslauf alt gegen neu am selben Korpus und Messung bei 40 und
+     200 Dateien, unter Windows und macOS.
+3. **C und D nicht verfolgen.** D bräuchte zuerst eine neue Entscheidung
+   gegen DS-085/DS-110; dafür gibt es keinen Anlass.
+
+### Am Rand gesehen, nicht geprüft
+
+- **Nachweis am Ende des Arbeitsprozesses ohne Stapelsperre:** Die Stelle
+  `gateway/batch-executor-runner.js:240-244` läuft nach der Abgabe der
+  Ausführungsberechtigung. Ist der Nachweis dort schon geschrieben, ändert
+  sie nichts. Fehlt er, schreibt sie den Laufzustand; `writeState` prüft
+  selbst keinen Besitz (`gateway/batch-journal-store.js`). Ob in diesem Fall
+  ein anderer Schreiber überschrieben werden kann, ist nicht untersucht.
+  Hinweis des Datenschutz-Prüfers.
+- **Schutz des Ordners der Ergebnisse:** Die Sperre schützt den Laufzustand
+  gegen andere DataSecure-Prozesse, nicht den privaten Ergebnisordner gegen
+  andere Programme desselben Benutzers. Das entspricht dem Produktrahmen
+  (gewöhnliche lokale Dateien); der Export liest deshalb jedes Ergebnis
+  selbst neu.
+
+### Eigene Fehler dieser Runde
+
+- Meine Empfehlung „vorerst nicht“ stützte sich auf die Annahme, die
+  Durchgänge seien gewollt und der Rückbau reine Zeitersparnis. Den Vertrag
+  („einmal vollständig prüfen“) und BL-047.6 hatte ich dafür nicht gelesen.
+- Die Variante „Metadaten statt erneutem Lesen“ hielt ich zunächst für das
+  hauseigene Muster, weil der ältere Pfad sie benutzt. Für Standalone ist
+  sie ausdrücklich ausgeschlossen; das hat der Datenschutz-Prüfer gezeigt,
+  bevor ich es behauptet habe.
+- Die Nachmessung der Sperrzyklen im 200-Dateien-Lauf lieferte beim zweiten
+  Auswerteskript null, weil ein Suchmuster in der Befehlszeile verstümmelt
+  wurde. Die Zahl im Text (803 Zyklen, 4,0 je Datei) stammt aus dem ersten,
+  geprüften Skript.
+
+### Grenzen
+
+- **Nichts am Produkt geändert**; alles hier ist Entscheidungsvorlage.
+- **Die Wirkung der Stufen ist gerechnet**, bis auf den Durchgang selbst,
+  der am Prototyp gemessen ist.
+- **Ein Lauf mit 200 Dateien**, kleine Textdateien, Windows, ohne
+  Kontrolllauf ohne Sperrprobe. Andere Formate, Texterkennung, die geführte
+  Prüfung und macOS nicht.
+- **Die Prüfer haben nur gelesen.** Der Laufzeit-Prüfer hat `runManifest`
+  und `evidenceRecord` nach eigener Angabe nicht selbst gelesen; ich habe
+  `evidenceRecord` ganz und `runManifest` zum Teil gelesen.
+- **Zwei der rund fünf Durchgänge nach der Übergabe** sind weiter keiner
+  Stelle zugeordnet.
+
 ## Annahmen und Revalidierung
 
 | ID | Annahme und Entscheidung | Evidenz dafür | Stärkster Gegenfall oder alternative Erklärung | Perspektiven und Prüfer | Ergebnis und Auswirkung |
@@ -4138,6 +4347,9 @@ sich nicht“) hat er am Quelltext bestätigt. Sechs Punkte:
 | A-072 | Mit Schritt 1 scheitert am Laufende keine Statusabfrage mehr. | Im Modell antwortete der Statuspfad bei belegter Sperre sofort. | Das Modell lief auf einem fertigen Lauf. Im Betrieb nimmt der Arbeitsprozess die Sperre, bevor er die letzte Datei in den Laufzustand schreibt. | vier Läufe in der echten App am neuen Code, Core-Protokoll | Widerlegt. Eine Abfrage scheitert weiterhin, statt fünf. |
 | A-073 | Mit Schritt 1 heißt der Lauf ab der letzten Datei „Ergebnisse werden bereitgestellt“. | Der Core meldet die Bereitstellung für einen entschiedenen Lauf (R-040). | Solange der Arbeitsprozess seine Prüfdurchgänge fährt, gilt der Lauf als in Verarbeitung. | Läufe in der echten App, Anzeige alle zwei Sekunden gelesen | Widerlegt. Rund 29 Sekunden lang „Wird verarbeitet · 40 von 40 Dateien abgeschlossen“, erst danach der neue Titel. |
 | A-074 | Die Statusabfrage braucht die Betriebssystemsperre nur für die Pausenmarke. | Das Modell mit einem neuen Lauf antwortete nach der Änderung sofort. | Ein fortgesetzter Lauf nimmt im Core einen anderen Weg; die sofort scheiternden Abfragen nach Pause und Fortsetzen waren nicht untersucht. | Lauf mit Pause und Fortsetzen am Paket mit nur dem ersten Teil, Vergleichslauf am alten Paket | Widerlegt. Die Prüfung auf eine reservierte Annahme braucht sie auch; mit dem ersten Teil allein 52 gescheiterte Abfragen statt 13. Daraus der zweite Teil. |
+| A-075 | Die Prüfdurchgänge am Laufende sind gewollt; ihr Rückbau wäre reine Zeitersparnis (so meine Empfehlung „vorerst nicht“). | Der Code prüft an mehreren Stellen ausdrücklich erneut. | Vertrag und Backlog könnten etwas anderes verlangen. | Kanon gelesen (`contracts/RESULT_GRADES_V1.md`, `contracts/BATCH_EVIDENCE_V1.md`, BL-047.6); zwei unabhängige Prüfer | Widerlegt. Der Vertrag sagt „einmal vollständig geprüft“; keine Anforderung verlangt mehr. Die Empfehlung ist geändert. |
+| A-076 | Die Dauer am Laufende wächst gleichmäßig mit der Dateizahl. | 40 und 80 Dateien: 0,86 bis 0,94 Sekunden je Datei. | Das Laufverzeichnis wird bei jeder Einzelprüfung gelesen; das könnte überproportional wachsen (Verdacht des Laufzeit-Prüfers). | Lauf mit 200 Dateien und Sperrprobe; Nachmessung eines Durchgangs bei 40 und 200 Ergebnissen | Bestätigt: 0,88 Sekunden je Datei bei 200; ein Durchgang 192 und 193 ms je Ergebnis. |
+| A-077 | Ein Metadatenvergleich statt erneutem Lesen wäre das hauseigene Muster auch für Standalone. | Der ältere Pfad arbeitet so (`gateway/package-identity.js`). | Für den Standalone-Pfad könnte das bewusst anders entschieden sein. | Datenschutz-Prüfer; `docs/canonical/TRACEABILITY.md:1004-1009`, `gateway/standalone-anonymized-batch.js:3-5` | Widerlegt. Für Standalone-Ergebnisse ist der Stat-Cache ausdrücklich ausgeschlossen. |
 | A-014 | Die Änderungen der zweiten Runde verlangsamen den Datenschutzkern nicht messbar. | Zusätzliche Muster sind linear. | Die Linkprüfung läuft je Link und je Person. | Vorher-nachher-Messung an drei Texten | Bestätigt für 109 KB und 328 KB Prosa sowie einen bewusst ungünstigen Text; der Kern skaliert unabhängig davon überlinear. |
 
 ## Plan vor der Umsetzung
