@@ -161,6 +161,22 @@ async function main() {
       'Windows Update hat den Rechner neu gestartet und gemeldet.', 'Bad Homburg hat unterschrieben.']);
   });
 
+  await testAsync('role and inline attendance labels recognize people while preserving departments and punctuation', async () => {
+    for (const profile of PROFILES) {
+      const named = await note('Projektleitung: Amir Wellenbach Telefon: 030 7654321', profile);
+      assert.equal(named, 'Projektleitung: [PERSON_001] Telefon: [PHONE_REDACTED]');
+      const list = await note('Sitzung\r\n\r\n**Anwesend:** Elisa Bärenfeld, Amir Wellenbach und Greta Kiesufer.\r\n\r\nStand: 2026.', profile);
+      const people = list.match(/\[PERSON_\d{3}\]/gu);
+      assert.equal(new Set(people).size, 3);
+      assert.equal(list.replace(/\[PERSON_\d{3}\]/gu, '[PERSON]'),
+        'Sitzung\r\n\r\nAnwesend: [PERSON], [PERSON] und [PERSON].\r\n\r\nStand: 2026.');
+    }
+    await unchanged(['Projektleitung: Technische Infrastruktur', 'Projektleitung: Zentrale IT',
+      'Projektleitung: Mobile Technik', 'Projektleitung:\n- Technische Infrastruktur\n- Zentrale IT',
+      'Anwesend: Einkauf, Vertrieb und Technik.',
+      'Themen: Elisa Bärenfeld, Amir Wellenbach und Greta Kiesufer.']);
+  });
+
   await testAsync('"Rückruf unter" and "Rückruf an" name a telephone number', async () => {
     for (const source of ['Rückruf unter 030 7654321.', 'Bitte Rückruf an 0171 2345678 bis Freitag.', 'Rückruf gerne unter 030 7654321'])
       assert.doesNotMatch(await note(source), /7654321|2345678/u, source);

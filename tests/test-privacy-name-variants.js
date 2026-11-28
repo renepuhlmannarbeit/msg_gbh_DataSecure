@@ -160,6 +160,21 @@ async function main() {
     assert.equal(await second(seasons), seasons);
   });
 
+  await testAsync('known multi-part names in identifiers keep their exact person binding and filename suffix', async () => {
+    const text = 'Datei ruben_van_silberquell.pdf und Konto ruben.van.silberquell sind registriert.';
+    const expected = 'Datei [PERSON_001].pdf und Konto [PERSON_001] sind registriert.';
+    assert.equal(await release(text), text, 'a slug alone is not evidence of a person');
+    assert.equal(body(await release('Name: Ruben van Silberquell\n\n' + text)), expected);
+    const embedded = 'Kennung firmenruben_van_silberquellarchiv bleibt erhalten.';
+    assert.equal(body(await release('Name: Ruben van Silberquell\n\n' + embedded)), embedded);
+    for (const names of [['Ruben van Silberquell', 'Ruben van Silberquells'], ['Ruben van Silberquells', 'Ruben van Silberquell']]) {
+      const labels = names.map(name => 'Name: ' + name).join('\n');
+      const output = await release(labels + '\n\nDatei ruben_van_silberquells.pdf');
+      const expected = names[0].endsWith('Silberquells') ? '[PERSON_001]' : '[PERSON_002]';
+      assert.equal(body(output), 'Datei ' + expected + '.pdf');
+    }
+  });
+
   done();
 }
 

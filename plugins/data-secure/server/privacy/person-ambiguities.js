@@ -70,7 +70,7 @@ const ROLE_CUE = '(?:Antragsteller|Antragsgegner|Patient|Versicherte[rn]?|Versic
   '|Bezugsperson|Betreuungsperson|Pflegekraft|Proband|Notfallkontakt|Ehepartner|Ehemann|Ehefrau|Lebensgefährt(?:e|in)|Sohn|Tochter' +
   '|Mutter|Vater|Applicant|Tenant|Landlord|Policyholder|Insured|Claimant|Employee|Guardian|Witness|Plaintiff|Defendant|Spouse|Physician)';
 const ROLE_NAME_RE = new RegExp(
-  `(?<![\\p{L}\\p{M}\\p{N}])(?:${ROLE_CUE})(?:in)?(?:[/*:_]in)?(?:[ \\t]*\\\\?\\(m/w/d\\\\?\\))?(?:[ \\t]+(?:zu[ \\t]+)?\\d{1,2})?(?:\\*\\*|__)?[ \\t]*[:=](?:\\*\\*|__)?[ \\t]*` +
+  `(?<![\\p{L}\\p{M}\\p{N}])(${ROLE_CUE}|Projektleitung)(?:in)?(?:[/*:_]in)?(?:[ \\t]*\\\\?\\(m/w/d\\\\?\\))?(?:[ \\t]+(?:zu[ \\t]+)?\\d{1,2})?(?:\\*\\*|__)?[ \\t]*[:=](?:\\*\\*|__)?[ \\t]*` +
     `(?:(?:Herrn?|Frau)[ \\t]+)?(${NAME_SHAPE})(?=[ \\t]*(?:$|[,;.(|–—\\\\]|-[ \\t])|[ \\t]+\\p{Ll}|[ \\t]+\\p{Lu}[\\p{L}\\p{M}./-]{1,40}[ \\t]*[:=])`,
   'gmu'
 );
@@ -79,6 +79,12 @@ const ROLE_NAME_RE = new RegExp(
 // the items are; without it a list of two capitalised words is not a list of
 // people ("Themen:" / "- Neue Projekte").
 const NAME_LIST_CUE = '(?:Anwesende?|Abwesende?|Entschuldigte?|Teilnehmende|Teilnehmerliste|Unterzeichnende|Attendees|Participants|Present|Absent)';
+const INLINE_NAME_LIST = new RegExp(
+  `^[ \\t]*(?:#{1,6}[ \\t]+)?(?:\\*\\*|__)?${NAME_LIST_CUE}(?:\\*\\*|__)?[ \\t]*:(?:\\*\\*|__)?[ \\t]*(\\S.*)$`,
+  'iu'
+);
+const INLINE_NAME_ITEM = new RegExp(`^[ \\t]*(${NAME_SHAPE})[.!?]?[ \\t]*$`, 'du');
+const DEPARTMENT_WORD = /(?:^|\s)(?:Abteilung|Bereich|Entwicklung|Infrastruktur|IT|Marketing|Projektbüro|Technik|Vertrieb|Zentrale)(?=\s|$)/iu;
 const LIST_MARK = '^[ \\t]*(?:\\\\?[-*+•]|\\d{1,3}\\\\?[.)])[ \\t]+';
 const LIST_ITEM_RE = new RegExp(`${LIST_MARK}\\S`, 'u');
 // The name of an item ends at the line end or at punctuation; the backslash
@@ -299,11 +305,29 @@ function roleLabelNameSpans(source) {
   ROLE_NAME_RE.lastIndex = 0;
   let match;
   while ((match = ROLE_NAME_RE.exec(source))) {
-    const start = match.index + match[0].length - match[1].length;
-    const value = withoutFollowingWords(match[1]);
-    if (!plausiblePerson(value)) continue;
+    const [, role, rawValue] = match;
+    const value = withoutFollowingWords(rawValue);
+    if (!plausiblePerson(value) || (role === 'Projektleitung' && DEPARTMENT_WORD.test(value))) continue;
+    const start = match.index + match[0].length - rawValue.length;
     candidates.push({ start, end: start + value.length, value });
   }
+  return candidates;
+}
+
+function inlineNameListSpans(value, offset) {
+  const candidates = [];
+  let segmentStart = 0;
+  const readSegment = end => {
+    const item = INLINE_NAME_ITEM.exec(value.slice(segmentStart, end));
+    if (!item || !plausiblePerson(item[1]) || DEPARTMENT_WORD.test(item[1])) return;
+    const [start, finish] = item.indices[1];
+    candidates.push({ start: offset + segmentStart + start, end: offset + segmentStart + finish, value: item[1] });
+  };
+  for (const delimiter of value.matchAll(/[,;]|[ \t]+(?:und|and)[ \t]+/giu)) {
+    readSegment(delimiter.index);
+    segmentStart = delimiter.index + delimiter[0].length;
+  }
+  readSegment(value.length);
   return candidates;
 }
 
@@ -321,7 +345,12 @@ function labelledNameListSpans(source, personFieldPolicy) {
   let lineStart = 0, open = false, blank = false;
   for (const raw of source.split('\n')) {
     const line = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
-    if (label.test(line)) { open = true; blank = false; }
+    const inline = INLINE_NAME_LIST.exec(line);
+    if (inline) {
+      candidates.push(...inlineNameListSpans(inline[1], lineStart + line.length - inline[1].length));
+      open = false;
+    }
+    else if (label.test(line)) { open = true; blank = false; }
     else if (open && !line.trim()) { if (blank) open = false; blank = true; }
     else if (open && !LIST_ITEM_RE.test(line)) open = false;
     else if (open) {

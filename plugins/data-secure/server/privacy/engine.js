@@ -512,8 +512,12 @@ function buildPersonDictionary(seeds, reg) {
     // otherwise "Laura-Stein" becomes the leaking "Laura-[PERSON]".
     if (/^[\p{L}][\p{L}'’]+[ \t]+[\p{L}][\p{L}'’]+$/u.test(canonical)) {
       entries.push({ value: canonical.replace(/[ \t]+/u, '-'), placeholder: ph, type: 'PERSON', priority: PRIORITY.PERSON });
+    }
+    const identifierParts = canonical.split(/[ \t]+/u);
+    if (identifierParts.length >= 2 && identifierParts.length <= 6 &&
+        identifierParts.every((part) => /^[\p{L}][\p{L}\p{M}'’-]+$/u.test(part))) {
       for (const separator of ['_', '.']) {
-        entries.push({ value: canonical.replace(/[ \t]+/u, separator), placeholder: ph, type: 'PERSON',
+        entries.push({ value: identifierParts.join(separator), placeholder: ph, type: 'PERSON',
           priority: PRIORITY.PERSON, slugBoundary: true, matchOnly: true, identity: canonical });
       }
     }
@@ -869,7 +873,7 @@ function anonymize(text, profile = 'general', options = {}) {
   // people. "Müller, Hans" is an inverted name only where it does not cut
   // through a full name written in the usual order; otherwise the given name
   // in front of it would stay behind.
-  const literalOptions = (entry) => ({ personGenitive: entry.type === 'PERSON' || entry.type === 'PERSON_ALIAS',
+  const literalOptions = (entry) => ({ personGenitive: entry.slugBoundary !== true && (entry.type === 'PERSON' || entry.type === 'PERSON_ALIAS'),
     slugBoundary: entry.slugBoundary === true, identifierJoin: entry.identifierJoin === true, identityValue: entry.identity });
   const forwardFullNames = dictionary.some((entry) => entry.inverted === true)
     ? dictionary.filter((entry) => entry.type === 'PERSON' && entry.inverted !== true && /\s/u.test(normalizeSpaces(entry.value)))
