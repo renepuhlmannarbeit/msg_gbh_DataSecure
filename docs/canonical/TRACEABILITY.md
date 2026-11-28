@@ -133,13 +133,24 @@ Anonymisierungsstapel mit Inhaltsoptionen: `gateway/batch-delivery.js`
 vergleicht mit der Lesung danach Bindung und Ergebnisgrad; und
 `gateway/batch-executor-runner.js` gleicht einen schon geschriebenen Nachweis
 am Ende des Arbeitsprozesses nicht ein zweites Mal ab, sondern projiziert den
-Fortschritt einmal. Das sind zwei Lesungen je Ergebnis in der Übergabe und eine
-danach. Unverändert: die Einzelprüfung je Datei vor der Freigabe, der Export,
-der jedes Ergebnis selbst neu liest, der Abgleich des Ergebnisgrads zwischen
-Laufzustand und Ergebnis, das Ausbleiben des Nachweises bei jeder Abweichung,
-der Abgleich eines fehlenden oder angefangenen Nachweises und alle anderen
-Stapel. `test-batch-terminal-evidence.js`, `test-batch-delivery.js` und
-`test-batch-executor-runner.js` zählen die Lesungen und prüfen die Fehlfälle.
+Fortschritt einmal. Im gewöhnlichen Ablauf wird damit jedes Ergebnis für den
+Nachweis zweimal in der Übergabe und für die abschließende Projektion einmal
+danach gelesen, zusammen dreimal statt siebenmal. Die Einzelprüfung der
+jeweiligen Datei und der Export kommen wie bisher hinzu; scheitert der Nachweis
+in der Übergabe, gleicht das Ende des Arbeitsprozesses ihn wie bisher ab.
+Unverändert: die Einzelprüfung je Datei vor der Freigabe, der Export, der jedes
+Ergebnis selbst neu liest, der Abgleich des Ergebnisgrads zwischen Laufzustand
+und Ergebnis, das Ausbleiben des Nachweises bei jeder Abweichung, der Abgleich
+eines fehlenden oder angefangenen Nachweises und alle anderen Stapel. Zwei
+Folgen sind in Kauf genommen: Ein Ergebnis, das nur während der früheren
+mittleren Lesung abwich und davor und danach stimmte, fällt nicht mehr auf;
+maßgeblich ist der Stand der Lesung danach. Und eine liegen gebliebene
+Ausgangsdatei des Nachweises räumt bei schon geschriebenem Nachweis nicht mehr
+das Ende des Arbeitsprozesses weg, sondern der nächste Wiederanlauf.
+`test-batch-terminal-evidence.js`, `test-batch-delivery.js` und
+`test-batch-executor-runner.js` zählen die Lesungen und prüfen die Fehlfälle,
+auch dass die abschließende Projektion einen gefälschten oder veralteten
+Nachweis nicht als geprüft meldet.
 
 M2-Zielhostfehler RC161 → Die deduplizierten Desktop-Ereignisse zeigen
 `runtime_resolved` und `sidecar_spawned`, danach 16-mal Signal 5 vor
