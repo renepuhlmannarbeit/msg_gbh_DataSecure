@@ -5,7 +5,7 @@
       "app"
     ],
     "macOS": {
-      "bundleVersion": "179",
+      "bundleVersion": "180",
       "minimumSystemVersion": "13.5",
       "signingIdentity": "-",
       "hardenedRuntime": true

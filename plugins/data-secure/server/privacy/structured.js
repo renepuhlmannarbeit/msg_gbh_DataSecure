@@ -43,6 +43,15 @@ const {
 const { placeholderSpans, maskPlaceholders, applySpans } = require('./spans');
 const { ibanBoundaryEnd } = require('./iban-boundary');
 const FOLLOWING_EMAIL_RE = new RegExp(EMAIL_RE.source, EMAIL_RE.flags.replace('g', 'y'));
+// PDF extraction/OCR can split numbers into irregular groups or misread the
+// country code. The plus prefix signals a candidate, regardless of dialability.
+// Match the whole line-local digit sequence, never a shorter prefix.
+const PHONE_SPACE = '[ \\t\\u00a0\\u202f\\u2007]';
+const FRAGMENTED_INTERNATIONAL_PHONE_RE = new RegExp(
+  `(?<![\\p{L}\\p{M}\\p{N}_+])\\+\\d{1,3}${PHONE_SPACE}{1,4}\\d(?:${PHONE_SPACE}{0,4}\\d){4,13}` +
+  `(?![\\p{L}\\p{M}\\p{N}_]|${PHONE_SPACE}*(?:[./\\-\\u2010\\u2011\\u2012\\u2013\\u2212(]${PHONE_SPACE}*)?\\d)`, 'gu'
+);
+const COMPLETE_ORDINARY_PHONE_RE = new RegExp(`^(?:${PHONE_RE.source}|${FRENCH_PHONE_RE.source})$`, 'u');
 // Five digits followed by a unit are far more likely to be a quantity than a
 // German postcode and city. Keep this semantic exclusion beside the detector
 // so the postal regex remains line-local and the gate shares the same rule.
@@ -272,6 +281,18 @@ const DETECTORS = [
     // Without its own label a number is only taken when the same document
     // already established the same digits as a telephone number.
     repeatOf: (value) => !plausibleCalendarDate(value.trim())
+  },
+  {
+    type: 'PHONE',
+    re: FRAGMENTED_INTERNATIONAL_PHONE_RE,
+    identifierView: true,
+    placeholder: '[PHONE_REDACTED]',
+    priority: 80,
+    accept(value) {
+      const digits = value.replace(/\D/gu, '').length;
+      return digits >= 8 && digits <= 15 && value.split(/\s+/u).slice(1, -1).some(group => group.length === 1) &&
+        !COMPLETE_ORDINARY_PHONE_RE.test(value);
+    }
   },
   {
     type: 'IP',

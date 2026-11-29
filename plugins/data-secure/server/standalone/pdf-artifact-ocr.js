@@ -145,7 +145,11 @@ function artifactCandidates(data, regions, width, height) {
         const lineTokens = line.text.match(/\S+/gu) || [];
         if (!lineTokens.length || lineTokens.length !== line.words.length) return [];
         for (const [index, word] of line.words.entries()) {
-          if (!word || word.text !== lineTokens[index] || offset >= tokens.length || word.text !== tokens[offset++]) return [];
+          if (typeof word?.text !== 'string') return [];
+          // Tesseract word records can include the adjacent separator. Their
+          // trimmed value must still match both transcripts at this position.
+          const token = word.text.trim();
+          if (token !== lineTokens[index] || offset >= tokens.length || token !== tokens[offset++]) return [];
           const { x0, y0, x1, y1 } = word.bbox || {};
           if (![x0, y0, x1, y1].every(Number.isSafeInteger) || x0 < 0 || y0 < 0 || x1 > width || y1 > height ||
               x0 >= x1 || y0 >= y1) return [];

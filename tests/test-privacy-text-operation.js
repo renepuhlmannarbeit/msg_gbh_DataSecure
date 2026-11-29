@@ -250,6 +250,24 @@ async function main() {
       assert.throws(() => finalizeTextPrivacyReview(value, text, { prefix: '', suffix: '' }), { code: 'RESIDUAL_PII' });
     } finally { old.dispose(); }
   });
+  await testAsync('irregularly split plus-prefixed OCR phone values pass only after full masking', async () => {
+    const syntheticNumbers = ['+09 72 1 654 32 1 0', '+61\u202f2\u00a0 5\t55 01 2 3'];
+    for (const number of syntheticNumbers) {
+      const source = `## Seite 3\n\n© Fachbereich \\| 2026 \`${number}\`\n\nMesswerte: +8, +12 und +42.\n\nName: Anna Berger`;
+      assert.ok(pii.scanResidual(source, 'general').some(finding => finding.type === 'PHONE'));
+      const value = prepare(source, { technicalReviewRequired: true, ocrLineReview: true });
+      const body = await resolveTextPrivacyReview(value, undefined, { reviewPolicy: 'automatic-conservative' });
+      const final = finalizeTextPrivacyReview(value, body, { prefix: '', suffix: '' });
+      assert.match(final.markdown, /2026 \[PHONE_REDACTED\]/u);
+      assert.doesNotMatch(final.markdown, /Anna Berger/u);
+      assert.ok(final.markdown.includes('Messwerte: +8, +12 und +42.'));
+      assert.ok(proof(final, source, 'general', contentOptions));
+    }
+
+    const oversized = '+09' + ' 1'.repeat(17);
+    assert.ok(pii.scanResidual(oversized, 'general').some(finding => finding.type === 'PHONE'));
+    assert.throws(() => prepare(oversized, { technicalReviewRequired: true, ocrLineReview: true }), { code: 'RESIDUAL_PII' });
+  });
   await testAsync('role descriptions cannot exempt an independently bound person across documents', async () => {
     const registry = createBatchPseudonymRegistry(Buffer.alloc(32, 54), { contractVersion: READABLE_CONTRACT_VERSION });
     const caption = '## Folie 4\n\nFeste Ansprechpersonen';

@@ -1,6 +1,6 @@
 # DataSecure IT-Betriebshandbuch
 
-Stand: 11.09.2026 · 3.2.0-rc179 · Cowork-Plugin; Standalone separat
+Stand: 11.09.2026 · 3.2.0-rc180 · Cowork-Plugin; Standalone separat
 
 ## Produktkanäle
 

@@ -501,7 +501,7 @@ console.log('PASS real internal-page-composition color binding, immutable events
 
 // Same short OCR surface, three different physical origins. An Artifact tag
 // alone and an apparently white counterfactual cannot delete visible text.
-for (const { marker, sameGroupPaint = '', overlay, transcript, fragmentExpected, reason } of [
+for (const { marker, sameGroupPaint = '', overlay, transcript, bodyToken, fragmentExpected, reason } of [
   { marker: 'Artifact', overlay: '', transcript: 'i Il', fragmentExpected: true, reason: 'repeated closed decorative paint' },
   { marker: 'Artifact', overlay: '', transcript: 'i Il', fragmentExpected: false, reason: 'unique marked graphic' },
   { marker: 'Span', overlay: '', transcript: 'i Il', fragmentExpected: false, reason: 'untagged semantic paint' },
@@ -513,6 +513,10 @@ for (const { marker, sameGroupPaint = '', overlay, transcript, fragmentExpected,
     fragmentExpected: false, reason: 'unsupported paint does not admit an earlier fill in the same group' },
   { marker: 'Artifact', overlay: '/Artifact BMC q /GSweak gs 0 0 0 rg 50 30 250 120 re f Q EMC', transcript: 'li ii',
     fragmentExpected: true, reason: 'unrelated wide ornament in a later group does not revoke earlier evidence' },
+  { marker: 'Artifact', overlay: '', transcript: 'li ii', bodyToken: ' li ',
+    fragmentExpected: true, reason: 'outer OCR word spacing preserves exact transcript binding' },
+  { marker: 'Artifact', overlay: '', transcript: 'li ii', bodyToken: 'l i',
+    fragmentExpected: false, reason: 'internal OCR word spacing conflicts with the whole transcript' },
   { marker: 'Artifact', overlay: '/Artifact BMC q 0.85 0.85 0.85 rg 312 270 2 8 re f Q EMC', transcript: 'Ä QA',
     fragmentExpected: false, reason: 'faint independent paint keeps a short plausible label' },
   { marker: 'Artifact', overlay: '/Artifact BMC q 0 0 0 rg BT /F1 12 Tf 306 268 Td (A17) Tj ET Q EMC', transcript: 'A17',
@@ -544,7 +548,7 @@ for (const { marker, sameGroupPaint = '', overlay, transcript, fragmentExpected,
     const tokens = transcript.split(' ');
     const fragment = { text: `${transcript}\n`, words: tokens.map(text =>
       ({ text, bbox: { x0: 307, x1: 320, y0: 20, y1: 32 } })) };
-    const sameWord = { text: `${tokens[0]}\n`, words: [{ text: tokens[0], bbox: { x0: 39, x1: 52, y0: 141, y1: 152 } }] };
+    const sameWord = { text: `${tokens[0]}\n`, words: [{ text: bodyToken ?? tokens[0], bbox: { x0: 39, x1: 52, y0: 141, y1: 152 } }] };
     const data = { text: fragment.text + sameWord.text, blocks: [{ paragraphs: [{ lines: [fragment, sameWord] }] }] };
     const budget = { remainingPixels: 120000, remainingProbes: 1 };
     const artifactWords = await provePdfArtifactWords({ data, plan: prefix.plan(viewport, prior), page, viewport, canvas,

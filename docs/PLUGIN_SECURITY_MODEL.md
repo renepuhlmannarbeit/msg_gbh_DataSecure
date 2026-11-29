@@ -1,6 +1,6 @@
 # DataSecure Security-Modell für das Claude-/Cowork-Plugin
 
-Stand: 11.09.2026 · 3.2.0-rc179
+Stand: 11.09.2026 · 3.2.0-rc180
 
 ## Vertrauensgrenze
 

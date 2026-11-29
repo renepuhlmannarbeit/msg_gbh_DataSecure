@@ -1,6 +1,6 @@
 # Entscheidungs-Traceability
 
-Stand: 16.10.2026 · 3.2.0-rc179 · veröffentlicht Standalone RC179 (Mac- und Windows-Test-Pre-Release, 28.11.2026), Linux RC159 / Cowork RC151
+Stand: 16.10.2026 · 3.2.0-rc180 · veröffentlicht Standalone RC179 (Mac- und Windows-Test-Pre-Release, 28.11.2026), Linux RC159 / Cowork RC151
 
 RC178-Review R-043 (BL-010.13, BL-010.14, BL-047.6) → Offene Laufdetails
 zeigen während Verarbeitung und Bereitstellung den vorhandenen Fortschritt.

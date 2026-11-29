@@ -1,6 +1,6 @@
 # GBH DataSecure – Standalone Windows/macOS RC179 · Linux RC159 · Cowork RC151
 
-Quellstand: 3.2.0-rc179
+Quellstand: 3.2.0-rc180
 
 Die Windows- und Mac-Downloads gehören zum separat veröffentlichten
 RC179-Test-Pre-Release.

@@ -1,6 +1,12 @@
 # Aktueller Iststand
 
-Stand: 28.11.2026 · 3.2.0-rc179 · Testpakete veröffentlicht
+Stand: 29.11.2026 · 3.2.0-rc180 · Testversion in Prüfung
+
+RC180 präzisiert den PDF-Abgleich für OCR-Wörter mit äußeren Leerzeichen.
+Die Deckung durch wiederkehrende Randgrafik bleibt an Position und Pixel
+gebunden. Unabhängige Grafiksignale bleiben erhalten. In der Anonymisierung
+werden begrenzte, stark zerlegte Plus-Telefonnummern auch ohne OCR-Beleg
+vollständig maskiert. Die unabhängige Restdatenprüfung bleibt aktiv.
 
 ## RC179-Testpakete vom 28.11.2026
 
