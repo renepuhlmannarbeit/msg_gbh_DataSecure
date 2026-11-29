@@ -45,6 +45,9 @@ const {
   collectNestedMarkdownPersonCandidates,
   collectNameSeeds,
   collectOrganizations,
+  isRoleFieldLabel,
+  isStandaloneEmptyPersonField,
+  isStandaloneRoleDescription,
   makeRegistry
 } = require('./entities');
 const { anonymizePersonnel } = require('./personnel');
@@ -253,6 +256,12 @@ function residualTablePersonCandidates(text, personFieldPolicy = LEGACY_PERSON_F
             RESIDUAL_CREDENTIAL_LABEL_RE.test(headers[column])) continue;
         const value = row[column];
         const candidate = visibleTableCellValue(value);
+        // This is a weak name-shape check. A complete role description can be
+        // distinguished in a non-person field. Explicit person fields and the
+        // original-source, dictionary and structured checks are independent.
+        if (personFieldPolicy === CONTENT_PERSON_FIELD_POLICY &&
+            !isResolvedSensitiveTableHeader(headers[column], personFieldPolicy) &&
+            isStandaloneRoleDescription(candidate, isRoleFieldLabel(headers[column]))) continue;
         const candidateKey = key(candidate);
         const words = candidate.split(/\s+/u).filter(Boolean);
         const ratedProfessionalPhrase = row.some((cell, index) => index !== column &&
@@ -1369,7 +1378,7 @@ function scanResidual(text, profile = 'general', knownValues = [], options = {})
   const intactPersonSeeds = [
     ...collectPersonSeeds(intactPersonText, profile, null, strongPersonAnchor, personFieldPolicy),
     ...presentationCandidates(intactPersonText),
-    ...collectContextualNameCandidates(intactPersonText, profile, { includeNegation: true }),
+    ...collectContextualNameCandidates(intactPersonText, profile, { includeNegation: true, personFieldPolicy }),
     ...collectNestedMarkdownPersonCandidates(intactPersonText, profile)
   ];
   const intactPersonKeys = new Set(intactPersonSeeds.map((seed) => key(seed.value)));
@@ -1390,7 +1399,7 @@ function scanResidual(text, profile = 'general', knownValues = [], options = {})
       qualifierViews.push(scope.comparison.slice(emojiPrefix[0].length));
     for (const view of qualifierViews) {
       for (const seed of [...collectPersonSeeds(view, profile, null, strongPersonAnchor, personFieldPolicy),
-        ...collectContextualNameCandidates(view, profile, {includeNegation: true}),
+        ...collectContextualNameCandidates(view, profile, { includeNegation: true, personFieldPolicy }),
         ...collectNestedMarkdownPersonCandidates(view, profile)]) {
         const identity = key(seed.value); if (seen.has(identity)) continue; seen.add(identity);
         const raw = findLiteralSpans(caption, seed.value, '', 'PERSON', PRIORITY.PERSON);
@@ -1404,17 +1413,21 @@ function scanResidual(text, profile = 'general', knownValues = [], options = {})
       }
     }
   }
-  // A value-bearing header ("Name: [PERSON_001]") is not the
-  // column label "Name:". Masking its marker into spaces must not confer
-  // person-column authority on every subsequent factual cell.
+  // Masking the value of "Name: [PERSON_001]" into spaces must not
+  // turn it into an empty field. Keep its original shape for name discovery
+  // so neither nearby headings nor cells inherit the label.
   const discoveryPieces = []; let discoveryCursor = 0;
   for (const line of rendered.matchAll(/[^\r\n]+/gu)) {
-    const headers = markdownTableCells(line[0], true);
-    if (!headers?.length || !placeholderSpans(line[0]).length) continue;
-    const tail = rendered.slice(line.index + line[0].length);
-    const nextLine = /^(?:\r\n|\r|\n)([^\r\n]*)/u.exec(tail)?.[1];
-    const separator = nextLine === undefined ? null : markdownTableCells(nextLine, true);
-    if (separator?.length !== headers.length || !separator.every(value => /^:?-{3,}:?$/u.test(value))) continue;
+    if (!placeholderSpans(line[0]).length) continue;
+    if (!(personFieldPolicy === CONTENT_PERSON_FIELD_POLICY &&
+        isStandaloneEmptyPersonField(maskPlaceholders(line[0])))) {
+      const headers = markdownTableCells(line[0], true);
+      if (!headers?.length) continue;
+      const tail = rendered.slice(line.index + line[0].length);
+      const nextLine = /^(?:\r\n|\r|\n)([^\r\n]*)/u.exec(tail)?.[1];
+      const separator = nextLine === undefined ? null : markdownTableCells(nextLine, true);
+      if (separator?.length !== headers.length || !separator.every(value => /^:?-{3,}:?$/u.test(value))) continue;
+    }
     discoveryPieces.push(clean.slice(discoveryCursor, line.index), line[0]);
     discoveryCursor = line.index + line[0].length;
   }
@@ -1422,7 +1435,7 @@ function scanResidual(text, profile = 'general', knownValues = [], options = {})
   const personDiscoveryText = proseDiscoveryView(discoveryPieces.join('').replace(/^([ \t]*)[–—](?=[ \t])/gmu, '$1-'));
   for (const seed of [...collectPersonSeeds(personDiscoveryText, profile, null, strongPersonAnchor, personFieldPolicy),
     ...presentationCandidates(personDiscoveryText),
-    ...collectContextualNameCandidates(personDiscoveryText, profile, { includeNegation: true }),
+    ...collectContextualNameCandidates(personDiscoveryText, profile, { includeNegation: true, personFieldPolicy }),
     ...collectNestedMarkdownPersonCandidates(personDiscoveryText, profile)]) {
     if (intactPersonKeys.has(key(seed.value))) continue;
     // Do not waive a candidate based on a negation or an apparent disclaimer:

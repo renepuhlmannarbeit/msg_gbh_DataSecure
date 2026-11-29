@@ -324,6 +324,83 @@ async function main() {
     assert.ok(final.transform_trace.steps.some(step => step.phase === 'automatic-review'));
     assert.ok(final.transform_trace.steps.every(step => step.phase !== 'human-review'));
   });
+  await testAsync('Standalone keeps complete role descriptions and still masks values identified as people', async () => {
+    const cases = [
+      {
+        input: '# Folie 9\n\n## Notizen\n\nFeste Ansprechpersonen\n\n9',
+        expected: '# Folie 9\n\n## Notizen\n\nFeste Ansprechpersonen\n\n9'
+      }, {
+        input: 'TECHNISCHE ANSPRECHPERSONEN\nName: Felipe Beispiel',
+        expected: 'TECHNISCHE ANSPRECHPERSONEN\nName: [PERSON_001]'
+      }, {
+        input: 'Verfahren: Los 1 Rolle  \nBackend-Entwickler OA  \nName: Janis Entwickler',
+        expected: 'Verfahren: Los 1 Rolle  \nBackend-Entwickler OA  \nName: [PERSON_001]'
+      }, {
+        input: '| Rôle | | Name |\n| --- | --- | --- |\n| Frontend-Entwicklerin CQ | | Chloé Sanchez |',
+        expected: '| Rôle | | Name |\n| --- | --- | --- |\n| Frontend-Entwicklerin CQ | | [PERSON_001] |'
+      }, {
+        input: '## Technische Ansprechpartner\n\n- Chloé Sanchez\n- Anna van den Berg',
+        expected: '## Technische Ansprechpartner\n\n- [PERSON_001]\n- [PERSON_002]'
+      }, {
+        input: 'Primary contacts: Chloé Sanchez and Élodie Brontë',
+        expected: 'Primary contacts: [PERSON_001] and [PERSON_002]'
+      }, {
+        input: 'Fachliche Ansprechpersonen\nE-Mail: team@example.invalid',
+        expected: 'Fachliche Ansprechpersonen\nE-Mail: [EMAIL_REDACTED]'
+      }, {
+        input: 'Feste Ansprechpersonen\nName: Feste Ansprechpersonen',
+        expected: '[PERSON_001]\nName: [PERSON_001]'
+      }, {
+        input: 'Name:\nFeste Ansprechpersonen',
+        expected: 'Name:\n[PERSON_001]'
+      }, {
+        input: 'Name:\n\nFeste Ansprechpersonen',
+        expected: 'Name:\n\n[PERSON_001]'
+      }, {
+        input: '**Name:**\r\n \u00a0 \r\n\r\n\r\nFeste Ansprechpersonen',
+        expected: 'Name:\r\n   \r\n\r\n\r\n[PERSON_001]'
+      }, {
+        input: '> **Name:**\n>\n>\n> Feste Ansprechpersonen',
+        expected: '> Name:\n>\n>\n> [PERSON_001]'
+      }, {
+        input: '## Name\n\nFeste Ansprechpersonen',
+        expected: '## Name\n\n[PERSON_001]'
+      }, {
+        input: 'Name:\n\n---\n\nFeste Ansprechpersonen',
+        expected: 'Name:\n\n---\n\nFeste Ansprechpersonen'
+      }, {
+        input: 'Name:\n\n## Notizen\n\nFeste Ansprechpersonen',
+        expected: 'Name:\n\n## Notizen\n\nFeste Ansprechpersonen'
+      }, {
+        input: 'Name: Élodie Brontë\n\nFeste Ansprechpersonen',
+        expected: 'Name: [PERSON_001]\n\nFeste Ansprechpersonen'
+      }, {
+        input: '| Name |\n| --- |\n| Feste Ansprechpersonen |',
+        expected: '| Name |\n| --- |\n| [PERSON_001] |'
+      }, {
+        input: '| Name |\n| --- |\n| Janis\\-Felix Entwickler |',
+        expected: '| Name |\n| --- |\n| [PERSON_001] |'
+      }, {
+        input: '**Name:**\nFeste Ansprechpersonen',
+        expected: 'Name:\n[PERSON_001]'
+      }, {
+        input: '**Rolle:**\nFrontend\\-Entwicklerin CQ',
+        expected: 'Rolle:\nFrontend-Entwicklerin CQ'
+      }, {
+        input: 'Frontend-Entwicklerin CQ',
+        expected: '[PERSON_001]'
+      }, {
+        input: 'Technische Ansprechpartner\n\nÉlodie Brontë\nName: 李雷\nTelefon: +49 30 5551002',
+        expected: 'Technische Ansprechpartner\n\n[PERSON_001]\nName: [PERSON_002]\nTelefon: [PHONE_REDACTED]'
+      }
+    ];
+    for (const { input, expected } of cases) {
+      const operation = prepare(input, { ocrLineReview: true });
+      const final = await finalize(operation);
+      assert.equal(final.markdown, expected, input);
+      assert.equal(replayTransformTrace(final.transform_trace), expected, input);
+    }
+  });
   await testAsync('guided review still defers and keeps explicit human trace provenance', async () => {
     const state = { schema: 'datasecure-batch/7', product_channel: 'standalone', items: [{}] };
     await assert.rejects(reviewSingleBatchTextLocally(prepare('CAPGEMINI INVENT').draft, state, state.items[0]), code('LOCAL_REVIEW_DEFERRED'));

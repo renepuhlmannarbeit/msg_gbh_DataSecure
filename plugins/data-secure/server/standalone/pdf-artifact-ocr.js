@@ -60,32 +60,35 @@ function artifactPlan(prefix, ops, viewport, priorGroups) {
   let next = 0;
   // Only closed leading, explicitly marked groups. One balanced q..Q scope
   // per solid fill, with no text, images, transforms, references or effects.
-  while (prefix[next]?.operation === ops.beginMarkedContent && prefix[next].value === 'Artifact') {
+  // An unsupported later group stays in the counterfactual replay. It cannot
+  // invalidate a preceding closed group, nor can any of its operators be
+  // skipped just because the preceding artwork was admitted.
+  readGroups: while (groups.length < 8 &&
+      prefix[next]?.operation === ops.beginMarkedContent && prefix[next].value === 'Artifact') {
     let depth = 0;
     const fills = [];
     do {
       const item = prefix[next];
-      if (!item) return null;
+      if (!item) break readGroups;
       if (item.operation === ops.beginMarkedContent && item.value === 'Artifact') { depth++; next++; continue; }
       if (item.operation === ops.endMarkedContent) { depth--; next++; continue; }
-      if (item.operation !== ops.save) return null;
+      if (item.operation !== ops.save) break readGroups;
       const start = next++;
       let clip = null;
       if ([ops.clip, ops.eoClip].includes(prefix[next]?.operation)) {
         const operation = prefix[next++].operation;
         const path = prefix[next++];
-        if (path?.operation !== ops.constructPath || path.kind !== ops.endPath || !path.path?.every(Number.isFinite)) return null;
+        if (path?.operation !== ops.constructPath || path.kind !== ops.endPath || !path.path?.every(Number.isFinite)) break readGroups;
         clip = [operation, path.path];
       }
       const state = prefix[next]?.operation === ops.setGState ? prefix[next++] : null;
       const color = prefix[next++], fill = prefix[next++];
       if (color?.operation !== ops.setFillRGBColor || typeof color.value !== 'string' || !/^#[0-9a-f]{6}$/iu.test(color.value) ||
           fill?.operation !== ops.constructPath || ![ops.fill, ops.eoFill].includes(fill.kind) ||
-          !boundedPath(fill.box) || !fill.path?.every(Number.isFinite) || prefix[next]?.operation !== ops.restore) return null;
+          !boundedPath(fill.box) || !fill.path?.every(Number.isFinite) || prefix[next]?.operation !== ops.restore) break readGroups;
       fills.push({ start, end: next++, color: color.value.toLowerCase(), fill, state, clip });
     } while (depth > 0);
     groups.push(fills);
-    if (groups.length > 8) return null;
   }
   const underlay = groups[0]?.length === 1 ? groups[0][0] : null;
   const whiteUnderlay = underlay?.color === '#ffffff' && (!underlay.state || underlay.state.normal) &&
@@ -95,7 +98,7 @@ function artifactPlan(prefix, ops, viewport, priorGroups) {
   const seenOnThisPage = [];
   for (const group of groups.slice(whiteUnderlay ? 1 : 0)) {
     if (!group.length) continue;
-    if (group.some(scope => scope.state || scope.color === '#ffffff')) return null;
+    if (group.some(scope => scope.state || scope.color === '#ffffff')) break;
     const corners = group.flatMap(({ fill }) => {
       const [left, bottom, right, top] = fill.box;
       return [viewport.convertToViewportPoint(left, bottom), viewport.convertToViewportPoint(left, top),
@@ -109,7 +112,7 @@ function artifactPlan(prefix, ops, viewport, priorGroups) {
     if (![region.x0, region.y0, region.x1, region.y1].every(Number.isFinite) ||
         region.x0 < 0 || region.y0 < 0 || region.x1 > viewport.width || region.y1 > viewport.height ||
         region.x1 - region.x0 > viewport.width * 0.25 || region.y1 - region.y0 > viewport.height * 0.12 ||
-        (region.y1 > viewport.height * 0.17 && region.y0 < viewport.height * 0.83)) return null;
+        (region.y1 > viewport.height * 0.17 && region.y0 < viewport.height * 0.83)) break;
     // Explicit, repeated, identical marginal geometry. A unique labelled
     // graphic can be meaningful even if an author gave it an Artifact role.
     const hash = createHash('sha256').update(JSON.stringify(group.map(({ color, fill, clip }) =>

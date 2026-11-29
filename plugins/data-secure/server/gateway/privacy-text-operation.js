@@ -31,7 +31,8 @@ function reservePersonReviewCandidates(text, registry, allowOrganizationReview =
   // occurrences would restore raw names after anonymization and then fail
   // the final dictionary gate. Unanchored attribution stays in local review.
   const contextualIdentities = allowOrganizationReview ? new Set(
-    collectContextualNameCandidates(original, profile).filter(seed => /\p{Ll}/u.test(seed.value))
+    collectContextualNameCandidates(original, profile, { personFieldPolicy: fieldContext.policy })
+      .filter(seed => /\p{Ll}/u.test(seed.value))
       .map(seed => registryComparisonValue(seed.value))) : null;
   // A larger uncertain caption must not hide an independently established
   // multi-word identity inside it. Single persisted surnames are deliberately

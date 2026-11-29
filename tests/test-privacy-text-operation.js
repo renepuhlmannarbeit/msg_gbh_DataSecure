@@ -250,6 +250,27 @@ async function main() {
       assert.throws(() => finalizeTextPrivacyReview(value, text, { prefix: '', suffix: '' }), { code: 'RESIDUAL_PII' });
     } finally { old.dispose(); }
   });
+  await testAsync('role descriptions cannot exempt an independently bound person across documents', async () => {
+    const registry = createBatchPseudonymRegistry(Buffer.alloc(32, 54), { contractVersion: READABLE_CONTRACT_VERSION });
+    const caption = '## Folie 4\n\nFeste Ansprechpersonen';
+    const personTable = '| Name |\n| --- |\n| **Feste Ansprechpersonen** |';
+    try {
+      const release = async source => {
+        const prepared = prepare(source, { registry, ocrLineReview: true });
+        const resolved = await resolveTextPrivacyReview(prepared, undefined, { reviewPolicy: 'automatic-conservative' });
+        const final = finalizeTextPrivacyReview(prepared, resolved, { prefix: '', suffix: '' });
+        assert.ok(proof(final, source, 'general', contentOptions));
+        return final.markdown;
+      };
+      assert.equal(await release(caption), caption);
+      assert.equal(registry.lookup('PERSON', 'Feste Ansprechpersonen'), null);
+      const named = await release(personTable);
+      const marker = registry.lookup('PERSON', 'Feste Ansprechpersonen');
+      assert.ok(marker);
+      assert.equal(named, '| Name |\n| --- |\n| ' + marker + ' |');
+      assert.equal(await release(caption), '## Folie 4\n\n' + marker);
+    } finally { registry.dispose(); }
+  });
   await testAsync('expanded captions cannot reserve an already bound internal identity across Office Unicode whitespace', async () => {
     for (const profile of ['general', 'personnel_profile']) for (const separator of [' ', '\t', '\u00a0', '\u202f', '\u2007'])
       for (const identity of ['Erika Müller', 'İpek Müller', 'J\u030can Müller']) {

@@ -29,7 +29,8 @@ const { attachContactCrops } = require('./ocr-contact-crops');
 const { sourceCropBlocks } = require('./ocr-crop-geometry');
 const { nativeTextSeparator, nativeColumnOrder, taggedPdfTextLayout, renderPdfOcrLayer, paintedTextGeometryAvailable,
   nativeTextRegions, nativeSingleTokenRegions, nativePaintedPhraseRegions, coincidentNativePhraseCandidates,
-  uncoveredOcrText } = require('./pdf-text-layout');
+  positionedOcrSpans, positionedOcrCoverage, uncoveredOcrText } = require('./pdf-text-layout');
+const { projectRotatedPdfText } = require('./pdf-rotated-text');
 const { projectTaggedPdf } = require('./pdf-structure-projection');
 const { classifyPdfTextVisibility } = require('./pdf-text-visibility');
 const { renderPdfNativeWordEvidence } = require('./pdf-ocr-native-words');
@@ -596,6 +597,10 @@ async function pdfMarkdown(bytes, passiveObjects = false, markdownOutput, conten
     // never guesses at missing letters or extends the existing worker deadline.
     const visibilityBudget = { remainingPixels: 32_000_000, remainingProbes: 128 };
     const focusedPhraseBudget = { remainingPixels: 128_000_000, remainingProbes: 256 };
+    // Charge every counterfactual as a full render. Reserve enough work for
+    // dense multiline duplication even after earlier pages with short runs.
+    const alignedWordBudget = { remainingPixels: 64_000_000, remainingProbes: 128, stopAt: 220_000 };
+    const denseAlignedWordBudget = { remainingPixels: 240_000_000, remainingProbes: 464, stopAt: 240_000 };
     const artifactBudget = { remainingPixels: 64_000_000, remainingProbes: 32 };
     const priorArtifactGroups = new Set();
     if (total > MAX_MARKDOWN_CHARS) fail('TEXT_TOO_LARGE');
@@ -635,7 +640,9 @@ async function pdfMarkdown(bytes, passiveObjects = false, markdownOutput, conten
         // its glyphs paint. Rendering cannot establish that such text has no
         // semantic counterpart in a raster OR vector graphic. User policy:
         // keep search text; paint evidence grants only OCR-deduplication rights.
-        for (const item of contentOptions ? nativeColumnOrder(content.items, page.getViewport({ scale: 1 })) : content.items) {
+        const outputItems = contentOptions
+          ? projectRotatedPdfText(nativeColumnOrder(content.items, page.getViewport({ scale: 1 }))) : content.items;
+        for (const item of outputItems) {
           // PDF.js may emit marked-content boundaries; these contain no text.
           if (!Object.hasOwn(item, 'str')) continue;
           if (typeof item.str !== 'string') fail('PDF_EXTRACTION_FAILED');
@@ -784,13 +791,37 @@ async function pdfMarkdown(bytes, passiveObjects = false, markdownOutput, conten
               return [...phrases, ...nativePaintedPhraseRegions(content.items, content.styles, viewport, [first], nativeText,
                 new Map([[first, scaled]]))];
             };
+            const resolveAlignedWords = async data => {
+              if (!hasNativeText || directRegions !== null || taggedProjection || omittedSymbols ||
+                  performance.now() >= denseAlignedWordBudget.stopAt) return undefined;
+              const spans = positionedOcrSpans(data, content.items, content.styles, viewport, nativeText);
+              if (new Set(spans.map(span => span.itemIndex)).size < 2) return undefined;
+              const focusWords = new Map();
+              for (const span of spans) {
+                if (!focusWords.has(span.itemIndex)) focusWords.set(span.itemIndex, new Set());
+                const words = focusWords.get(span.itemIndex);
+                for (const token of span.tokens) words.add(token);
+                if (span.leadingMark) focusWords.set(span.leadingMark.itemIndex, new Set([span.leadingMark.text]));
+              }
+              const wordCount = [...focusWords.values()].reduce((count, words) => count + words.size, 0);
+              const budget = wordCount >= 96 ? denseAlignedWordBudget : alignedWordBudget;
+              if (budget.remainingProbes < 6 || performance.now() >= budget.stopAt) return undefined;
+              const proofViewport = page.getViewport({ scale: 1 });
+              const proof = await conversionTimings.measureAsync('paint_probe', () => classifyPdfTextVisibility({
+                page, textItems: content.items, viewport: proofViewport, createCanvas: canvasApi().createCanvas,
+                setTextPaintObserver: setDataSecureTextPaintObserver, annotationMode: AnnotationMode.DISABLE,
+                budget, maxProbes: 192, focusWords
+              }));
+              return positionedOcrCoverage(spans, proof.focusedWordRegions, viewport.scale / proofViewport.scale);
+            };
             const resolveEvidence = async data => {
               const phrases = await resolvePhrases(data);
+              const alignedWords = await resolveAlignedWords(data);
               const artifactWords = artifactPlan && await conversionTimings.measureAsync('paint_probe', () => provePdfArtifactWords({
                 data, plan: artifactPlan, page, viewport, canvas, createCanvas: canvasApi().createCanvas,
                 annotationMode: AnnotationMode.DISABLE, setOperatorObserver: setDataSecureOperatorObserver, budget: artifactBudget
               }));
-              return { phrases, artifactWords };
+              return { phrases, alignedWords, artifactWords };
             };
             return recognize(canvas, ocr, regions, Boolean(contentOptions), undefined, primary && { primary, resolveEvidence });
           };

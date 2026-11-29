@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const layout = require('../plugins/data-secure/server/standalone/pdf-text-layout');
+const { projectRotatedPdfText } = require('../plugins/data-secure/server/standalone/pdf-rotated-text');
 const { nativeColumnOrder, renderPdfOcrLayer, uncoveredOcrText } = layout;
 const item = (str, x, y, width = 50) => ({ str, dir: 'ltr', fontName: 'F', width, transform: [10, 0, 0, 10, x, y] });
 const viewport = { scale: 2, convertToViewportPoint: (x, y) => [x * 2, 600 - y * 2] };
@@ -122,6 +123,77 @@ test('rotated/RTL/malformed layout preserves complete source draw order', () => 
     [item('A', 10, 250), { type: 'beginMarkedContent' }, item('C', 10, 220), item('D', 100, 220)]]) {
     assert.strictEqual(nativeColumnOrder(source, viewport), source);
   }
+});
+
+function positionedLabel(parts, { start = 0.8, turn = -0.04 } = {}) {
+  let x = 100, y = 100;
+  return parts.map(([str, gap], index) => {
+    const angle = start + turn * index;
+    const c = Math.cos(angle), s = Math.sin(angle);
+    const width = str.length * 5;
+    const element = { str, dir: 'ltr', fontName: 'Axis', width, height: 10, hasEOL: false,
+      transform: [10 * c, 10 * s, -10 * s, 10 * c, x, y] };
+    const tangent = angle + turn / 2;
+    x += (width + gap) * Math.cos(tangent);
+    y += (width + gap) * Math.sin(tangent);
+    return element;
+  });
+}
+function withEndMarker(element) { return { ...element, str: '', width: 0, height: 0, hasEOL: true }; }
+function transcript(items) {
+  return items.map(item => Object.hasOwn(item, 'str') ? item.str + (item.hasEOL ? '\n' : '') : '').join('');
+}
+const beginSpan = { type: 'beginMarkedContentProps', tag: 'Span' };
+const beginArtifact = { type: 'beginMarkedContent', tag: 'Artifact' };
+const end = { type: 'endMarkedContent' };
+function taggedFragments(fragments) {
+  return fragments.flatMap((fragment, index) => [beginArtifact, end, beginSpan,
+    ...(index ? [withEndMarker(fragment)] : []), fragment, end]);
+}
+
+test('curved graphics recover Unicode words and word gaps while native proof items stay untouched', () => {
+  const fragments = positionedLabel([['H', 0], ['ö', 0], ['h', 0], ['e', 2], ['u', 0], ['n', 0], ['d', 0.1],
+    [' ', 0], ['G', 0], ['r', 0], ['ö', 0], ['ß', 0], ['e', 0]]);
+  const input = taggedFragments(fragments);
+  for (const entry of input) Object.freeze(entry);
+  Object.freeze(input);
+  const projected = projectRotatedPdfText(input);
+  assert.equal(transcript(projected), 'Höhe und Größe');
+  assert.equal(transcript(input).replace(/\s/gu, ''), transcript(projected).replace(/\s/gu, ''));
+  assert.equal(input.length, projected.length);
+  for (const [index, entry] of input.entries()) {
+    if (!Object.hasOwn(entry, 'str')) assert.strictEqual(projected[index], entry);
+    else assert.strictEqual(projected[index].transform, entry.transform);
+  }
+  assert.ok(transcript(input).includes('\n'));
+});
+
+test('a vertical axis and a distinct label retain their draw order and their break', () => {
+  const first = positionedLabel([['M', 0], ['a', 0], ['ß', 0], ['e', 0]], { start: Math.PI / 2, turn: 0 });
+  const second = positionedLabel([['S', 0], ['k', 0], ['ala', 0]], { start: -0.5, turn: 0 });
+  const input = [first[0], ...first.slice(1).flatMap(entry => [withEndMarker(entry), entry]),
+    ...second.flatMap(entry => [withEndMarker(entry), entry])];
+  assert.equal(transcript(projectRotatedPdfText(input)), 'Maße\nSkala');
+});
+
+test('uncertain, semantic or actual line boundaries retain the exact native sequence', () => {
+  const build = gap => positionedLabel([['x', 0], ['y', gap], ['z', 0]], { start: 0.6, turn: 0 });
+  for (const fragments of [build(1), build(5), build(0).slice(0, 2),
+    build(0).map(entry => ({ ...entry, dir: 'rtl' })),
+    build(0).map(entry => ({ ...entry, fontName: entry.str })),
+    build(0).map(entry => ({ ...entry, hasEOL: true })),
+    positionedLabel([['x', 0], ['y', 0], ['z', 0]], { start: 0, turn: 0 }),
+    positionedLabel([['A', 0], ['9', 0], ['Z', 0]], { start: 0.5, turn: 0 })]) {
+    const input = taggedFragments(fragments);
+    assert.strictEqual(projectRotatedPdfText(input), input);
+  }
+  const label = taggedFragments(build(0));
+  const table = [{ type: 'beginMarkedContentProps', tag: 'TD' }, ...label, end];
+  assert.strictEqual(projectRotatedPdfText(table), table);
+  const invalidMarker = [...label.slice(0, 8), { ...label[8], height: 3 }, ...label.slice(9)];
+  assert.strictEqual(projectRotatedPdfText(invalidMarker), invalidMarker);
+  const malformed = label.slice(0, -1);
+  assert.strictEqual(projectRotatedPdfText(malformed), malformed);
 });
 
 (async () => {

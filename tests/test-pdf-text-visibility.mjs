@@ -136,6 +136,53 @@ assert.deepEqual(bindTextRuns(Array.from({ length: 1000 }, () => item), Array.fr
   'comparison budget terminates ambiguous binding without guessing');
 console.log('PASS conservative matching and source pin negatives');
 
+const splitVisible = 'BT /F1 20 Tf 30 130 Td (Alpha Beta ) Tj 0.2 0.2 0.2 rg (Gamma Delta) Tj ET';
+const wantedSplit = new Map([[0, new Set(['Alpha', 'Beta', 'Gamma', 'Delta'])]]);
+const splitProof = await check('same-baseline native line binds distinct paint runs', splitVisible,
+  ['Alpha Beta Gamma Delta'], { focusWords: wantedSplit });
+assert.deepEqual(splitProof.focusedWordRegions.map(region => region.text), ['Alpha', 'Beta', 'Gamma', 'Delta']);
+const splitItem = splitProof.items[0];
+const existingOwner = { ...splitItem, str: 'Alpha Beta' };
+const competing = await check('competing complete owners block reuse by a split line', splitVisible,
+  ['Alpha Beta Gamma Delta', 'Alpha Beta', 'Alpha Beta'],
+  { textItems: [splitItem, existingOwner, existingOwner], focusWords: wantedSplit });
+assert.deepEqual(competing.focusedWordRegions, []);
+const alternativeSplit = { ...splitItem, str: 'Al pha Beta Gamma Delta' };
+const competingSplit = await check('an unfocused but coincident split owner blocks glyph reuse', splitVisible,
+  ['Alpha Beta Gamma Delta', 'Al pha Beta Gamma Delta'],
+  { textItems: [splitItem, alternativeSplit], focusWords: wantedSplit });
+assert.deepEqual(competingSplit.focusedWordRegions, []);
+const protectedPixels = await check('an opaque cover blocks evidence for the hidden word in a focused line',
+  splitVisible + ' 1 1 1 rg 30 115 56 50 re f', ['Alpha Beta Gamma Delta'], { focusWords: wantedSplit });
+assert.ok(!protectedPixels.focusedWordRegions.some(region => region.text === 'Alpha'));
+assert.ok(protectedPixels.focusedWordRegions.some(region => region.text === 'Delta'));
+let focusedObserver, proofImage;
+const focusedEvent = { ...run, geometryEligible: true, glyphCount: 1, baseline: [5, 12], renderMode: 0,
+  glyphs: [{ index: 0, text: 'A', space: false, supported: true, x0: 5, x1: 10, baseline: 12, height: 9 }] };
+const focusedViewport = { ...viewport, width: 24, height: 24 };
+for (const changesOutsideWord of [false, true]) {
+  const model = await classifyPdfTextVisibility({
+    page: { render: () => {
+      const masked = focusedObserver(focusedEvent).suppressGlyphs;
+      proofImage = new Uint8ClampedArray(24 * 24 * 4);
+      if (masked) {
+        proofImage[(9 * 24 + 7) * 4] = 255;
+        if (changesOutsideWord) proofImage[(23 * 24 + 23) * 4] = 255;
+      }
+      return { promise: Promise.resolve() };
+    } },
+    viewport: focusedViewport,
+    textItems: [{ ...item, transform: [10, 0, 0, 10, 5, 12] }],
+    createCanvas: () => ({ width: 24, height: 24, getContext: () => ({
+      clearRect() {}, getImageData: () => ({ data: proofImage })
+    }) }),
+    setTextPaintObserver: next => { focusedObserver = next; },
+    focusWords: new Map([[0, new Set(['A'])]])
+  });
+  assert.equal(model.focusedWordRegions.length, changesOutsideWord ? 0 : 1);
+}
+console.log('PASS full-frame pixel proof rejects an unrelated counterfactual paint change');
+
 for (const value of ['Alpha\u0000Beta', 'Alpha\u0080Beta', 'Alpha\uFFFFBeta', 'Alpha\uE001Beta', 'Alpha\uFFFDBeta']) {
   assert.deepEqual(wordCandidates({ geometryEligible: true, glyphCount: 1, glyphs: [{ index: 0, text: value,
     supported: true, space: false, x0: 5, x1: 50, baseline: 30, height: 10 }] }), [],
@@ -148,6 +195,11 @@ const exhausted = await classifyPdfTextVisibility({ page: {}, textItems: [item],
   viewport: { width: 20, height: 20 }, createCanvas: () => { allocations++; throw new Error('MUST_NOT_ALLOCATE'); },
   setTextPaintObserver() {}, budget: { remainingProbes: 0, remainingPixels: 0 } });
 assert.equal(exhausted.items.length, 1); assert.equal(allocations, 0);
+const tooLate = await classifyPdfTextVisibility({ page: {}, textItems: [item],
+  viewport: { width: 20, height: 20 }, createCanvas: () => { allocations++; throw new Error('MUST_NOT_ALLOCATE'); },
+  setTextPaintObserver() {}, budget: { remainingProbes: 10, remainingPixels: 10000, stopAt: 0 },
+  focusWords: new Map([[0, new Set(['A'])]]) });
+assert.deepEqual(tooLate.focusedWordRegions, []); assert.equal(allocations, 0);
 console.log('PASS exhausted document budget skips allocation and rendering');
 
 let unboundRenders = 0;
@@ -449,17 +501,27 @@ console.log('PASS real internal-page-composition color binding, immutable events
 
 // Same short OCR surface, three different physical origins. An Artifact tag
 // alone and an apparently white counterfactual cannot delete visible text.
-for (const { marker, overlay, transcript, fragmentExpected, reason } of [
+for (const { marker, sameGroupPaint = '', overlay, transcript, fragmentExpected, reason } of [
   { marker: 'Artifact', overlay: '', transcript: 'i Il', fragmentExpected: true, reason: 'repeated closed decorative paint' },
   { marker: 'Artifact', overlay: '', transcript: 'i Il', fragmentExpected: false, reason: 'unique marked graphic' },
   { marker: 'Span', overlay: '', transcript: 'i Il', fragmentExpected: false, reason: 'untagged semantic paint' },
   { marker: 'Artifact', overlay: 'q 1 1 1 rg 312 270 2 8 re f Q', transcript: 'i Il', fragmentExpected: false, reason: 'white independent glyph' },
-  { marker: 'Artifact', overlay: '', transcript: 'a@b.de', fragmentExpected: false, reason: 'contact review surface' }
+  { marker: 'Artifact', overlay: '', transcript: 'a@b.de', fragmentExpected: false, reason: 'contact review surface' },
+  { marker: 'Artifact', overlay: '/Artifact BMC q 1 w 50 200 m 200 200 l S Q EMC', transcript: 'li ii',
+    fragmentExpected: true, reason: 'an unsupported later group does not discard the closed decorative paint proof' },
+  { marker: 'Artifact', sameGroupPaint: 'q 1 w 50 200 m 200 200 l S Q', overlay: '', transcript: 'li ii',
+    fragmentExpected: false, reason: 'unsupported paint does not admit an earlier fill in the same group' },
+  { marker: 'Artifact', overlay: '/Artifact BMC q /GSweak gs 0 0 0 rg 50 30 250 120 re f Q EMC', transcript: 'li ii',
+    fragmentExpected: true, reason: 'unrelated wide ornament in a later group does not revoke earlier evidence' },
+  { marker: 'Artifact', overlay: '/Artifact BMC q 0.85 0.85 0.85 rg 312 270 2 8 re f Q EMC', transcript: 'Ä QA',
+    fragmentExpected: false, reason: 'faint independent paint keeps a short plausible label' },
+  { marker: 'Artifact', overlay: '/Artifact BMC q 0 0 0 rg BT /F1 12 Tf 306 268 Td (A17) Tj ET Q EMC', transcript: 'A17',
+    fragmentExpected: false, reason: 'independent native text inside a later artifact group' }
 ]) {
   const tasks = [];
-  async function render() {
-    const task = pdfjs.getDocument({ data: pdf(`/${marker} BMC q 0 0 0 rg 300 265 40 18 re f Q EMC
-      ${overlay} BT /F1 12 Tf 32 150 Td (Meaningful label) Tj ET`),
+  async function render(laterPaint, ownPaint = '') {
+    const task = pdfjs.getDocument({ data: pdf(`/${marker} BMC q 0 0 0 rg 300 265 40 18 re f Q ${ownPaint} EMC
+      ${laterPaint} BT /F1 12 Tf 32 150 Td (Meaningful label) Tj ET`),
       CanvasFactory, isEvalSupported: false, useSystemFonts: false, verbosity: 0 });
     tasks.push(task);
     const page = await (await task.promise).getPage(1);
@@ -475,10 +537,10 @@ for (const { marker, overlay, transcript, fragmentExpected, reason } of [
   try {
     const prior = new Set();
     if (reason !== 'unique marked graphic') {
-      const earlier = await render();
+      const earlier = await render('');
       assert.equal(earlier.prefix.plan(earlier.viewport, prior), null, 'first occurrence must be retained');
     }
-    const { page, canvas, viewport, prefix, annotationMode } = await render();
+    const { page, canvas, viewport, prefix, annotationMode } = await render(overlay, sameGroupPaint);
     const tokens = transcript.split(' ');
     const fragment = { text: `${transcript}\n`, words: tokens.map(text =>
       ({ text, bbox: { x0: 307, x1: 320, y0: 20, y1: 32 } })) };

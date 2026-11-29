@@ -1,5 +1,6 @@
 'use strict';
-const { LEGACY_PERSON_FIELD_POLICY, personFieldContextForConsumer, personFieldPattern } = require('../core/person-field-policy');
+const { CONTENT_PERSON_FIELD_POLICY, LEGACY_PERSON_FIELD_POLICY,
+  personFieldContextForConsumer, personFieldPattern } = require('../core/person-field-policy');
 
 const {
   NAME_TOKEN,
@@ -14,10 +15,13 @@ const {
   ORG_SUFFIX_TAIL_RE,
   isAllowedOrg,
   CREDENTIAL_LABEL_HEADER_RE,
-  ID_LABEL_HEADER_RE
+  ID_LABEL_HEADER_RE,
+  isResolvedSensitiveTableHeader
 } = require('./base');
 const { PERSON_LABEL, collectPersonAnchors, collectPersonSeeds, collectOrganizations, hasAbstractNounShape,
-  capitalisedRuns } = require('./entities');
+  capitalisedRuns, markdownTableCells, isContactGroupHeading, isRoleFieldLabel,
+  isStandaloneRoleDescription, isStandaloneRoleLine } = require('./entities');
+const { scanTableCells } = require('./markdown-table-cells');
 const { findStructuredSpans } = require('./structured');
 const { preservedTextRanges } = require('./credentials');
 
@@ -83,6 +87,10 @@ const INLINE_NAME_LIST = new RegExp(
   `^[ \\t]*(?:#{1,6}[ \\t]+)?(?:\\*\\*|__)?${NAME_LIST_CUE}(?:\\*\\*|__)?[ \\t]*:(?:\\*\\*|__)?[ \\t]*(\\S.*)$`,
   'iu'
 );
+const CONTACT_GROUP_FIELD_RE =
+  /^[ \t]*(?:#{1,6}[ \t]+)?(?:\*\*|__)?([^:\n]{1,100}?)(?:\*\*|__)?[ \t]*:(?:\*\*|__)?[ \t]*(\S.*)$/u;
+const BARE_CONTACT_GROUP_RE =
+  /^[ \t]*(?:#{1,6}[ \t]+)?(?:\*\*|__)?([^:\n]{1,100}?)(?:\*\*|__)?[ \t]*:?(?:\*\*|__)?[ \t]*$/u;
 const INLINE_NAME_ITEM = new RegExp(`^[ \\t]*(${NAME_SHAPE})[.!?]?[ \\t]*$`, 'du');
 const DEPARTMENT_WORD = /(?:^|\s)(?:Abteilung|Bereich|Entwicklung|Infrastruktur|IT|Marketing|Projektbüro|Technik|Vertrieb|Zentrale)(?=\s|$)/iu;
 const LIST_MARK = '^[ \\t]*(?:\\\\?[-*+•]|\\d{1,3}\\\\?[.)])[ \\t]+';
@@ -206,6 +214,7 @@ function disjointCandidates(source, candidates) {
 // identity evidence. Keep exact source coordinates; no blanket term allowlist.
 function standalonePresentationCandidateSpans(text, profile = 'personnel_profile', options = {}) {
   const { policy: personFieldPolicy } = personFieldContextForConsumer(options);
+  const contentRoleContext = personFieldPolicy === CONTENT_PERSON_FIELD_POLICY;
   const source = String(text);
   const anchors = collectPersonAnchors(source, profile, personFieldPolicy);
   const explicit = new Set(anchors.filter(seed => ['label', 'honorific', 'credential_holder'].includes(seed.confidence))
@@ -260,15 +269,26 @@ function standalonePresentationCandidateSpans(text, profile = 'personnel_profile
   // Native CSV/XLSX converters also produce single-column Markdown tables.
   // Inspect headers AND rows, without guessing column labels or decoding an
   // escaped cell into coordinates that no longer match the source.
-  let lineStart = 0;
+  let lineStart = 0, tableHeaders = null;
   const lines = source.split('\n');
   const personHeader = new RegExp(`^(?:${personFieldPattern(personFieldPolicy)}):?$`, 'iu');
   for (const [index, line] of lines.entries()) {
     const isHeader = /^[ \t]*\|?[ \t]*:?-{3,}:?[ \t]*(?:\|[ \t]*:?-{3,}:?[ \t]*)*\|?[ \t]*$/u.test(lines[index + 1] || '');
     if (/^[ \t]*\|.*\|[ \t]*$/u.test(line) && !line.includes('\\')) {
-      for (const match of line.matchAll(/(?<=\|)[^|]+(?=\|)/gu)) {
+      if (contentRoleContext && isHeader) {
+        const headers = markdownTableCells(line);
+        const separator = markdownTableCells(lines[index + 1]);
+        tableHeaders = headers && headers.length === separator?.length ? headers : null;
+      } else if (tableHeaders && tableHeaders.length !== scanTableCells(line).count) tableHeaders = null;
+      let column = 0;
+      // Empty cells still occupy a header's column.
+      for (const match of line.matchAll(/(?<=\|)[^|]*(?=\|)/gu)) {
+        const header = isHeader ? '' : (tableHeaders?.[column] ?? '');
+        column++;
         const value = match[0].trim();
         if (isHeader && (CREDENTIAL_LABEL_HEADER_RE.test(value) || ID_LABEL_HEADER_RE.test(value) || personHeader.test(value))) continue;
+        if (contentRoleContext && !isResolvedSensitiveTableHeader(header, personFieldPolicy) &&
+            isStandaloneRoleDescription(value, isRoleFieldLabel(header))) continue;
         const words = normalizeSpaces(value).split(/\s+/u);
         const nameShaped = looksName(value) || (value === value.toLocaleUpperCase('de-DE') && looksName(titleCase(value)));
         if (words.length >= 2 && words.length <= 4 && value.length <= 160 && !/[\[\]]/u.test(value) && nameShaped) {
@@ -276,7 +296,7 @@ function standalonePresentationCandidateSpans(text, profile = 'personnel_profile
           add(start, start + value.length);
         }
       }
-    }
+    } else tableHeaders = null;
     lineStart += line.length + 1;
   }
   // A larger exact hypothesis owns nested alternatives; disjoint source
@@ -342,15 +362,22 @@ function inlineNameListSpans(value, offset) {
 function labelledNameListSpans(source, personFieldPolicy) {
   const label = new RegExp(`^[ \\t]*(?:#{1,6}[ \\t]+)?(?:\\*\\*|__)?(?:${personFieldPattern(personFieldPolicy)}|${NAME_LIST_CUE}|(?:${ROLE_CUE})(?:in|innen|n|en)?)(?:\\*\\*|__)?[ \\t]*:?(?:\\*\\*|__)?[ \\t]*$`, 'iu');
   const candidates = [];
+  const contentRoleContext = personFieldPolicy === CONTENT_PERSON_FIELD_POLICY;
   let lineStart = 0, open = false, blank = false;
   for (const raw of source.split('\n')) {
     const line = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
     const inline = INLINE_NAME_LIST.exec(line);
+    const group = contentRoleContext && CONTACT_GROUP_FIELD_RE.exec(line);
     if (inline) {
       candidates.push(...inlineNameListSpans(inline[1], lineStart + line.length - inline[1].length));
       open = false;
     }
-    else if (label.test(line)) { open = true; blank = false; }
+    else if (group && isContactGroupHeading(group[1])) {
+      candidates.push(...inlineNameListSpans(group[2], lineStart + line.length - group[2].length));
+      open = false;
+    }
+    else if (label.test(line) || contentRoleContext &&
+        isContactGroupHeading(BARE_CONTACT_GROUP_RE.exec(line)?.[1] ?? '')) { open = true; blank = false; }
     else if (open && !line.trim()) { if (blank) open = false; blank = true; }
     else if (open && !LIST_ITEM_RE.test(line)) open = false;
     else if (open) {
@@ -369,18 +396,21 @@ function labelledNameListSpans(source, personFieldPolicy) {
 
 function personProseCandidateSpans(text, options = {}) {
   const { policy: personFieldPolicy, consumerOptions } = personFieldContextForConsumer(options);
+  const contentRoleContext = personFieldPolicy === CONTENT_PERSON_FIELD_POLICY;
   const original = normalizeText(text);
   const hasStrongPersonAnchor = collectPersonAnchors(original, 'general', personFieldPolicy).length > 0;
   const candidates = [];
   let lineStart = 0;
-  for (const line of original.split('\n')) {
+  const lines = original.split('\n');
+  for (const [index, line] of lines.entries()) {
     const parsed = proseBody(line, options);
     if (parsed) {
       // OCR can contain an isolated name or an account name from a captured
       // Office title bar. Reserve only the source span for the existing review.
       if (options.productChannel === 'standalone' && options.ocrLineReview === true) {
         const isolated = ISOLATED_NAME_LINE_RE.exec(parsed.body);
-        if (isolated && normalizeSpaces(isolated[1]).split(/\s+/u).length === 2 && plausiblePerson(isolated[1])) {
+        if (isolated && normalizeSpaces(isolated[1]).split(/\s+/u).length === 2 && plausiblePerson(isolated[1]) &&
+            !(contentRoleContext && isStandaloneRoleLine(isolated[1], lines, index))) {
           const start = lineStart + parsed.leading + isolated.index;
           candidates.push({ start, end: start + isolated[1].length, value: isolated[1] });
         }

@@ -1,6 +1,7 @@
 'use strict';
 const { scanTableCells, unescapeMarkdownPunctuation } = require('./markdown-table-cells');
-const { LEGACY_PERSON_FIELD_POLICY, personFieldPattern } = require('../core/person-field-policy');
+const { CONTENT_PERSON_FIELD_POLICY, LEGACY_PERSON_FIELD_POLICY, isPersonFieldLabel,
+  personFieldPattern } = require('../core/person-field-policy');
 
 const { lineBoundsAt } = require('./spans');
 const {
@@ -329,6 +330,62 @@ function isDescriptiveDocumentTitle(value) {
   return /^[\p{Lu}][\p{Ll}]{2,}isch(?:e|er|es|en|em)[ \t]+[\p{Lu}][\p{L}]{2,}(?:ment|profil)$/u.test(value);
 }
 
+// Match a complete role description, not a word inside a possible name.
+// Keep the optional employment code conditional on an actual role field:
+// elsewhere those capitals might be someone's initials. These predicates are
+// used only by weak presentation recognizers, never by explicit person fields.
+const CONTACT_GROUP_HEADING_RE = new RegExp(
+  '^(?:(?:(?:feste|benannte|zuständige|verantwortliche|fachliche|technische|zentrale|direkte|interne|externe|ihre)[ \\t]+)?' +
+  '(?:Ansprechpersonen|Ansprechpartner(?:innen)?|Kontaktpersonen)|' +
+  '(?:(?:primary|secondary|designated|key|technical|your)[ \\t]+)?(?:contacts|contact people|contact persons)|' +
+  'contacts? (?:principaux|techniques)|interlocuteurs? (?:dédiés|techniques))$', 'iu');
+const ROLE_TITLE_RE = new RegExp(
+  '^(?:(?:senior|junior|lead)[ \\t]+)?' +
+  '(?:(?:back[- ]?end|front[- ]?end|full[- ]?stack|software|web|devops|qa|test|cloud|system|IT|FHIR)[ \\t-]+)?' +
+  '(?:entwickler(?:in)?|architekt(?:in)?|testanalyst(?:in)?|testmanager(?:in)?|engineer|developer|architect|tester|test analyst)$', 'iu');
+const ROLE_FIELD = '(?:Rolle(?:[ \\t]+im[ \\t]+Projekt)?|Funktion|Berufsbezeichnung|Job[ \\t]+title|Role|Rôle|Rol|Fonction)';
+const ROLE_FIELD_LABEL_RE = new RegExp(`^${ROLE_FIELD}:?$`, 'iu');
+const WRAPPED_ROLE_FIELD_RE = new RegExp(
+  `^(?:\\p{L}[^:\\n]{0,39}:[^\\n]{0,220}[ \\t]+)?${ROLE_FIELD}:?$`, 'iu');
+
+function isContactGroupHeading(value) {
+  return CONTACT_GROUP_HEADING_RE.test(normalizeSpaces(value));
+}
+
+function isRoleFieldLabel(value) {
+  return ROLE_FIELD_LABEL_RE.test(normalizeSpaces(value));
+}
+
+function isStandaloneRoleDescription(value, declaredRole = false) {
+  const label = normalizeSpaces(unescapeMarkdownPunctuation(value)).replace(/[‐‑]/gu, '-');
+  if (isContactGroupHeading(label) || ROLE_TITLE_RE.test(label)) return true;
+  if (!declaredRole) return false;
+  const codedTitle = /^(.+?)[ \t]+[A-Z][A-Z0-9]{1,4}$/u.exec(label);
+  return Boolean(codedTitle && ROLE_TITLE_RE.test(codedTitle[1]));
+}
+
+function presentationFieldLabel(line) {
+  return normalizeSpaces(line).replace(/^(?:> *)+/u, '')
+    .replace(/^(?:#{1,6}|[-*+]|\d{1,9}[.)]) /u, '')
+    .replace(/:$/u, '').replace(/^(\*\*|__)(.*?)\1$/u, '$2');
+}
+
+function isStandaloneEmptyPersonField(line) {
+  return isPersonFieldLabel(presentationFieldLabel(line), CONTENT_PERSON_FIELD_POLICY);
+}
+
+function isStandaloneRoleLine(value, lines, index) {
+  const adjacent = presentationFieldLabel(lines[index - 1]);
+  if (!isStandaloneRoleDescription(value, WRAPPED_ROLE_FIELD_RE.test(adjacent))) return false;
+  // Renderer paragraph spacing and empty quote continuations can separate
+  // a person label from its value. The first substantive line stops the
+  // search, including an intervening heading or thematic break.
+  let previous = adjacent;
+  for (let cursor = index - 2; cursor >= 0 && !previous; cursor--)
+    previous = presentationFieldLabel(lines[cursor]);
+  return !isPersonFieldLabel(previous, CONTENT_PERSON_FIELD_POLICY);
+}
+
 function stripHonorifics(value) {
   const toks = normalizeSpaces(value).split(/\s+/);
   while (toks.length && isStopToken(toks[0])) toks.shift();
@@ -599,10 +656,13 @@ function collectPersonAnchors(text, profile = 'general', personFieldPolicy = LEG
 
   // A standalone all-caps line in a profile header is the person's name.
   const capsLine = new RegExp(`^${CAPS_TOKEN}(?:\\s+${CAPS_TOKEN}){1,3}$`, 'u');
-  for (const line of entityDiscoveryView(src).lines) {
+  const discoveryLines = entityDiscoveryView(src).lines;
+  for (const [index, line] of discoveryLines.entries()) {
     const s = line.trim();
-    if (!s || s.startsWith('#')) continue;
-    if (capsLine.test(s) && looksName(titleCase(s))) pushPerson(out, s, 'caps_line');
+    if (!s || s.startsWith('#') || !capsLine.test(s) || !looksName(titleCase(s))) continue;
+    if (personFieldPolicy === CONTENT_PERSON_FIELD_POLICY &&
+        isStandaloneRoleLine(s, discoveryLines, index)) continue;
+    pushPerson(out, s, 'caps_line');
   }
 
   return out;
@@ -620,7 +680,8 @@ const CONTACT_CONTEXT_RE =
 // true, a caller that forgets it lets noun morphology suppress the document's
 // only name clue, and a missed name is the heavier error. collectPersonSeeds
 // always supplies the real state.
-function collectHeaderNameCandidates(text, profile, maxLines = 40, hasStrongPersonAnchor = false) {
+function collectHeaderNameCandidates(text, profile, maxLines = 40, hasStrongPersonAnchor = false,
+  personFieldPolicy = LEGACY_PERSON_FIELD_POLICY) {
   const out = [];
   const bigram = new RegExp(
     `^(?:${NAME_TOKEN}|${CAPS_TOKEN})(?:\\s+(?:${NAME_TOKEN}|${CAPS_TOKEN})){1,3}$`,
@@ -708,6 +769,8 @@ function collectHeaderNameCandidates(text, profile, maxLines = 40, hasStrongPers
     if (!bigram.test(s)) continue;
     if (!looksName(titleCase(s))) continue;
     if (isDescriptiveDocumentTitle(s)) continue;
+    if (personFieldPolicy === CONTENT_PERSON_FIELD_POLICY &&
+        isStandaloneRoleLine(s, allLines, index)) continue;
     pushPerson(out, s, 'header_block');
   }
   return out;
@@ -739,7 +802,9 @@ function capitalisedRuns(text) {
 
 // Contextual: a name that is introduced by a person-ish word or immediately
 // followed by contact details.
-function collectContextualNameCandidates(text, profile, { includeNegation = false } = {}) {
+function collectContextualNameCandidates(text, profile, {
+  includeNegation = false, personFieldPolicy = LEGACY_PERSON_FIELD_POLICY
+} = {}) {
   const src = String(text || '');
   const discovery = entityDiscoveryView(src);
   const out = [];
@@ -799,9 +864,14 @@ function collectContextualNameCandidates(text, profile, { includeNegation = fals
         const numberedPersonCompany = numberedSentence && before.test(ctxBefore) && companyAfterName &&
           SEGMENT_COMPANY_RE.test(companyAfterName[1]);
         if (isStructuralLine(sourceLine) && !/^\s*>/u.test(sourceLine) && !negatedPerson && !numberedPersonCompany) continue;
+        // A telephone number after a complete group heading is evidence
+        // for the number, not evidence that the heading names its owner.
+        // Preserve all stronger context and any separately anchored person.
+        const separateRoleHeading = personFieldPolicy === CONTENT_PERSON_FIELD_POLICY &&
+          sourceLine.trim() === src.slice(start, end) && isContactGroupHeading(cand);
         const matched =
           before.test(ctxBefore) ||
-          contactAfter.test(ctxAfter) ||
+          (!separateRoleHeading && contactAfter.test(ctxAfter)) ||
           employmentContext ||
           negatedPerson ||
           (useContractual && contractual.test(ctxBefore));
@@ -839,8 +909,8 @@ function collectPersonSeeds(
     strongPersonAnchorOverride === null ? anchorInText : Boolean(strongPersonAnchorOverride);
   const seeds = [
     ...anchors,
-    ...collectHeaderNameCandidates(text, profile, 40, hasStrongPersonAnchor),
-    ...collectContextualNameCandidates(text, profile)
+    ...collectHeaderNameCandidates(text, profile, 40, hasStrongPersonAnchor, personFieldPolicy),
+    ...collectContextualNameCandidates(text, profile, { personFieldPolicy })
   ];
   if (hasStrongPersonAnchor) {
     // A typographic title followed by a dash is not, by itself, evidence of
@@ -855,10 +925,12 @@ function collectPersonSeeds(
   }
   if (profile === 'personnel_profile' || profile === 'applicant') {
     let seen = 0;
-    for (const line of discoveryLines) {
+    for (const [index, line] of discoveryLines.entries()) {
       if (String(line).trim() && ++seen > 12) break;
       const match = String(line).match(/^\s*(?:#{1,6}\s+|>\s+|[-*+]\s+)(.+?)\s*$/u);
-      if (match && looksName(match[1]) && !hasAbstractNounShape(match[1])) pushPerson(seeds, match[1], 'profile_structure');
+      if (match && looksName(match[1]) && !hasAbstractNounShape(match[1]) &&
+          !(personFieldPolicy === CONTENT_PERSON_FIELD_POLICY && isStandaloneRoleLine(match[1], discoveryLines, index)))
+        pushPerson(seeds, match[1], 'profile_structure');
       if (HEADER_SECTION_RE.test(String(line).replace(/^\s*(?:#{1,6}\s+|>\s+|[-*+]\s+)/u, '').trim())) break;
     }
   }
@@ -930,6 +1002,11 @@ module.exports = {
   collectContextualNameCandidates,
   collectNestedMarkdownPersonCandidates,
   hasAbstractNounShape,
+  isContactGroupHeading,
+  isRoleFieldLabel,
+  isStandaloneRoleDescription,
+  isStandaloneRoleLine,
+  isStandaloneEmptyPersonField,
   collectPersonSeeds,
   collectNameSeeds,
   collectOrganizations,

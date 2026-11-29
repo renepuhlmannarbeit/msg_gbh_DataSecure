@@ -1,7 +1,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { nativeTextSeparator, paintedTextGeometryAvailable, nativeTextRegions, nativeSingleTokenRegions, uncoveredOcrText } = require('../plugins/data-secure/server/standalone/pdf-text-layout');
+const { nativeTextSeparator, paintedTextGeometryAvailable, nativeTextRegions, nativeSingleTokenRegions,
+  positionedOcrSpans, positionedOcrCoverage, uncoveredOcrText } = require('../plugins/data-secure/server/standalone/pdf-text-layout');
 let passed = 0;
 function test(name, fn) { fn(); process.stdout.write(`ok ${++passed} - ${name}\n`); }
 const item = (str, x, y, width = 60) => ({ str, fontName: 'font', width, transform: [10, 0, 0, 10, x, y] });
@@ -99,6 +100,57 @@ test('partial line retains unseen image text without joining across native text'
 test('nearby or partial overlap is insufficient to suppress OCR', () => {
   const value = data(line('new name\n', word('new', 190, 11, 230, 25), word('name', 10, 31, 80, 45)));
   assert.equal(uncoveredOcrText(value, [region]), value.text);
+});
+test('positioned OCR deduplication keeps image words elsewhere and the context of a conflicting value', () => {
+  const tokens = ['Netto', 'Umsatz', 'Januar', 'in', 'Euro', '1250'];
+  const original = tokens.join(' ');
+  const native = item(original, 40, 100, 110);
+  const at = (value, x, y = 389) => line(`${value.join(' ')}\n`, ...value.map((token, i) =>
+    word(token, x + i * 33, y, x + i * 33 + 27, y + 12)));
+  const samePlace = at(tokens, 80), otherPlace = at(tokens, 340);
+  const extra = word('Bildlegende', 403, 389, 468, 401);
+  samePlace.words.push(extra);
+  samePlace.text = `${original} Bildlegende\n`;
+  const source = data(samePlace, otherPlace);
+  const candidate = positionedOcrSpans(source, [native], styles, viewport, original);
+  assert.equal(candidate.length, 1);
+  const evidence = samePlace.words.slice(0, tokens.length).map(({ text, bbox }) => ({ itemIndex: 0, text, ...bbox }));
+  const filtered = positionedOcrCoverage(candidate, evidence, 1);
+  assert.equal(uncoveredOcrText(source, [], { alignedWords: filtered }), `Bildlegende\n${original}\n`);
+  const conflict = data(at([...tokens.slice(0, -1), '1260'], 80));
+  assert.deepEqual(positionedOcrSpans(conflict, [native], styles, viewport, original), []);
+  const attached = { text: `${original} 1260\n`,
+    words: [...samePlace.words.slice(0, tokens.length), word('1260', 279, 389, 307, 401)] };
+  assert.deepEqual(positionedOcrSpans(data(attached), [native], styles, viewport, original), []);
+  const contact = data(at(tokens, 80), at(['E-Mail:', 'x@example.invalid'], 340));
+  assert.deepEqual(positionedOcrSpans(contact, [native], styles, viewport, original), []);
+  assert.deepEqual(positionedOcrCoverage(candidate, evidence.slice(0, 2), 1), new Map());
+  const conflictingItem = { ...candidate[0], itemIndex: 1 };
+  assert.deepEqual(positionedOcrCoverage([...candidate, conflictingItem],
+    [...evidence, ...evidence.map(proof => ({ ...proof, itemIndex: 1 }))], 1), new Map());
+  assert.deepEqual(positionedOcrCoverage([...candidate, { ...candidate[0], line: { ...samePlace } }],
+    evidence, 1), new Map());
+  const overlap = { ...samePlace, words: samePlace.words.map((word, index) =>
+    index === tokens.length - 1 ? { ...word, bbox: { ...word.bbox, x0: word.bbox.x0 + 5, x1: word.bbox.x1 + 5 } } : word) };
+  assert.deepEqual(positionedOcrCoverage([...candidate, { ...candidate[0], line: overlap }],
+    evidence, 1), new Map(), 'One word left after ambiguous claims cannot authorize an isolated deletion.');
+});
+test('OCR punctuation attached to a native list word requires both positive paint proofs', () => {
+  const body = 'Öffentliche Rollen und fachliche Hinweise';
+  const bullet = item('•', 12, 100, 5);
+  const native = item(body, 17, 100, 116);
+  const tokens = ['«Öffentliche', 'Rollen', 'und', 'fachliche', 'Hinweise'];
+  const source = data(line(tokens.join(' ') + '\n', ...tokens.map((text, index) =>
+    word(text, 24 + index * 49, 389, 24 + index * 49 + 40, 401))));
+  const spans = positionedOcrSpans(source, [bullet, native], styles, viewport, `•${body}`);
+  assert.equal(spans.length, 1);
+  const proof = source.blocks[0].paragraphs[0].lines[0].words.map(({ text, bbox }, index) =>
+    ({ itemIndex: 1, text: index === 0 ? text.slice(1) : text,
+      ...bbox, x0: bbox.x0 + (index === 0 ? 10 : 0) }));
+  const mark = { itemIndex: 0, text: '•', x0: 25, y0: 391, x1: 33, y1: 399 };
+  assert.equal(uncoveredOcrText(source, [], { alignedWords: positionedOcrCoverage(spans, proof, 1) }), '«Öffentliche\n');
+  assert.equal(uncoveredOcrText(source, [], { alignedWords: positionedOcrCoverage(spans, [mark, ...proof], 1) }), '');
+  assert.deepEqual(positionedOcrSpans(source, [native], styles, viewport, body), []);
 });
 test('missing or malformed geometry retains the original OCR safely', () => {
   const value = data(line('new\n', { text: 'new', bbox: { x0: NaN, y0: 10, x1: 20, y1: 20 } }));

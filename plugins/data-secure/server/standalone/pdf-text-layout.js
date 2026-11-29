@@ -212,12 +212,155 @@ function coincidentNativePhraseCandidates(data, items, styles, viewport, retaine
     .map(region => regions.get(region));
 }
 
+function attachedListMarker(items, index, styles, viewport) {
+  const item = items[index], marker = items[index - 1];
+  if (!horizontal(marker) || !/^[•▪‣◦∙]$/u.test(marker.str) || marker.transform[5] !== item.transform[5]) return null;
+  const [bounds] = nativeTextRegions([marker], styles, viewport);
+  const [textBounds] = nativeTextRegions([item], styles, viewport);
+  if (!validBox(bounds) || !validBox(textBounds) || bounds.x0 >= textBounds.x0 ||
+      Math.abs(bounds.x1 - textBounds.x0) > 2) return null;
+  return { itemIndex: index - 1, text: marker.str, bounds };
+}
+
+function positionedOcrSpans(data, items, styles, viewport, retainedText) {
+  const spanSize = 4;
+  if (!Array.isArray(data.blocks) || items.length > 10000 ||
+      data.text.split(/\r\n|\r|\n/u).some(isContactLine)) return [];
+  const pageTokens = data.text.match(/\S+/gu) || [];
+  if (pageTokens.length > 20000) return [];
+  const starts = new Map();
+  let offset = 0;
+  for (const block of data.blocks) {
+    if (!Array.isArray(block?.paragraphs)) return [];
+    for (const paragraph of block.paragraphs) {
+      if (!Array.isArray(paragraph?.lines)) return [];
+      for (const line of paragraph.lines) {
+        const words = line?.words;
+        if (!Array.isArray(words) || !words.length || typeof line.text !== 'string' ||
+            offset + words.length > pageTokens.length) return [];
+        const tokens = line.text.match(/\S+/gu) || [];
+        if (tokens.length !== words.length || words.some((word, index) =>
+          word?.text !== tokens[index] || word.text !== pageTokens[offset + index] || !validBox(word.bbox))) return [];
+        offset += words.length;
+        const normalized = tokens.map(token => token.normalize('NFC'));
+        for (let index = 0; index + spanSize <= words.length; index++) {
+          const key = normalized.slice(index, index + spanSize).join(' ');
+          if (!starts.has(key)) starts.set(key, []);
+          starts.get(key).push({ line, index, normalized });
+        }
+      }
+    }
+  }
+  if (offset !== pageTokens.length) return [];
+
+  const spans = [];
+  let comparisons = 0;
+  for (const [itemIndex, item] of items.entries()) {
+    if (typeof item?.str !== 'string' || item.str.length > 240 || !retainedText.includes(item.str)) continue;
+    const tokens = item.str.normalize('NFC').trim().split(/\s+/u);
+    if (tokens.length < spanSize || tokens.length > 32) continue;
+    const [bounds] = nativeTextRegions([item], styles, viewport);
+    if (!validBox(bounds)) continue;
+    const height = bounds.y1 - bounds.y0;
+    const marker = attachedListMarker(items, itemIndex, styles, viewport);
+    for (const start of marker && tokens.length > spanSize ? [0, 1] : [0]) {
+      const key = tokens.slice(start, start + spanSize).join(' ');
+      for (const { line, index: offset, normalized } of starts.get(key) || []) {
+        if (++comparisons > 50000 || spans.length >= 256) return [];
+        const index = offset - start;
+        if (index < 0 || index + tokens.length > normalized.length) continue;
+        // Tesseract may attach its reading of a real list dot to the first
+        // word. Permit that one punctuation variation only with a separately
+        // positioned native list marker. Its paint still needs a second proof.
+        const first = normalized[index];
+        if (start && (!/^[«»*°•▪‣◦∙]\p{L}/u.test(first) || first.slice(1) !== tokens[0])) continue;
+        if (tokens.some((token, position) => position >= start && token !== normalized[index + position])) continue;
+        const leadingMark = start ? marker : null;
+        const words = line.words.slice(index, index + tokens.length);
+        const x0 = leadingMark ? leadingMark.bounds.x0 : bounds.x0;
+        const closeNeighbour = box => box.x0 < bounds.x1 + height * .4 && box.x1 > x0 - height * .4 &&
+          Math.min(box.y1, bounds.y1) - Math.max(box.y0, bounds.y0) > 2;
+        // A nearby unmatched OCR value can depend on the same context. Keep
+        // the whole optical line when the surrounding geometry is ambiguous.
+        if (line.words.slice(0, index).some(word => closeNeighbour(word.bbox)) ||
+            line.words.slice(index + tokens.length).some(word => closeNeighbour(word.bbox))) continue;
+        if (words.some(({ bbox }) => bbox.x0 < x0 - height * .25 || bbox.x1 > bounds.x1 + height * .25 ||
+            Math.min(bbox.y1, bounds.y1) - Math.max(bbox.y0, bounds.y0) < (bbox.y1 - bbox.y0) * .65)) continue;
+        spans.push({ itemIndex, line, index, tokens, leadingMark });
+      }
+    }
+  }
+  return spans;
+}
+
+function positionedOcrCoverage(spans, evidence, scale) {
+  const byItem = new Map();
+  for (const word of evidence) {
+    if (!byItem.has(word.itemIndex)) byItem.set(word.itemIndex, []);
+    byItem.get(word.itemIndex).push(word);
+  }
+  const coverage = new Map(), nativeClaims = new Map(), opticalClaims = new Map();
+  for (const span of spans) {
+    const proven = byItem.get(span.itemIndex) || [];
+    const owned = span.line.words.slice(span.index, span.index + span.tokens.length).map(({ bbox }, index) => {
+      const height = bbox.y1 - bbox.y0, width = bbox.x1 - bbox.x0;
+      const inBox = word => word.x0 * scale >= bbox.x0 - 2 && word.x1 * scale <= bbox.x1 + 2 &&
+        word.y0 * scale >= bbox.y0 - 2 && word.y1 * scale <= bbox.y1 + 2;
+      const marker = index === 0 ? span.leadingMark : null;
+      const matches = proven.filter(word => word.text.normalize('NFC') === span.tokens[index] &&
+        inBox(word) && (word.y1 - word.y0) * scale >= height * .55);
+      if (matches.length !== 1) return null;
+      const [word] = matches;
+      if (!marker) return (word.x1 - word.x0) * scale >= width * .65 ? [word] : null;
+      const marks = (byItem.get(marker.itemIndex) || []).filter(mark => mark.text === marker.text &&
+        mark.x1 <= word.x0 + 1 && inBox(mark) && (word.x1 - mark.x0) * scale >= width * .65);
+      return marks.length === 1 ? [marks[0], word] : null;
+    });
+    // Suppress only consecutive proven runs. A different account value, a
+    // coincident OCR error, and other unproven words stay in the transcript.
+    let start = 0;
+    while (start < owned.length) {
+      if (!owned[start]) { start++; continue; }
+      let end = start + 1;
+      while (end < owned.length && owned[end]) end++;
+      if (end - start >= 3) {
+        for (let index = start; index < end; index++) {
+          const position = span.index + index;
+          const owners = owned[index];
+          if (!opticalClaims.has(span.line)) opticalClaims.set(span.line, new Map());
+          const positions = opticalClaims.get(span.line);
+          if (!positions.has(position)) positions.set(position, []);
+          positions.get(position).push(owners);
+          for (const owner of owners) nativeClaims.set(owner, (nativeClaims.get(owner) || 0) + 1);
+        }
+      }
+      start = end;
+    }
+  }
+  for (const [line, positions] of opticalClaims) {
+    const accepted = new Set();
+    let run = [];
+    const keepRun = () => {
+      if (run.length >= 3) for (const index of run) accepted.add(index);
+      run = [];
+    };
+    for (const [index, claims] of positions) {
+      if (claims.length !== 1 || !claims[0].every(owner => nativeClaims.get(owner) === 1)) { keepRun(); continue; }
+      if (run.length && index !== run.at(-1) + 1) keepRun();
+      run.push(index);
+    }
+    keepRun();
+    if (accepted.size) coverage.set(line, accepted);
+  }
+  return coverage;
+}
+
 // Geometry AND exact text evidence: overlapping, different raster text must
 // survive, including OCR errors and text covering an older native text layer.
 // If the OCR layout is absent/invalid or the comparison budget is exceeded, keep
 // all OCR. Never perform fuzzy word corrections or infer a graphic's meaning.
-function uncoveredOcrText(data, regions, { singleTokenOnly = false, phrases = [], artifactWords } = {}) {
-  if (!Array.isArray(data.blocks) || (!regions.length && !phrases.length && !artifactWords?.size)) return data.text;
+function uncoveredOcrText(data, regions, { singleTokenOnly = false, phrases = [], alignedWords, artifactWords } = {}) {
+  if (!Array.isArray(data.blocks) || (!regions.length && !phrases.length && !alignedWords?.size && !artifactWords?.size)) return data.text;
   const phraseCoverage = coincidentPhraseCoverage(data, phrases);
   let comparisons = 0, wordsSeen = 0, omitted = false;
   const output = [];
@@ -232,7 +375,8 @@ function uncoveredOcrText(data, regions, { singleTokenOnly = false, phrases = []
         const phraseWords = phraseCoverage.get(line);
         for (const [index, word] of line.words.entries()) {
           if (++wordsSeen > 20000 || typeof word.text !== 'string' || !validBox(word.bbox)) return data.text;
-          let covered = phraseWords?.has(index) === true || artifactWords?.get(line)?.has(index) === true;
+          let covered = phraseWords?.has(index) === true || alignedWords?.get(line)?.has(index) === true ||
+            artifactWords?.get(line)?.has(index) === true;
           for (const region of covered ? [] : regions) {
             if (++comparisons > 2000000) return data.text;
             if (singleTokenOnly && (typeof region.text !== 'string' || /\s/u.test(region.text))) continue;
@@ -247,7 +391,8 @@ function uncoveredOcrText(data, regions, { singleTokenOnly = false, phrases = []
             if (kept.length) { segments.push(kept.join(' ')); kept.length = 0; }
           } else kept.push(word.text);
         }
-        if (!changed) output.push((phraseCoverage.size || artifactWords?.size) && !/[\r\n]$/u.test(line.text) ? `${line.text}\n` : line.text);
+        if (!changed) output.push((phraseCoverage.size || alignedWords?.size || artifactWords?.size) &&
+          !/[\r\n]$/u.test(line.text) ? `${line.text}\n` : line.text);
         else {
           if (kept.length) segments.push(kept.join(' '));
           // Do not join separate image text fragments across an omitted run.
@@ -261,4 +406,4 @@ function uncoveredOcrText(data, regions, { singleTokenOnly = false, phrases = []
 
 module.exports = Object.freeze({ ...require('./pdf-structure-layout'), nativeTextSeparator, nativeColumnOrder, renderPdfOcrLayer,
   paintedTextGeometryAvailable, nativeTextRegions, nativeSingleTokenRegions, nativePaintedPhraseRegions,
-  coincidentNativePhraseCandidates, uncoveredOcrText });
+  coincidentNativePhraseCandidates, positionedOcrSpans, positionedOcrCoverage, uncoveredOcrText });
