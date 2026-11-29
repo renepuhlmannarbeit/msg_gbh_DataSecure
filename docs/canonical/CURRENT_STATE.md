@@ -1,6 +1,14 @@
 # Aktueller Iststand
 
-Stand: 29.11.2026 · 3.2.0-rc180 · Testversion in Prüfung
+Stand: 29.11.2026 · 3.2.0-rc180 · Testversion veröffentlicht
+
+## RC180-Testpakete vom 29.11.2026
+
+[Windows x64, Apple Silicon und Intel](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc180)
+verwenden den Quellcommit `87afecae95c69c7e6110e7950d23bd4bc6ab009a` und
+denselben Produktfingerprint. Automatisierte Paketprüfungen auf allen drei
+Zielen sind bestanden. Die interaktive Zielrechner-Abnahme steht aus.
+[Prüfumfang und Downloadbindungen](../RELEASE.md).
 
 RC180 präzisiert den PDF-Abgleich für OCR-Wörter mit äußeren Leerzeichen.
 Die Deckung durch wiederkehrende Randgrafik bleibt an Position und Pixel

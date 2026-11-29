@@ -1,9 +1,9 @@
 # DataSecure Standalone Desktop
 
-[RC179 für Windows und Mac herunterladen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc179)
+[RC180 für Windows und Mac herunterladen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc180)
 für Windows x64, Apple Silicon und Intel. Die Pakete enthalten die passenden
-[Windows-](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/blob/v3.2.0-rc179/apps/datasecure-standalone/START-WINDOWS.md) und
-[Mac-Startanleitungen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/blob/v3.2.0-rc179/apps/datasecure-standalone/MACOS-START.md).
+[Windows-](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/blob/v3.2.0-rc180/apps/datasecure-standalone/START-WINDOWS.md) und
+[Mac-Startanleitungen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/blob/v3.2.0-rc180/apps/datasecure-standalone/MACOS-START.md).
 Das separat veröffentlichte [Linux-Paket bleibt RC159](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc159).
 
 DataSecure kann bei ausreichenden Ressourcen mit zwei isolierten Konvertern

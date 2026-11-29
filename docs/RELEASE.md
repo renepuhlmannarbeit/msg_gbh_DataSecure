@@ -1,10 +1,34 @@
 # Release- und Distributionsvertrag
 
-Stand: 06.10.2026 (gebundene Cowork-Buildmetadaten) · 3.2.0-rc180 · Veröffentlichungsnachtrag: 28.11.2026
+Stand: 06.10.2026 (gebundene Cowork-Buildmetadaten) · 3.2.0-rc180 · Veröffentlichungsnachtrag: 29.11.2026
 
-Der aktuelle Quellstand ist RC180-Entwicklungsstand und noch kein neu gebundener Paketkandidat. Die aktuellen Windows- und Mac-Downloads
-gehören zum veröffentlichten RC179. Die interaktive Abnahme und die
+Der aktuelle Quellstand ist 3.2.0-rc180. Die aktuellen Windows- und Mac-Downloads
+gehören zum veröffentlichten RC180. Die interaktive Abnahme und die
 menschlichen N3/N4-Produktionsfreigaben bleiben offen.
+
+### RC180 – Standalone Windows sowie macOS ZIP und zusätzlich DMG
+
+Quellcommit `87afecae95c69c7e6110e7950d23bd4bc6ab009a` bindet das
+[RC180-Test-Pre-Release](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc180).
+Release-Tag `v3.2.0-rc180`.
+Produktfingerprint `64e57ceac03a11605ef0f7f808e293c10af88919aa706aff64870feb6f3e3cb0`.
+
+RC180 verbessert den geometrischen Abgleich von PDF- und OCR-Text, die
+Rekonstruktion gedrehter Beschriftungen und die Erkennung wiederkehrender
+Randgrafik trotz äußerer OCR-Leerzeichen. Die Schutzprüfungen für tatsächlich
+überlagerte Bildsignale bleiben wirksam. Rollenüberschriften werden im
+Kontext bewertet. Zusätzliche stark zerlegte Telefonwerte werden vor der
+unabhängigen Restdatenprüfung maskiert.
+
+Windows: 366 Headless-Testdateien, 339 Rust-Tests (drei ignoriert), Clippy,
+native Konvertertests, Paketprüfung und IPC-Smoke bestanden. Eine Original-PDF
+hat auch über das entpackte Windows-Paket zusammen mit einem synthetischen
+Kontaktfall anonymisierte Markdown-Dateien und die vertraulichen
+Zuordnungsdateien erzeugt. Originale blieben bytegleich.
+Auf Apple Silicon und Intel sind die nativen Konverter-, Appstart-, ZIP- und
+DMG-Prüfungen bestanden. Die Mac-Pakete sind ad hoc versiegelt.
+[Mac-Prüflauf](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/actions/runs/46264723617).
+Alle 20 Release-Assets wurden gegen den lokalen Auslieferungssatz geprüft.
 
 ### RC179 – Standalone Windows sowie macOS ZIP und zusätzlich DMG
 
