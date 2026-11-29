@@ -2,9 +2,26 @@
 
 Stand: 06.10.2026 (gebundene Cowork-Buildmetadaten) · 3.2.0-rc181 · Veröffentlichungsnachtrag: 29.11.2026
 
-Der aktuelle Quellstand ist RC181-Entwicklungsstand und noch kein neu gebundener Paketkandidat. Die aktuellen Windows- und Mac-Downloads
-gehören zum veröffentlichten RC180. Die interaktive Abnahme und die
+Der aktuelle Quellstand ist 3.2.0-rc181. Die aktuellen Windows- und Mac-Downloads
+gehören zum veröffentlichten RC181. Die interaktive Abnahme und die
 menschlichen N3/N4-Produktionsfreigaben bleiben offen.
+
+### RC181 – Standalone Windows sowie macOS ZIP und zusätzlich DMG
+
+Quellcommit `295052ffee3df3073ee4b90910101239ef44c863` bindet das
+[RC181-Test-Pre-Release](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc181).
+Release-Tag `v3.2.0-rc181`.
+Produktfingerprint `1bbeaf3e4915e8694c6418eac7bd590587677dfe792b4ed2201882ba20c993db`.
+
+Die beiliegenden Startanleitungen erklären direkt am Anfang den Betrieb ohne
+Internet, KI, Claude, Skills oder Online-Konto. Die macOS-Anleitung liegt auch
+auf beiden geöffneten DMGs neben der App. Alle fünf App-Archive sind an
+denselben Quellstand gebunden. Windows-Paketprüfung und isolierter Paket-Smoke
+sind bestanden. Die [nativen Mac-Prüfungen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/actions/runs/46276541707)
+haben die Anleitung aus beiden ZIPs und von beiden schreibgeschützt geöffneten
+DMGs bytegenau gegen den Quellstand geprüft. Die interaktive Desktopabnahme
+bleibt offen. Linux RC159 und Cowork RC151 behalten ihre veröffentlichten
+Testpakete.
 
 ### RC180 – Standalone Windows sowie macOS ZIP und zusätzlich DMG
 

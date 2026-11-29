@@ -1,9 +1,10 @@
-# GBH DataSecure – Standalone Windows/macOS RC180 · Linux RC159 · Cowork RC151
+# GBH DataSecure – Standalone Windows/macOS RC181 · Linux RC159 · Cowork RC151
 
 Quellstand: 3.2.0-rc181
 
 Die Windows- und Mac-Downloads gehören zum separat veröffentlichten
-RC180-Test-Pre-Release.
+RC181-Test-Pre-Release. Die Startanleitungen enthalten den Offline-Hinweis
+direkt im Windows-ZIP, in beiden Mac-ZIPs und auf den geöffneten Mac-DMGs.
 
 **Dokumente lokal in Markdown umwandeln – auf Wunsch anonymisiert.**
 DataSecure arbeitet offline. Originaldateien bleiben unverändert; die Anwendung
@@ -11,7 +12,7 @@ lädt keine Dokumente hoch. Die Standalone-App benötigt weder Claude noch eine
 KI-Anbindung. Fertige Markdown-Dateien lassen sich mit Menschen oder anderen
 Werkzeugen verwenden.
 
-**[RC180 für Windows und Mac herunterladen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc180)**
+**[RC181 für Windows und Mac herunterladen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc181)**
 
 | Aufgabe | Was die Standalone-App macht |
 | --- | --- |
@@ -43,11 +44,11 @@ Fertige MD-/CSV-/TXT-/XLSX-Arbeitskopien dürfen manuell bearbeitet werden. Eine
 spätere Appkorrektur erstellt einen neuen Ordner aus der privaten Basis und
 überschreibt keine von Hand geänderten Ergebnisse.
 
-RC180 ist für Windows x64, Apple Silicon und Intel
+RC181 ist für Windows x64, Apple Silicon und Intel
 verfügbar. Der Release-Tag verweist auf Quellcommit
-`87afecae95c69c7e6110e7950d23bd4bc6ab009a`.
+`295052ffee3df3073ee4b90910101239ef44c863`.
 Alle drei Pakete verwenden den Quellfingerprint
-`64e57ceac03a11605ef0f7f808e293c10af88919aa706aff64870feb6f3e3cb0`.
+`1bbeaf3e4915e8694c6418eac7bd590587677dfe792b4ed2201882ba20c993db`.
 Das Paket ist ein Test-Pre-Release. Für den eigenen Einsatz bleiben Desktop-
 und Organisationsrichtlinien zu prüfen.
 
@@ -56,7 +57,7 @@ vorausverarbeiten. Datenschutzprüfung, Zuordnungen und Ausgabe folgen der
 normalen Reihenfolge. Die geführte Prüfung und Läufe mit wenig freiem Speicher
 bleiben seriell.
 
-### PDF und Anonymisierung in RC180
+### PDF und Anonymisierung seit RC180
 
 - Ein belegter geometrischer Abgleich entfernt PDF-Doppeltexte an derselben
   Stelle. Zusammengehörige gedrehte Beschriftungen werden wieder lesbar.
@@ -85,15 +86,15 @@ Rust** benötigt. Konvertierung, OCR und Anonymisierung laufen nach dem Download
 lokal und offline ohne KI, Skills oder Online-Konto. Das passende ZIP vor dem
 Start vollständig entpacken. Auf dem Mac gibt es alternativ ein DMG.
 
-**[RC180: Pakete, Testpläne und Prüfsummen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc180)** ·
+**[RC181: Pakete, Testpläne und Prüfsummen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc181)** ·
 [Linux RC159](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc159)
 
-Für eigene Prüfungen gibt es [synthetische RC164-Testdaten](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/DataSecure-3.2.0-rc164-Abnahmetests.zip),
-einen [Windows-Testplan](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/WINDOWS-TESTPLAN-RC180-OFFLINE.txt)
-und [Mac-Testhinweise](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/MAC-TEST-HINWEISE-RC180-OFFLINE.txt).
+Für eigene Prüfungen gibt es [synthetische RC164-Testdaten](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc181/DataSecure-3.2.0-rc164-Abnahmetests.zip),
+einen [Windows-Testplan](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc181/WINDOWS-TESTPLAN.txt)
+und [Mac-Testhinweise](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc181/MAC-TEST-HINWEISE.txt).
 Pro Fall nur dessen EINGABEN wählen. Zusätzlich steht das unveränderte
-[100-Dateien-Testpaket aus RC160](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/DataSecure-Standalone-3.2.0-rc160-Testdatenpaket.zip)
-und die separate [36-Dateien-Large-Beilage](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/DataSecure-3.2.0-rc166-Large-Testdaten.zip)
+[100-Dateien-Testpaket aus RC160](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc181/DataSecure-Standalone-3.2.0-rc160-Testdatenpaket.zip)
+und die separate [36-Dateien-Large-Beilage](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc181/DataSecure-3.2.0-rc166-Large-Testdaten.zip)
 bereit. Die historischen Anleitungen in diesen unveränderten Archiven gelten
 nicht für den neuen Direktablauf; die zwei aktuellen Testpläne sind maßgeblich.
 In der App für den 100-Dateien-Bestand nur den enthaltenen Eingabeordner
@@ -105,18 +106,18 @@ Mindestversion. Der automatische native Test läuft auf macOS 15 je Architektur.
 Eine manuelle Probe des ersten Starts auf dem Zielrechner bleibt offen.
 
 - **Windows 10/11 x64:**
-  [DataSecure-Standalone-3.2.0-rc180-windows-x64.zip](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/DataSecure-Standalone-3.2.0-rc180-windows-x64.zip)
+  [DataSecure-Standalone-3.2.0-rc181-windows-x64.zip](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc181/DataSecure-Standalone-3.2.0-rc181-windows-x64.zip)
   herunterladen, vollständig entpacken und
   `DataSecure Standalone.exe` doppelklicken. Microsoft Edge WebView2 muss als
   Windows-Systemkomponente vorhanden sein. [Ausführliche Windows-Anleitung](apps/datasecure-standalone/START-WINDOWS.md)
 - **Mac mit Intel-Prozessor:**
-  [ZIP](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/DataSecure-Standalone-3.2.0-rc180-macos-x64.zip)
-  oder [DMG](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/DataSecure-Standalone-3.2.0-rc180-macos-x64.dmg)
+  [ZIP](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc181/DataSecure-Standalone-3.2.0-rc181-macos-x64.zip)
+  oder [DMG](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc181/DataSecure-Standalone-3.2.0-rc181-macos-x64.dmg)
   herunterladen, die jeweils passende `.sha256` derselben Release-Seite prüfen
   und die enthaltene `DataSecure Standalone.app` nach **Programme** ziehen.
 - **Mac mit Apple Silicon (M1 oder neuer):**
-  [ZIP](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/DataSecure-Standalone-3.2.0-rc180-macos-arm64.zip)
-  oder [DMG](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/DataSecure-Standalone-3.2.0-rc180-macos-arm64.dmg)
+  [ZIP](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc181/DataSecure-Standalone-3.2.0-rc181-macos-arm64.zip)
+  oder [DMG](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc181/DataSecure-Standalone-3.2.0-rc181-macos-arm64.dmg)
   herunterladen und genauso installieren.
   Die Architektur zeigt **Apple-Menü → Über diesen Mac**.
   [Ausführliche macOS-Anleitung](apps/datasecure-standalone/MACOS-START.md)
@@ -255,7 +256,7 @@ Desktop-Sitzung kein DataSecure-Picker, ist meist der Connector nicht aktiv,
 die Runtime nicht gestartet oder die Organisation hat lokale Plugin-MCPs
 deaktiviert; siehe IT-Betriebshandbuch.
 
-## Standalone ohne Claude – RC180 testen
+## Standalone ohne Claude – RC181 testen
 
 1. Unter **Neue Verarbeitung** den Zweck wählen: **Nur umwandeln** oder
    **Umwandeln und anonymisieren**. Beim Anonymisieren zwischen **Selbst
@@ -295,10 +296,10 @@ gebundene Quellen können weiterhin ohne Ergebnis ausfallen. Ein Abbruch oder
 Schutzfehler ist keine erfolgreiche Verarbeitung.
 
 Windows ARM64 und Linux ARM64 sind keine aktuellen Pakete. Linux bleibt auf
-RC159 mit eigenem Funktions-/Teststand. Die Desktoptests der drei RC180-Zielpakete
+RC159 mit eigenem Funktions-/Teststand. Die Desktoptests der drei RC181-Zielpakete
 für Windows, Mac Intel und Apple Silicon bleiben Sache der Testenden; insbesondere sind
 Finder, TCC, verwaltete Geräte, VoiceOver und das deklarierte MindestmacOS nicht
-durch CI vollständig abgenommen. Die aktuellen RC180-Downloads sind oben verlinkt;
+durch CI vollständig abgenommen. Die aktuellen RC181-Downloads sind oben verlinkt;
 die menschliche Desktopabnahme bleibt offen.
 
 ## Dokumentation

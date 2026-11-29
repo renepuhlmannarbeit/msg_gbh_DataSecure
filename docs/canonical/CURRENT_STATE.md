@@ -2,6 +2,15 @@
 
 Stand: 29.11.2026 · 3.2.0-rc181 · Testversion veröffentlicht
 
+## RC181-Testpakete vom 29.11.2026
+
+[Windows x64, Apple Silicon und Intel](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc181)
+verwenden Commit `295052ffee3df3073ee4b90910101239ef44c863` und denselben Produktfingerprint.
+Die Startanleitungen erklären den Offlinebetrieb direkt am Anfang. Auf Macs
+liegt die Anleitung im ZIP und im DMG. Die automatisierten Paketprüfungen sind
+bestanden. Die interaktive Zielrechner-Abnahme steht aus.
+[Prüfumfang und Downloadbindungen](../RELEASE.md).
+
 ## RC180-Testpakete vom 29.11.2026
 
 [Windows x64, Apple Silicon und Intel](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc180)

@@ -7,17 +7,17 @@ DataSecure lädt keine Dokumente oder Ergebnisse hoch.
 
 | Plattform | Aktuelles Testpaket | Startanleitung |
 | --- | --- | --- |
-| Windows x64 | [RC180](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc180) | [Windows](START-WINDOWS.md) |
-| macOS Apple Silicon und Intel | [RC180](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc180) | [macOS](MACOS-START.md) |
+| Windows x64 | [RC181](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc181) | [Windows](START-WINDOWS.md) |
+| macOS Apple Silicon und Intel | [RC181](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc181) | [macOS](MACOS-START.md) |
 | Linux x64 mit glibc | [RC159](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc159) | [Linux](LINUX-START.md) |
 
-Windows und beide Macs verwenden in RC180 denselben Quellcommit. Die
+Windows und beide Macs verwenden in RC181 denselben Quellcommit. Die
 automatisierten Paketprüfungen sind grün. Die interaktive Zielhost-Abnahme
 bleibt offen. Die Mac-Pakete sind ad hoc versiegelt. Auf Apple Silicon
 `macos-arm64` wählen, auf Intel `macos-x64`. ZIP und DMG enthalten
 je Architektur dieselbe App. [Release- und Prüfnachweise](../../docs/RELEASE.md)
 
-## RC180 bedienen
+## RC181 bedienen
 
 **Keine Verarbeitung ist vorausgewählt.** Die drei Hauptansichten sind
 **Neue Verarbeitung**, **Verlauf** und die **Laufdetails** des geöffneten
@@ -48,7 +48,7 @@ OCR ist eine eigene, zunächst ausgeschaltete Option. TXT, Markdown, CSV,
 DOCX, XLSX, PPTX, Text-/Scan-PDF und PNG/JPEG/BMP werden im jeweiligen
 unterstützten Umfang lokal verarbeitet. Die Extraktionsabdeckung und der
 Anonymisierungsstatus sind getrennt. Auslassungen und sichere Stopps werden
-im Lauf angezeigt. In RC180 werden belegte PDF-Doppeltexte und wiederkehrende
+im Lauf angezeigt. Seit RC180 werden belegte PDF-Doppeltexte und wiederkehrende
 Randartefakte reduziert. Mehrdeutig überlagerte Bildinhalte können weiter
 ein OCR-Restfragment ergeben. [Formatmatrix](../../docs/FORMAT_COVERAGE_MATRIX.md)
 
