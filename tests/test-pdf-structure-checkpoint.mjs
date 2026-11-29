@@ -8,6 +8,7 @@ const require=createRequire(import.meta.url),root=path.resolve(path.dirname(file
 const contract=require('../plugins/data-secure/server/standalone/markdown-contract');
 const metadata=require('../plugins/data-secure/server/core/private-document-metadata');
 const layout=require('../plugins/data-secure/server/standalone/pdf-text-layout');
+const {projectRotatedPdfText}=require('../plugins/data-secure/server/standalone/pdf-rotated-text');
 const {projectTaggedPdf}=require('../plugins/data-secure/server/standalone/pdf-structure-projection');
 const {CheckpointStream,SCHEMA,MAX_UNITS}=require('../plugins/data-secure/server/standalone/conversion-checkpoints');
 const {pdfOcrAction}=require('../plugins/data-secure/server/core/content-ocr-plan');
@@ -27,7 +28,7 @@ async function run(pages,{options=off,context:extra={},beforeLookup,document:doc
   getMetadata:async()=>({metadata:null,info:{IsXFAPresent:false}}),getPage:async number=>{
     const original=pages[number-1],lookup=original.getStructTree;return {...original,cleanup(){cleaned++;original.cleanup();},getStructTree:async()=>{lookups++;beforeLookup?.({frames,number});return lookup();}};
   },...docExtra};
- const context={path,root:'isolated-test-runtime',errors,fail,MAX_UNITS,...contract,...metadata,...layout,projectTaggedPdf,
+ const context={path,performance,root:'isolated-test-runtime',errors,fail,MAX_UNITS,...contract,...metadata,...layout,projectRotatedPdfText,projectTaggedPdf,
   conversionTimings:require('../plugins/data-secure/server/standalone/conversion-timings').createConversionTimings(),
   // The production argument record is plain in its own realm. Recreate only
   // that carrier in this VM boundary; retain the exact original item objects.
