@@ -1,109 +1,74 @@
 # DataSecure Standalone – UAT-Testkit
 
-Stand: 11.09.2026 · Engineering-Pilot 3.2.0-rc180
+Stand: 29.11.2026 · Engineering-Pilot 3.2.0-rc180
 
-Dieses Testkit erzeugt menschliche Zielsystem-Evidence. Automatische Tests und
-ein erfolgreiches Paket sind kein Ersatz. Ausschließlich synthetische Dateien
-verwenden.
+Dieses Kit beschreibt die sichtbare Desktopprüfung für **RC180 auf Windows
+x64, macOS Apple Silicon und macOS Intel**. Die [Testpakete und Prüfsummen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc180)
+gehören zum selben Produktcommit. Linux x64 wird getrennt mit dem [RC159-Paket](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc159)
+und seiner dort beiliegenden Anleitung geprüft. Für Cowork gibt es ein
+[eigenes Testkit](../UAT_TEST_KIT/README.md).
 
-Für die geplante gemeinsame Abnahme durch eine Windows- und eine Mac-Person gilt
-zusätzlich der [formale N3/N4-Rahmen](../FORMAL_UAT/README.md). Er legt Kandidat,
-Paket-Hashes, Reihenfolge und getrennte Evidence-Dateien fest; die folgenden
-S01–S23 einschließlich des ergänzenden Falls S14a bleiben die ausführbaren
-Standalone-Fälle.
+Für eine formale Abnahme den [N3/N4-Rahmen](../FORMAL_UAT/README.md) verwenden.
+Er bindet Kandidat, Paket-Hashes, Reihenfolge und getrennte Evidenzdateien.
+Interaktive Zielhostabnahme und automatisierte Paketprüfungen sind eigenständige Nachweise.
 
 ## Vorbereitung
 
-Anwender verwenden das für ihren Zielrechner fertig bereitgestellte ZIP:
-Windows x64, macOS Intel, macOS Apple Silicon oder Linux x64 glibc. Sie müssen
-weder Quellcode bauen noch eine Entwicklungsumgebung installieren.
+1. Passendes RC180-Paket und zugehörige SHA-256-Prüfsumme laden und abgleichen.
+   Windows-ZIP vollständig in einen neuen lokalen Ordner entpacken. Für Mac
+   `macos-arm64` bei Apple Silicon oder `macos-x64` bei Intel wählen.
+   [Windows-Startanleitung](../../../apps/datasecure-standalone/START-WINDOWS.md) ·
+   [Mac-Startanleitung](../../../apps/datasecure-standalone/MACOS-START.md)
+2. Für die Offlineprobe das Netzwerk trennen. Standalone benötigt keine
+   KI-Anbindung. Für Windows wird das vorhandene Microsoft Edge WebView2
+   verwendet. Startmeldung, Betriebssystem und Build-ID im App-Fuß notieren.
+3. Für formale Abnahmeevidenz synthetische Dateien und je Lauf einen
+   eindeutig gewählten lokalen Ergebnisordner verwenden.
 
-1. Den in `docs/canonical/CURRENT_STATE.md` benannten Kandidaten und die
-   synthetischen Testdateien bereitstellen lassen.
-2. ZIP und zugehörige `.sha256`-Datei aus `dist/` in einen neuen Ordner mit
-   Leerzeichen und Umlaut kopieren und die Prüfsumme vergleichen.
-3. ZIP vollständig entpacken. Nicht direkt aus dem Archiv starten.
-4. Netzwerk trennen. Claude Desktop, Node, Rust und Python sind für den Test
-   nicht erforderlich. Windows 10/11 x64 benötigt Microsoft Edge WebView2;
-   macOS mindestens 13.5. Das Linux-Paket setzt x64 mit glibc 2.35 oder neuer
-   und eine grafische Desktopumgebung voraus.
-5. Nur auf macOS: Das zur CPU passende Paket verwenden. Bei einem ad-hoc
-   signierten Engineering-Piloten ausschließlich **Datenschutz & Sicherheit →
-   Dennoch öffnen** nutzen; keine globale Schutzabschaltung.
-6. Nur auf Linux: ZIP-Prüfsumme vor dem Entpacken verifizieren. Falls das
-   Ausführungsrecht beim Entpacken verloren ging, einmal
-   `chmod u+x "DataSecure Standalone.AppImage"` ausführen.
+`npm run uat:fixtures` erzeugt die synthetischen Grundfälle. Für S14a zusätzlich
+`npm run uat:complex-docx` ausführen und beispielsweise
+`../STANDALONE_COMPLEX_DOCX_TEST_KIT/inputs/01-kundenprofil-kurz.docx` verwenden.
+Der Entwicklernachweis `npm run test:standalone:pkg-04` ist separat.
 
-Nur für die Entwicklerbereitstellung: `npm run uat:fixtures` erzeugt die
-synthetischen Eingaben. `npm run test:standalone:pkg-04` baut und prüft den
-Kandidaten aus einem sauberen Commit; ein beliebiger lokaler Neubau ersetzt
-diese konkrete Paketbindung nicht.
-
-Für S14a zusätzlich einmal `npm run uat:complex-docx` ausführen und etwa
-`STANDALONE_COMPLEX_DOCX_TEST_KIT/inputs/01-kundenprofil-kurz.docx` verwenden.
-Diese Eingaben enthalten sichtbare, vollständig fiktive Kopf- und Fußzeilen.
-
-## Gemeinsamer Ablauf auf Windows, macOS und Linux x64
+## Prüfschritte für RC180 unter Windows und macOS
 
 | Schritt | Aktion | Erwartung / PASS |
-|---|---|---|
-| S01 | `DataSecure Standalone.exe`, `DataSecure Standalone.app` beziehungsweise `DataSecure Standalone.AppImage` öffnen | Die Startseite erklärt beide Funktionen; weder Verarbeiten noch eine Betriebsart ist vorbelegt. Kein Terminal, Download oder zweiter Prozessdialog wird verlangt. |
-| S02 | Auf Start **Markdown erstellen**, dann **Dateien auswählen** und einen kleinen gemischten Satz aus `docs/acceptance/UAT_TEST_KIT/inputs` wählen. Eine vergessene Datei über **Dateien hinzufügen** ergänzen, eine Datei über **Entfernen** herausnehmen, den zweiten Picker abbrechen und einmal **Auswahl leeren** testen | Anzahl, gewählte Dateinamen, Quellenordner und Ergebnisordner erscheinen ausschließlich lokal. Der Nachtrag ergänzt statt zu ersetzen; eine doppelt gewählte Datei erscheint nur einmal. Abbruch und Entfernen erhalten die übrige Auswahl; Leeren setzt sie vollständig zurück. Keine Verarbeitung und keine Quelldateiänderung vor **Starten**. |
-| S03 | Die ausdrücklich gewählte Betriebsart **Nur in Markdown umwandeln** prüfen und **Starten** wählen | Fortschritt ohne PII-Prüfung oder Einzelbestätigung; Namen bleiben erhalten. Ohne gewählte Betriebsart kann kein neuer Stapel starten. |
-| S04 | Abschluss und eventuell angezeigte Extraktionshinweise ansehen | Kein Reviewdialog im reinen Konvertierungsmodus. Unvollständige/OCR-Ausgaben sind als solche gekennzeichnet; keine Behauptung vollständiger oder anonymisierter Inhalte. |
-| S05 | **Verlauf**, dann **Ergebnisordner** in der Zeile dieses Laufs | Explorer, Finder beziehungsweise der Linux-Dateimanager öffnet exakt dessen `DataSecure-Markdown/Lauf-*`-Ordner. Jede `.md` behält den Basisnamen ihrer Quelle; nur die Endung ändert sich. Namenskollisionen tragen ` (2)`, ` (3)` usw. Originale bleiben unverändert. Kein automatischer Ansichts- oder Dateimanagerwechsel bei Abschluss. |
-| S06 | **Zuordnung** in derselben reinen Konvertierungszeile prüfen | Die Aktion ist deaktiviert und erklärt, dass keine Zuordnung nötig ist. Im Laufordner existiert keine `DataSecure-Zuordnung.csv`. Im späteren Anonymisierungslauf aus S14 ist die Aktion dagegen aktiv und markiert genau dessen Zuordnungsdatei. |
-| S07 | **Ergebnisordner ändern**, neuen leeren Ordner wählen, zweiten Lauf starten | Ein Ordnerpicker; neue Ergebnisse landen nur dort, bestehende Exporte werden nicht gespiegelt oder gelöscht. |
-| S08 | Picker abbrechen | Ruhiger Abbruch, kein automatischer zweiter Picker und kein erfundener Erfolg. |
-| S09 | Während eines synthetischen Stapels App beenden und erneut starten | Der bereits übergebene Worker darf lokal weiterarbeiten. Beim Neustart erscheint der tatsächliche Zustand: laufend, abgeschlossen oder bei einer echten Unterbrechung fortsetzbar. Kein Doppelstart und keine doppelte Verarbeitung. Fensterschließen allein ist kein zugesagter Stapelabbruch. |
-| S10 | Passwortgeschützte oder nicht freigegebene Testdatei wählen | Datei bleibt unverändert, wird verständlich als nicht verarbeitet gemeldet; andere sichere Stapelpositionen bleiben konsistent. |
-| S11 | **Diagnose öffnen** | Der lokale Diagnoseordner öffnet sich. `desktop-interactions.jsonl` und `sidecar-interactions.jsonl` enthalten nur feste Ereignisse, Aktionen, Laufzeiten und Fehlercodes – keine Dateinamen, Quell-/Zielpfade oder Inhalte. |
-| S12 | Vier Dateien aus `inputs/01-positive` hineinziehen, noch nicht starten | Lokale Dateinamen und Quellenordner erscheinen; **Starten** ist die einzige Startaktion. Ohne Klick entstehen keine Ergebnisse. Klick-/Tastaturauswahl bleibt gleichwertig. |
-| S13 | Während vorbereiteter Auswahl erneut Dateien oder einen Ordner hineinziehen; anschließend eine Datei entfernen und dann **Auswahl leeren**. Zusätzlich einen Oberordner wählen, der selbst keine Dateien, aber zwei Unterordner mit kleinen TXT-Dateien enthält; danach einen solchen Ordner mit einer synthetischen Datei oberhalb ihrer Einzeldateigrenze wählen. | Weitere Drops ergänzen die erste Auswahl bis zum gemeinsamen Limit von 200 Dateien/500 MiB; doppelte Pfade werden übersprungen. Der nur aus Unterordnern bestehende Oberordner wird rekursiv aufgenommen. Eine fehlerhafte oder zu große Ergänzung verändert die bisherige Auswahl nicht; bei einer zu großen Datei wird die gesamte Ordnerauswahl mit verständlichem Größenhinweis abgelehnt, der nach dem nächsten Statusabruf sichtbar bleibt. Einzelnes Entfernen aktualisiert Anzahl und Liste; vollständiges Leeren erlaubt eine neue Auswahl. Ein einzelner Drop mit gleichzeitig Dateien und Ordnern bleibt abgelehnt; nacheinander sind beide Arten möglich. Das Verhalten ist in beiden Betriebsarten identisch. |
-| S14 | Für einen neuen vierformatigen Stapel ausdrücklich **In Markdown umwandeln und anonymisieren** wählen, starten und die vier Ergebnisse vergleichen | Dieselbe synthetische Person ist überall `[PERSON_001]`; Arbeitgeber und Kunde tragen zwei unterschiedliche, dokumentübergreifend identische `[UNTERNEHMEN_…]`-Kennungen. Keine ursprünglichen Personen-/Firmennamen. Diese Betriebsart darf eine lokale Sammelprüfung verlangen. Wenn mehrere gelbe Stellen auftreten, nennt die Entscheidungsleiste den aktuell gemeinten Text und hebt genau ihn links und rechts oben gold hervor; bereits erkannte Namen dürfen damit nicht verwechselt werden. Ausgabe und Zuordnung liegen getrennt unter `DataSecure-Output/Lauf-*`. |
-| S14a | Ein mit `npm run uat:complex-docx` erzeugtes DOCX mit sichtbarer Kopf-/Fußzeile einmal rein konvertieren und danach in einem neuen Lauf anonymisieren | Reine Konvertierung erhält Kopf und Fuß. Das anonymisierte Markdown enthält beide nicht und weist seinen Umfang als Dokumentinhalt ohne Kopf-/Fußzeilen aus. Haupttext sowie vorhandene Kommentare, Fuß- und Endnoten bleiben enthalten. Dieser Fall gilt erst für einen Kandidaten, der DS-098 enthält; RC133 enthält die ungebundene Änderung noch nicht. |
-| S15 | Wieder **Nur in Markdown umwandeln** wählen; synthetische XLSX/PPTX, Text-PDF, Scan-PDF und PNG/JPEG/BMP verarbeiten | Alle lesbaren Eingaben erzeugen je eine Markdown-Datei. Namen bleiben erhalten; OCR und nicht vollständig erfasste Objekte werden verständlich als Hinweise ausgewiesen, ohne Zusatzdialog. Kein Python-/Node-Download, keine KI-Verbindung. Ergebnisse sind ausdrücklich **nicht anonymisiert**. |
-| S16 | Nach einem erfolgreichen Lauf **Neue Aufgabe wählen**, eine Funktion wählen und einen zweiten kleinen Stapel starten | Die Verarbeitung läuft ohne erneutes Öffnen der App weiter. Unter **Verlauf** stehen beide Läufe; jede Öffnen-Aktion gehört ausschließlich zu ihrer Zeile. |
-| S16a | Erst eine Markdown-Konvertierung abschließen; in **Verarbeiten** bleiben und danach einen Anonymisierungslauf beginnen | Nach dem ersten Lauf erscheint eine eigene Abschlussansicht statt der alten Auswahl über neuen Eingaben. **Neuen Lauf vorbereiten** leert Modus und Dateiauswahl. Ein späterer Statusabruf stellt den alten Abschluss nicht wieder her. Der zweite Lauf beginnt erst nach erneuter Modus-/Dateiwahl und **Starten**; beide Läufe bleiben getrennt im Verlauf. |
-| S16b | Eine bewusst verschlüsselte oder strukturell unsichere synthetische PDF-Quelle im Anonymisierungsmodus wählen | Der Lauf zeigt sichtbar **Keine Ergebnisse erstellt** mit Warnsymbol statt grünem Erfolg. Ergebnisordner ist deaktiviert; Diagnose enthält nur den festen Fehlercode, keine Quelldaten. **Neuen Lauf vorbereiten** startet mit leerer Auswahl. Eine unsichere Quelle wird nicht durch den passiven Markdown-Weg freigegeben. |
-| S16c | Ein synthetisches PDF mit normalem Seitentext und passivem Formular/Anhang sowie eine PPTX mit normalem Folientext und eingebettetem OLE-Objekt jeweils erst rein konvertieren, danach in einem neuen Lauf anonymisieren | Beide Modi erzeugen Markdown aus sichtbarem Text. Im Anonymisierungsmodus verschwinden die im Markdown erkannten Identifikatoren und das Residual-Gate besteht oder verlangt bei Mehrdeutigkeit eine lokale Entscheidung. Formular/Anhang/OLE werden nicht ausgeführt und nicht als anonymisierte Originalobjekte angeboten. Der Extraktionsstatus bleibt unabhängig davon `incomplete`; Verlauf und Zuordnung zeigen nur tatsächlich veröffentlichte Ergebnisse. Cowork-Produktgrenzen ändern sich nicht. |
-| S17 | Einen Picker länger offen lassen, abbrechen und anschließend einen kleinen Stapel starten | Nach dem Abbruch bleibt die App bedienbar; Fortschritt und Abschluss aktualisieren sich wieder selbständig. |
-| S18 | Nach einem erfolgreichen Stapel nur `../UAT_TEST_KIT/inputs/03-blocked/malformed.docx` starten; danach diese Datei gemeinsam mit `../UAT_TEST_KIT/inputs/01-positive/personnel-profile.txt` wählen | Der reine Konvertierungs-Fehlerlauf meldet keine Ergebnisse und keine Zuordnung; Details sind über **Diagnose öffnen** erreichbar. Der Mischlauf enthält die erfolgreiche `.md` unter ihrem Quellbasisnamen, ebenfalls ohne Zuordnung. Im Anonymisierungsmodus enthält die Zuordnungsdatei ausschließlich die erfolgreiche Quelle und ihr tatsächlich vorhandenes Ergebnis; gestoppte Quellen stehen nur in Abschluss und Diagnose. Ein vollständig gestoppter Lauf erzeugt keinen Ergebnisordner und keine Zuordnung. Nie wird eine alte Zuordnung als aktuelle angeboten. |
-| S19 | Im ausdrücklich gewählten Anonymisierungsmodus zwei synthetische Dokumente mit `Kunde: Nordstern Medizin GmbH` beziehungsweise `Kunde: Nordstern Medizin AG` und zusätzlich dem Kurzverweis `Nordstern Medizin` verarbeiten | Beide vollständigen Firmen bleiben unterschiedliche Unternehmenskennungen. Der mehrdeutige Kurzverweis erscheint als `[UNTERNEHMEN_UNKLAR_…]`, nicht als Person. Ein ausdrücklicher natürlicher Kundenname wie `Max Mustermann` bleibt eine Personenkennung. |
-| S20 | Mit bestehenden Ergebnissen App neu starten; zwischen Start, Verarbeiten und Verlauf per Tastatur wechseln | Start bleibt die erste Ansicht. Pfeiltasten/Home/End bewegen den Tab-Fokus; Enter/Leertaste aktiviert. Abschlussmeldungen springen nicht in einen anderen Tab. |
-| S21 | Nach zwei Läufen das Ergebnisziel ändern und App neu starten; im Verlauf beide alten Zeilen öffnen | Alte Ergebnisordner und Zuordnungen bleiben exakt gebunden. Gelöschte oder ausgetauschte Ziele werden nicht durch den neuesten Lauf ersetzt. Rückmeldung erscheint bei der betätigten Zeile. |
-| S22 | In einer synthetischen Testinstallation insgesamt 21 kleine Verarbeitungen abschließen | Verlauf zeigt genau die 20 neuesten Verarbeitungen, neueste zuerst. Der älteste Ergebnisordner wird dadurch nicht gelöscht. |
-| S23 | Einen älteren wirklich unterbrochenen Stapel über seine Verlaufszeile fortsetzen | Genau dessen Betriebsart, Dateien und Zähler werden fortgeführt. Kein zweiter aktiver Stapel; bei vorbereiteter neuer Auswahl bleibt Fortsetzen gesperrt. Nicht fortsetzbare Zeilen erklären den deaktivierten Knopf. |
-
-Der Standard-Ergebnisordner wird bereits beim Start angezeigt, aber erst beim
-Start des ersten Stapels sicher angelegt und gespeichert. Eine ausdrückliche
-Wahl über **Ergebnisordner ändern** ersetzt diesen Standard. Für Diagnosezwecke
-ist kein Server und kein Terminal zu starten; **Diagnose öffnen** führt zum
-festen lokalen Protokollordner.
+| --- | --- | --- |
+| S01 | `DataSecure Standalone.exe` beziehungsweise `DataSecure Standalone.app` öffnen | **Neue Verarbeitung** ist sichtbar. Beide Zwecke sind verfügbar. Keine Betriebsart ist vorausgewählt. Die App wartet auf eine Auswahl. |
+| S02 | **Nur umwandeln** wählen. Über **Dateien auswählen** einen kleinen Satz aus `../UAT_TEST_KIT/inputs` aufnehmen, eine Datei ergänzen, eine andere entfernen und den nächsten Picker abbrechen | Die sichtbare Auswahl enthält die verbleibenden Quellen jeweils einmal. Vor dem Start gibt es keine Verarbeitung oder Quelländerung. **Auswahl leeren** setzt die Auswahl zurück. |
+| S03 | Einige Dateien wählen und für den Zweck **Nur in Markdown umwandeln** über **Verarbeitung starten** beginnen | Fortschritt wird angezeigt. Der Lauf übernimmt lesbare Originalinhalte. |
+| S04 | Nach S03 in **Laufdetails** bleiben | Der zugehörige Abschluss erscheint selbständig. Auslassungen und OCR-Hinweise sind sichtbar. Im normalen Ablauf erscheint keine Anonymisierungsprüfung. |
+| S05 | Im **Verlauf** beim gleichen Lauf auf **Ergebnisordner öffnen** klicken | Explorer oder Finder öffnet den richtigen `DataSecure-Markdown/Lauf-…`-Ordner. Erfolgreiche Quellen haben Markdown-Ergebnisse mit ihren Basisnamen. Originale bleiben unverändert. |
+| S06 | Ergebnisordner aus S05 ansehen | Reine Konvertierung erzeugt keine vertraulichen Zuordnungen. Neue Anonymisierungsläufe erhalten in S14 die drei Zuordnungsdateien. |
+| S07 | Bei einer neuen Verarbeitung das Ergebnisziel ändern und einen kleinen Lauf starten | Neue Ergebnisse liegen im gewählten Ziel. Die Öffnen-Aktion des vorherigen Laufs führt weiter zu dessen Ordner. |
+| S08 | Datei- und Zielordnerpicker jeweils abbrechen | Die bisher bestätigte Auswahl und das Ziel bleiben erhalten. |
+| S09 | App während oder nach einer synthetischen Verarbeitung schließen und neu starten | Der tatsächliche Laufzustand ist im Verlauf erreichbar. Ein Neustart löst keinen Doppelstart aus. |
+| S10 | Eine passwortgeschützte synthetische Datei zusammen mit einer lesbaren Datei verarbeiten | Die gesperrte Quelle erhält einen verständlichen Grund. Die lesbare Quelle darf ein eigenes Ergebnis liefern. Originale bleiben erhalten. |
+| S11 | **Diagnose öffnen** | Der lokale Diagnoseordner öffnet sich. Die inhaltsfreie Protokollierung meldet Ereignisse und Fehlercodes. |
+| S12 | Vier Dateien aus `../UAT_TEST_KIT/inputs/01-positive` hineinziehen | Dateinamen und Auswahlanzahl sind lokal sichtbar. Erst **Verarbeitung starten** beginnt den Lauf. Dieselben Quellen lassen sich über die Auswahlbuttons aufnehmen. |
+| S13 | Dateien beziehungsweise Unterordner hinzufügen, Einträge abwählen und leeren. Anschließend die Grenze mit einem übergroßen synthetischen Stapel prüfen | Unterordner werden berücksichtigt. Doppelte Pfade werden übersprungen. Das Limit von 200 Dateien und 500 MiB pro Verarbeitung bleibt wirksam. |
+| S14 | Einen vierformatigen Stapel über **Umwandeln und anonymisieren** und **Selbst entscheiden** verarbeiten. Erforderliche Entscheidungen speichern und fortfahren | Gleiche Personen und Firmen sind im Lauf konsistent ersetzt. Die Ergebnisdateien stehen direkt bereit. Unter `Vertraulich` liegen `Dateizuordnung.csv`, `Pseudonym-Zuordnung.txt` und `Pseudonym-Zuordnung.xlsx` für diesen Stand. |
+| S14a | Ein synthetisches DOCX mit sichtbaren Kopf- und Fußzeilen einmal umwandeln und anschließend anonymisieren | Im normalen RC180-Inhaltsmodus werden unterstützte Kopf- und Fußzeilen in beiden Läufen gelesen. In der anonymisierten Ausgabe unterliegen ihre sensiblen Angaben denselben Prüfungen wie der Haupttext. |
+| S15 | XLSX/PPTX, Text-PDF, Scan-PDF und PNG/JPEG/BMP über **Nur umwandeln** mit OCR verarbeiten | Lesbare Eingaben erzeugen Markdown. Nicht vollständig erfasste Objekte erhalten Hinweise. Die Ergebnisse enthalten weiterhin Originalangaben. |
+| S16 | Nach einem Lauf **Neue Verarbeitung** wählen und einen zweiten kleinen Stapel beginnen | Die neue Auswahl beginnt leer. Beide fertigen Läufe bleiben im Verlauf getrennt zu öffnen. |
+| S16a | In **Laufdetails** einen Lauf abschließen lassen. Anschließend einen anderen Zweck wählen und einen neuen Lauf starten | Abschluss und auswählbare Quellen gehören zu unterschiedlichen Läufen. Ein späterer Statusabruf verdrängt den neuen Lauf nicht. |
+| S16b | Eine synthetische verschlüsselte oder strukturell unsichere PDF allein anonymisieren | Die App meldet den Grund und liefert keinen verifizierten Ergebnisordner für die verweigerte Quelle. |
+| S16c | Ein synthetisches PDF mit passivem Formular und Anhang sowie eine PPTX mit OLE-Objekt in beiden Modi verarbeiten | Lesbarer Text bleibt erhalten. Unterstützte passive Formularwerte können übernommen werden. Objekte, Aktionen und Links werden nicht ausgeführt. Auslassungen bleiben getrennt von der Anonymisierungsprüfung sichtbar. |
+| S17 | Einen Picker offen lassen, dann abbrechen und einen kleinen Stapel starten | Die App reagiert weiter. Fortschritt und Abschluss aktualisieren sich selbständig. |
+| S18 | Einmal nur ein beschädigtes DOCX und einmal dasselbe DOCX zusammen mit einem lesbaren TXT verarbeiten | Der erste Lauf zeigt den Fehler. Im zweiten Lauf gehört nur die erfolgreiche Datei zum Ergebnis. Es erscheint keine fremde Zuordnung. |
+| S19 | Zwei Dokumente mit `Kunde: Nordstern Medizin GmbH` und `Kunde: Nordstern Medizin AG` sowie einem mehrdeutigen Kurzverweis verarbeiten | Beide Firmen bleiben unterscheidbar. Der Kurzverweis wird nicht stillschweigend der falschen Firma zugeordnet. Personenfelder behalten Vorrang. |
+| S20 | Mit bestehenden Ergebnissen neu starten. **Neue Verarbeitung**, **Verlauf** und die **Laufdetails** eines gewählten Laufs per Tastatur bedienen | Die Navigation und der Fokus bleiben verständlich. Der Abschluss öffnet keinen fremden Ordner oder Lauf. |
+| S21 | Nach zwei Läufen das Ergebnisziel ändern, neu starten und beide vorherigen Ordner aus dem Verlauf öffnen | Jeder Lauf öffnet sein eigenes Ziel. Fehlende oder ausgetauschte Ziele werden als solche gemeldet. |
+| S22 | Sechs kleine Verarbeitungen abschließen und eine der sichtbaren Zeilen ausblenden | Der Verlauf zeigt die fünf neuesten Verarbeitungen, neueste zuerst. Beim Ausblenden rückt die sechste nicht nach. Die Ergebnisdateien bleiben erhalten. |
+| S23 | Einen wirklich unterbrochenen oder vertagten Lauf aus seiner Zeile fortsetzen | Genau dieser Lauf übernimmt seine gespeicherten Daten und Entscheidungen. Ein zweiter aktiver Stapel wird nicht gestartet. |
 
 ## Pflichtbeobachtungen
 
-- Quelle, Name und Dateigröße vor und nach dem Lauf vergleichen.
-- Ergebnis- und Mappingfund dokumentieren, aber keine realen Pfade oder Inhalte
-  in Issues/Logs kopieren.
-- Tastaturbedienung, Fokus, 200-%-Zoom, Kontrast und verständliche deutsche
-  Meldungen prüfen.
-- Kaltstart und einen 100-Dateien-/bis-500-MiB-Synthetiklauf messen; ein Abbruch
-  ist kein Performancewert.
-- Prüfen, dass das Programm offline bleibt und keine Firewallfreigabe verlangt.
-
-## Zielhostgrenzen dieses Testkits
-
-Native E0-App-/IPC-/Paketläufe bestehen für macOS Intel, macOS Apple Silicon
-und Linux x64; Windows besitzt ebenfalls seinen technischen Paketnachweis. Das
-ersetzt auf keinem Zielhost die hier beschriebene sichtbare menschliche UAT.
-Jede Plattform und auf macOS jede CPU-Architektur erhält ein eigenes Protokoll;
-ein Rosetta-Lauf ersetzt keinen Intel-Nachweis. Linux ARM64 und Windows ARM64
-sind keine aktuellen Produktziele. Cowork wird auf Linux nicht mitgetestet,
-weil Linux ausschließlich ein Standalone-Ziel ist.
-
-## Ergebnis
-
-PASS/FAIL je Schritt, Betriebssystem und Architektur, Paket-SHA-256, beobachtete
-Dauer und Defects in einer separaten Evidence-Datei festhalten. Keine
-Originalinhalte, Dateinamen, Pfade, Tokens oder Dokumenthashes protokollieren.
+- Originale vor und nach dem Lauf vergleichen. Ergebnisordner, Status und
+  Zuordnungen dem tatsächlichen Lauf zuordnen.
+- Tastaturbedienung, Fokus, 200-%-Zoom, Kontrast und verständliche Meldungen
+  prüfen. Finder und macOS-Zugriffsabfragen auf dem jeweiligen Zielhost erfassen.
+- Kaltstart und für die formale Kampagne einen synthetischen 100-Dateien-Lauf
+  messen. Laufmodus und OCR-Einstellung zur Messung notieren.
+- Betriebssystem, Architektur, Paket-SHA-256, Test-ID und PASS/FAIL festhalten.
+  Abweichungen inhaltsfrei dokumentieren. Ein Mac belegt seine jeweilige Architektur.

@@ -24,6 +24,10 @@ Das Kommando verweigert das Überschreiben eines vorhandenen Ziels. Es erzeugt:
 
 ## Testwege
 
+Die folgenden Sollwerte beziehen sich auf das aktuelle Windows-/Mac-Paket
+[RC180](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc180).
+Für Texte aus Scan-PDFs und eigenständigen Bildern OCR aktivieren.
+
 **Nur in Markdown umwandeln:** Alle 100 Dateien dürfen gemeinsam ausgewählt
 werden. Die Ergebnisse behalten ihre relative Unterordnerstruktur und ihren
 Quellbasisnamen, tragen die Endung `.md` und erzeugen keine Zuordnungsdatei.
@@ -33,12 +37,12 @@ XLSX, PPTX, PDF, Scan-PDF und Bilder werden in demselben Lauf einmal nach
 Markdown extrahiert und anschließend anonymisiert. Prüfe bei diesen Ergebnissen
 beide getrennten Angaben: den Extraktionsstatus der Quelle und den
 Anonymisierungsstatus des extrahierten Markdown-Inhalts. Leere OCR und unsichere
-Quellen müssen stoppen. Die sichtbare Ergebnisstruktur muss den Eingabeordnern
-entsprechen. Prüfe zwei getrennte Läufe: Der Standard erzeugt neutrale Namen wie
-`Dokument-001-anonymisiert.md`; die ausdrücklich gewählte Alternative erhält den
-Quellbasisnamen mit `-anonymisiert.md`. Jede Zeile der
-`DataSecure-Zuordnung.csv` nennt den relativen Quellpfad und genau den im
-jeweiligen Lauf tatsächlich erzeugten relativen Ergebnisweg.
+Quellen müssen als solche erkennbar bleiben. Die sichtbare Ergebnisstruktur
+folgt der Eingabe und der gewählten Benennung. Prüfe neutrale Dateinamen und
+den ausdrücklich gewählten Quellnamensmodus in getrennten Läufen. Im
+fertigen Ergebnisstand liegen unter `Vertraulich` die `Dateizuordnung.csv`
+mit den tatsächlich erzeugten Ergebniswegen sowie `Pseudonym-Zuordnung.txt`
+und `Pseudonym-Zuordnung.xlsx`.
 
 Die drei Größenklassen prüfen schnelle Einzelfälle, mehrseitige beziehungsweise
 mehrblättrige Beispiele und größere Stapel. Der Gesamtkorpus bleibt unter der

@@ -31,8 +31,8 @@ test('formal kit contains the complete two-person campaign contract', () => {
   const boundCandidate = currentAll || /RC(\d+) ist als gemeinsamer, aber produktgetrennter Vorabkandidat[\s\S]{0,140}?Quellcommit `([0-9a-f]{40})` veröffentlicht/u.exec(release);
   assert.ok(boundCandidate, 'release truth must identify the currently published product candidate');
   assert.match(overview, new RegExp(
-    `RC${boundCandidate[1]} ist als technischer\\s+Kandidat beider getrennten Produkte[\\s\\S]{0,120}` +
-    `\`${boundCandidate[2]}\` gebunden und veröffentlicht`, 'u'));
+    'Cowork-Plugin RC' + boundCandidate[1] +
+    '[\\s\\S]{0,240}?Quellcommit ' + '`' + boundCandidate[2] + '`' + ' gebunden', 'u'));
   if (boundCandidate[1] !== campaignLabel) {
     const standaloneAll = /### RC(\d+) – Standalone auf allen Zielplattformen[\s\S]{0,400}?Quellcommit `([0-9a-f]{40})`/u.exec(release);
     const standaloneCandidate = /### RC(\d+) – Standalone Windows sowie macOS ZIP und zusätzlich DMG[\s\S]{0,300}?Quellcommit `([0-9a-f]{40})`/u.exec(release);
@@ -53,7 +53,7 @@ test('formal kit contains the complete two-person campaign contract', () => {
     } else if (standaloneCandidate?.[1] === campaignLabel) {
       assert.ok(overview.includes(standaloneCandidate[2]), 'Standalone Windows/Mac candidate must bind its exact source commit');
       assert.ok(overview.includes(`/releases/tag/v${productVersion}`));
-      assert.match(overview, /Windows-PKG-04\/INT-13 bestand zwei bytegleiche/u);
+      assert.match(overview, /automatisierten Paket- und Laufzeittests/u);
       assert.match(overview, /beide\s+DMGs/u);
       assert.match(overview, /Linux-Standalone und Cowork behalten RC\d+/u);
     } else if (macCandidate?.[1] === campaignLabel) {

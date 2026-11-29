@@ -6,6 +6,13 @@ an automatic migration/reset of old protocol records. An OS lock becoming availa
 old delegated native publication has drained, and not permission to delete an
 unknown/malformed owner record.
 
+RC180 on Windows loads a package-bound native addon. The Intel and Apple
+Silicon macOS packages link the guard into the approved static DataSecure
+Core. The separate converter does not supply the guard. See the
+[Standalone security model](../../docs/canonical/STANDALONE_SECURITY_MODEL.md)
+and the [release evidence](../../docs/RELEASE.md) for the package contracts
+and test scope.
+
 ## Bootstrap/API contract
 
 `server/core/native-ownership-guard.js` has no module-level native load. Its sole
@@ -108,7 +115,7 @@ outside this boundary, consistently with the native export foundation.
   API. Process death releases its actual ownership; unrelated child processes
   and delegated native actions still require their separate lifecycle fence.
 
-## Build contract
+## Standalone Windows addon and macOS experimental addon build
 
 Explicit invocation from the repository, using the bundled Node:
 
@@ -139,15 +146,15 @@ is required for renamed Node/SEA hosts. Direct dependencies are constrained to
 KERNEL32/ADVAPI32; node.exe is a delay import, not an added runtime distribution.
 No Visual C++ redistributable DLL is required by the observed dependency list.
 
-macOS uses system clang, C11, `-O2 -fvisibility=hidden -Wall -Wextra -Werror
+The experimental loadable macOS addon uses system clang, C11, `-O2 -fvisibility=hidden -Wall -Wextra -Werror
 -Wno-deprecated-declarations -bundle -undefined dynamic_lookup`, with Node-API
 8 headers; only libSystem is permitted by the `otool -L` gate. Deployment target,
 code signing and package attestation remain separate from source models. The
 builder now selects architecture/minimum macOS 13.5 and ad-hoc signs before
 hashing. Ad-hoc signing alone does not satisfy a hardened host's Library
 Validation; a compatible signing identity/load contract and actual native gate
-are required before a Mac package can pass. **No Mac build or execution has been
-performed in this task.** Missing Mac artifacts must therefore block usage.
+would be required to ship a loadable addon. The published macOS Standalone
+packages instead use the approved static Core path described above.
 
 `build-manifest.json` records build schema, Node header version/digests, native
 source digest, compiler, observed dependencies and `verified_artifact` with

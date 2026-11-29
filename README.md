@@ -56,18 +56,15 @@ vorausverarbeiten. Datenschutzprüfung, Zuordnungen und Ausgabe folgen der
 normalen Reihenfolge. Die geführte Prüfung und Läufe mit wenig freiem Speicher
 bleiben seriell.
 
-In einem früheren Windows-Messbuild mit derselben App-Logik dauerte der Lauf
-mit 119 Dateien inklusive OCR beim Umwandeln 21:08 statt 31:41 Minuten, bei
-der automatischen Anonymisierung 40:11 statt 52:10 Minuten. 225 Markdown-
-Ergebnisse waren bytegleich zum seriellen Vergleich. Die Zeiten gelten für
-den verwendeten Dateisatz und Rechner.
+### PDF und Anonymisierung in RC180
 
-Neu in RC177:
-
-- Excel-Zelltexte mit OOXML-Zeichenescapes werden quellbezogen gelesen; sensible Werte behalten ihre normalen Schutzprüfungen. Das erste Zuordnungsblatt bleibt mit der TXT verbunden.
-- SmartArt übernimmt den belegten Datenbaum und seine Reihenfolge. Nicht eindeutig zuordenbare Zusatztexte werden getrennt gekennzeichnet; Beziehungen werden nicht geraten.
-- Unterstützte SVG-Stile und Grafikabmessungen werden begrenzt lokal aufgelöst. Nicht unterstützte Darstellung erhält einen Hinweis statt stiller Vollständigkeitsbehauptung.
-- OCR erhält vorhandene Lesungen bei widersprechender Nachlese und weist auf den Unterschied hin. Eine eng begrenzte Umlautkorrektur verlangt zusätzlich passende Original-Glyphpixel und eine sonst identische ganze Zeile. Das ist kein Wahrheitsbeweis und keine Anonymisierungsfreigabe.
+- Ein belegter geometrischer Abgleich entfernt PDF-Doppeltexte an derselben
+  Stelle. Zusammengehörige gedrehte Beschriftungen werden wieder lesbar.
+- Bei wiederkehrender Randgrafik müssen Position und Pixelbeleg zusammenpassen.
+  Überlagerte Bildinhalte können ein OCR-Restfragment hinterlassen.
+- Stark zerlegte Telefonwerte werden vollständig maskiert. Eindeutige
+  Rollenüberschriften bleiben lesbar. Personenfelder und die unabhängige
+  Restdatenprüfung behalten Vorrang.
 
 Kleine Grafiktexte, komplexe Layouts und OCR können weiterhin fehlen oder falsch
 gelesen sein. Keine automatische Bereinigung nach Wörterbuch, keine Garantie für
@@ -79,8 +76,7 @@ Linux bleibt beim getrennten [RC159-Paket](https://github.com/renepuhlmannarbeit
 (Quellcommit `fdb8288c9bef2a64eeb10d584e1bf59a6cb864c3`). Deren Downloads und
 Abnahmen werden durch einen neuen Windows-/Mac-Standalone-Release nicht ersetzt.
 
-Frühere Windows- und Mac-Testpakete sind auf [RC177 vom November](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc177-parallel.1), [RC177 vom Oktober](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc177) und
-[RC176](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc176) verfügbar.
+Frühere Paketstände und Messungen stehen in der [Releasehistorie](docs/RELEASE.md).
 
 ## Standalone-App installieren (Windows, macOS und Linux)
 
@@ -143,32 +139,26 @@ mit dem Kandidatenmanifest vergleichen.
 
 ## Wofür DataSecure gedacht ist
 
-DataSecure ist nicht nur ein Anweisungs-Skill oder ein einzelner PII-Detektor,
-sondern ein lokales Privacy-Gateway für die gesamte Dokumentreise:
+**DataSecure Standalone** wandelt Dokumente offline in Markdown um und
+anonymisiert sie bei Bedarf. Auswahl, Konvertierung, OCR, Prüfung und Ausgabe
+finden auf dem eigenen Rechner statt. Die App braucht weder KI noch Claude,
+Skills oder einen Cloud-Dienst. Die Originaldateien bleiben erhalten.
 
-**lokal auswählen → Struktur prüfen → kontextbezogen de-identifizieren →
-Restbefunde prüfen → lokal dokumentieren → Ergebnisse später kontrolliert an
-Claude übergeben**
+Beim Anonymisieren ersetzt die App erkannte sensible Angaben und prüft das
+Ergebnis auf verbliebene Identifikatoren. Fachlich relevante Rollen,
+Technologien und Zertifizierungen sollen lesbar bleiben. Pseudonyme sind
+innerhalb eines Laufs konsistent. Markdown und vertrauliche Zuordnungen
+liegen im lokalen Ergebnisordner.
 
-Das Plugin verbindet dabei Eigenschaften, die bei reinen Skills oder
-Detektor-Bibliotheken erst zusätzlich gebaut werden müssten:
+**DataSecure für Cowork** ist ein separates Plugin für einen Claude-Desktop-
+Arbeitsablauf. Installation, Skills und mögliche Übergabe an Claude betreffen
+nur dieses Produkt.
 
-- Originalbytes, Pfade, Dateinamen und Bildpixel bleiben außerhalb von Claude.
-- Unsichere Formate, Containerstrukturen oder Restbefunde stoppen fail-closed.
-- Fachlich benötigte Rollen, Skills, Technologien und Zertifizierungen sollen
-  erhalten bleiben, während direkte Identifikatoren ersetzt werden.
-- Stapel sind fortsetzbar und verwenden innerhalb eines Stapels konsistente,
-  nicht stapelübergreifend verknüpfte Pseudonyme.
-- Claude liest Ergebnisse nicht automatisch, sondern erst nach einem späteren
-  ausdrücklichen Auftrag als erneut verifiziertes Markdown.
-
-Die Skills steuern diesen einfachen Ablauf und erklären seine Grenzen. Die
-technische Datenschutzgrenze bildet der lokale Plugin-MCP, nicht der Skilltext.
-
-Für einen konkreten Supportfall kann IT ein getrennt gekennzeichnetes Debug-ZIP
-installieren. Es nutzt dieselbe Engine und ergänzt ausschließlich eine manuell
-aufrufbare, inhaltsfreie JSON-Ablaufspur; Rohkommunikation, Dokumentdaten, Namen,
-Pfade und Tokens werden nicht protokolliert. Das normale Plugin bleibt frei davon.
+Standalone unterstützt TXT, Markdown, CSV, Word (DOCX), Excel (XLSX),
+PowerPoint (PPTX), PDF und PNG/JPEG/BMP. Bei Word können unterstützte sichtbare
+Kopf- und Fußzeilen in die Ausgabe eingehen und werden beim Anonymisieren
+mitgeprüft. Die [Formatmatrix](docs/FORMAT_COVERAGE_MATRIX.md) beschreibt
+die Abdeckung im Detail.
 
 ## Cowork-Plugin: aktueller Umfang
 
@@ -183,14 +173,19 @@ bereit:
 - [Windows-UAT-Vorlage – alle Modellgates `NOT_RUN`](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc151/DataSecure-Cowork-UAT-Evidence-v3.2.0-rc151.zip)
 - [SHA-256-Prüfsummen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc151/SHA256SUMS)
 
-RC138-/RC139-/RC140-Archive und ihre damaligen UAT-Vorlagen bleiben historische Evidenz und
-werden nicht neu gebunden. Für RC151 gelten die erneuerten Nachweise in der
-[Release-Anleitung](docs/RELEASE.md); die Windows-UAT-Vorlage ersetzt keine Mac-Abnahme.
+Die Windows-UAT-Vorlage gehört zum RC151-Paket. Die Mac-Abnahme ist separat.
+Die Paketbindung steht in der [Release-Anleitung](docs/RELEASE.md).
 
 Das passende Paket vollständig herunterladen und als lokales
 Claude-Desktop-Plugin installieren; es ist nicht für Cloud-Cowork oder Claude
 im Browser bestimmt. Das Debug-Paket nur für einen ausdrücklichen Supportfall
 installieren. Die UAT-Vorlage ist keine bestandene Abnahme.
+
+Die Plugin-Skills führen durch die lokale Auswahl und Anonymisierung. Der lokale
+DataSecure-Dienst (MCP) setzt die Zugriffs- und Ausgabeprüfungen durch. Claude
+erhält freigegebenes Markdown erst nach einem ausdrücklichen Folgeauftrag.
+Das separate Windows-Debug-Plugin erstellt bei Bedarf eine inhaltsfreie
+Ablaufspur ohne Dokumentdaten, Dateipfade oder Zugangsdaten.
 
 | Funktion | Stand |
 |---|---|
@@ -205,17 +200,6 @@ installieren. Die UAT-Vorlage ist keine bestandene Abnahme.
 Quellen/Originale und fertige Exporte werden niemals automatisch gelöscht.
 Passwortgeschützte oder verschlüsselte Eingaben werden nicht entschlüsselt, sondern
 sicher gestoppt und lokal gesondert gemeldet.
-
-Die eigenständige Standalone-App besitzt einen bewusst weiteren lokalen Umfang:
-Sie konvertiert TXT, Markdown, CSV, DOCX, XLSX, PPTX, PDF/Scan-PDF sowie
-PNG/JPEG/BMP nach Markdown. Im Anonymisierungsmodus laufen TXT, Markdown und CSV
-direkt; DOCX und die breiten Formate werden genau einmal lokal nach Markdown
-extrahiert und anschließend mit demselben Privacy-Core anonymisiert.
-Im normalen Standalone-Inhaltsmodus werden unterstützte sichtbare Wordinhalte
-einschließlich Kopf-/Fußzeilen quellbezogen gelesen und durch die normalen
-Anonymisierungsprüfungen geführt. Cowork und der technische Legacy-/Notes-Pfad
-haben einen getrennten Formatvertrag. PDF-/Scan-PDF-Seitenränder werden nicht
-unsicher geraten oder automatisch abgeschnitten.
 
 ## Einfacher Cowork-Ablauf
 
@@ -246,9 +230,6 @@ unsicher geraten oder automatisch abgeschnitten.
    älterer Ergebnisordner ersatzweise geöffnet. Im
    Cowork-Ergebnisordner liegen ausschließlich neutrale freigegebene Markdown-
    Dateien; Originalnamen, Mapping, Review und Recovery bleiben privat.
-   Der getrennte Standalone-Teststand liefert seine lokalen Zuordnungen im
-   Unterordner **Vertraulich**; dessen Dateien enthalten Originalangaben und
-   gehören nicht zur Weitergabe.
 7. Erst danach bei Bedarf ausdrücklich um die Auswertung der fertigen Ergebnisse
    bitten.
 
@@ -262,11 +243,16 @@ gesamte Ordnerauswahl ab; der Grund bleibt in der Oberfläche sichtbar.
 
 Die eigentliche Verarbeitung läuft lokal und offline. Cowork ist der bequeme
 Einstieg und kann die freigegebenen Markdown-Ergebnisse anschließend auswerten;
-die Anonymisierungsengine ist davon fachlich getrennt. Die eigenständige
-Desktop-Oberfläche ohne Claude/Cowork ist als eigener Beta-Teststand verfügbar
-und verwendet dieselbe Engine mit ihrem getrennten Inhalts-/Ablaufvertrag.
-Das Mapping gilt nur für Anonymisierung; reine Markdown-Konvertierung behält
-die Quellbasisnamen und benötigt keine Zuordnungsdatei.
+die Anonymisierung läuft im lokalen DataSecure-Dienst.
+
+Keine sensiblen Originale als Chat-Anhang hochladen. Eine in Web oder Mobil
+gestartete Aufgabe, eine geplante Aufgabe und eine geschlossene oder getrennte
+Desktop-App können den lokalen Plugin-MCP nicht für den Originaleingang nutzen.
+Cloud-Cowork, Web, Mobil und geplante Cloud-Aufgaben dürfen ausschließlich
+bereits lokal freigegebenes Markdown verwenden. Erscheint in einer lokalen
+Desktop-Sitzung kein DataSecure-Picker, ist meist der Connector nicht aktiv,
+die Runtime nicht gestartet oder die Organisation hat lokale Plugin-MCPs
+deaktiviert; siehe IT-Betriebshandbuch.
 
 ## Standalone ohne Claude – RC180 testen
 
@@ -313,15 +299,6 @@ für Windows, Mac Intel und Apple Silicon bleiben Sache der Testenden; insbesond
 Finder, TCC, verwaltete Geräte, VoiceOver und das deklarierte MindestmacOS nicht
 durch CI vollständig abgenommen. Die aktuellen RC180-Downloads sind oben verlinkt;
 die menschliche Desktopabnahme bleibt offen.
-
-Keine sensiblen Originale als Chat-Anhang hochladen. Eine in Web oder Mobil
-gestartete Aufgabe, eine geplante Aufgabe und eine geschlossene oder getrennte
-Desktop-App können den lokalen Plugin-MCP nicht für den Originaleingang nutzen.
-Cloud-Cowork, Web, Mobil und geplante Cloud-Aufgaben dürfen ausschließlich
-bereits lokal freigegebenes Markdown verwenden. Erscheint in einer lokalen
-Desktop-Sitzung kein DataSecure-Picker, ist meist der Connector nicht aktiv,
-die Runtime nicht gestartet oder die Organisation hat lokale Plugin-MCPs
-deaktiviert; siehe IT-Betriebshandbuch.
 
 ## Dokumentation
 

@@ -26,18 +26,23 @@ die bei der Anonymisierung erhalten bleiben müssen.
 
 ## Erwartete Ergebnisse
 
-1. **Nur in Markdown umwandeln:** Alle 16 Quellen erzeugen Markdown. Die
-   Originalinhalte bleiben erhalten, eine Zuordnungsdatei entsteht nicht.
+Die folgenden Sollwerte beziehen sich auf die sichtbare RC180-App. Für
+Texte aus Scans und Bildern OCR aktivieren.
+
+1. **Nur umwandeln:** Alle 16 Quellen erzeugen Markdown. Die unveränderten
+   Originaldateien bleiben erhalten. Der Ausgabeordner enthält keine
+   vertraulichen Zuordnungsdateien.
 2. **Umwandeln und anonymisieren:** Jeder im extrahierten Markdown enthaltene
    fiktive Identifikator wird ersetzt. Wiederholte Personen und Unternehmen
    erhalten stapelweit dieselbe Zuordnung.
-3. **Lokale Prüfung:** `02-komplexes-markdown.md` enthält absichtlich einen
-   unbeschrifteten, namenförmigen Satzanfang. Korrekt ist eine lokale
-   Reviewentscheidung; eine stille Freigabe wäre ein Fehler.
+3. **Lokale Prüfung:** Im Modus **Selbst entscheiden** enthält
+   `02-komplexes-markdown.md` absichtlich einen unbeschrifteten, namenförmigen
+   Satzanfang. Die Stelle soll in der lokalen Prüfung erscheinen.
 4. **Quellabdeckung:** XLSX, PPTX, PDF, Scan-PDF und Bilder weisen die
    Extraktionsreichweite unabhängig vom Anonymisierungsstatus aus.
-5. **DOCX-Policy:** Reine Konvertierung enthält Kopf und Fuß; der
-   Anonymisierungspfad schließt beide aus und weist dies als Scope aus.
+5. **DOCX-Inhaltsmodus:** Beide normalen Verarbeitungszwecke lesen
+   unterstützte Kopf- und Fußzeilen. Im Anonymisierungsmodus gelten für
+   enthaltene sensible Angaben dieselben Prüfungen wie für den Haupttext.
 6. **Geöffnetes Office-Dokument:** Eine zusätzlich vorhandene
    `~$*.docx`-Besitzerdatei wird in der rekursiven Aufnahme übersprungen und
    inhaltsfrei gezählt. Die 16 echten Quellen bleiben vollständig aufgenommen.

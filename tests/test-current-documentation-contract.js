@@ -432,7 +432,7 @@ test('Standalone retains both implemented purposes while target-host UAT stays e
     'docs/acceptance/STANDALONE_UAT_TEST_KIT/README.md']) {
     const instructions = read(file);
     assert.match(instructions, /Nur in Markdown umwandeln/u, file);
-    assert.match(instructions, /\*\*Starten\*\*/u, file);
+    assert.match(instructions, /\*\*Verarbeitung starten\*\*/u, file);
     assert.match(instructions, /DataSecure-Markdown/u, file);
     assert.match(instructions, /Scan-PDF/u, file);
     assert.doesNotMatch(instructions, /Nur in Markdown umwandeln[^\n]*(?:deaktiviert|noch in Entwicklung)/u, file);
@@ -686,11 +686,16 @@ test('home and exact-run history stay aligned with the accepted navigation decis
   }
   const uat = read('docs/acceptance/STANDALONE_UAT_TEST_KIT/README.md');
   for (const step of ['S20', 'S21', 'S22', 'S23']) assert.ok(uat.includes(`| ${step} |`));
-  assert.match(uat, /20 neuesten Verarbeitungen/u);
+  assert.match(uat, /fünf neuesten\s+Verarbeitungen/u);
   const readme = read('apps/datasecure-standalone/README.md');
   assert.match(readme, /Keine Verarbeitung ist vorausgewählt/u);
   assert.match(readme, /drei Hauptansichten/u);
-  assert.match(readme, /20 neuesten\s+Verarbeitungen/u);
+  assert.match(readme, /fünf neuesten\s+Verarbeitungen/u);
+  for (const text of [uat, readme]) {
+    assert.match(text, /Neue Verarbeitung/u);
+    assert.match(text, /Laufdetails/u);
+    assert.doesNotMatch(text, /20 neuesten\s+Verarbeitungen/u);
+  }
   assert.doesNotMatch(readme, /aktivierte[rn]? Standard|zwei Hauptansichten/u);
 });
 

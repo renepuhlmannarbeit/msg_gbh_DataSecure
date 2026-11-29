@@ -1,6 +1,11 @@
 # GBH DataSecure – Claude-Plugin
 
-Version 3.2.0-rc180. Das Plugin de-identifiziert TXT, Markdown, CSV und DOCX lokal;
+Version 3.2.0-rc180 im Quellbaum. Das aktuelle veröffentlichte Cowork-Plugin steht
+im [RC151-Vorabrelease](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc151)
+bereit. Die [Standalone-App](../../apps/datasecure-standalone/README.md) ist ein
+eigenständiges Offlineprodukt mit eigenen Downloads.
+
+Das Plugin de-identifiziert TXT, Markdown, CSV und DOCX lokal.
 XLSX und PPTX werden lokal in Markdown extrahiert und anschließend durch denselben
 Privacy-Core verarbeitet. Es übergibt nur freigegebenes Markdown an Claude. PDF,
 Scan-PDF und eigenständige Bilder bleiben sicher gesperrt.

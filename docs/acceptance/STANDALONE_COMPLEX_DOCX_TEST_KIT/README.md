@@ -1,6 +1,6 @@
 # Komplexer DOCX-Testkorpus
 
-Stand: 11.09.2026 · vorbereitet für 3.2.0-rc136 und spätere Kandidaten
+Stand: 29.11.2026 · Standalone-Inhaltsmodus in RC180
 
 Dieser Korpus enthält 15 vollständig fiktive Word-Dokumente für die beiden
 Standalone-Funktionen **Nur in Markdown umwandeln** und **In Markdown umwandeln
@@ -15,21 +15,21 @@ verwenden absichtlich dieselbe fiktive Person **Laura Stein** und dasselbe
 fiktive Unternehmen **Nordlicht Digital GmbH**, um die stapelweit konsistente
 Pseudonymisierung zu prüfen.
 
-Alle Sollwerte stehen in [EXPECTED_RESULTS.csv](EXPECTED_RESULTS.csv). Die
+Szenarien und Erhaltungsanker stehen in [EXPECTED_RESULTS.csv](EXPECTED_RESULTS.csv). Die
 Eingaben selbst liegen ausschließlich unter `inputs/`, damit dieser Ordner als
 ein Stapel gewählt werden kann. Die Dokumente sind reine Testdaten und dürfen
 frei kopiert, gelöscht und erneut erzeugt werden. Sie enthalten keine Angaben
 realer Personen oder Unternehmen.
 
-Der Kopf-/Fußzeilenvertrag DS-098 liegt nach dem gebundenen RC133. Die hier
-beschriebene Anonymisierungsprüfung darf deshalb nicht rückwirkend als RC133-
-Evidence gewertet werden, sondern erst für einen daraus neu gebauten Kandidaten.
+Der normale Inhaltsmodus in RC180 liest unterstützte Kopf- und Fußzeilen
+für beide Zwecke. Die Auslassung nach DS-098 gilt hier für die technische
+Altprüfung ohne Inhaltsoptionen. Sie ist ein separater Prüfpfad.
 
 ## Test A – reine Markdown-Konvertierung
 
-1. In der Standalone-App **Nur in Markdown umwandeln** wählen.
+1. In der Standalone-App **Nur umwandeln** wählen.
 2. Den Ordner `inputs/` auswählen und prüfen, dass 15 Dateien angezeigt werden.
-3. **Starten** wählen.
+3. **Verarbeitung starten** wählen.
 4. Erwartet werden 15 `.md`-Dateien mit unveränderten Basisnamen und ohne
    `DataSecure-Zuordnung.csv`.
 5. Fiktive Namen und Unternehmen müssen im Markdown weiterhin enthalten sein.
@@ -39,11 +39,11 @@ Evidence gewertet werden, sondern erst für einen daraus neu gebauten Kandidaten
 
 ## Test B – Anonymisierung
 
-1. Einen neuen Stapel vorbereiten und **In Markdown umwandeln und
-   anonymisieren** wählen.
+1. Unter **Neue Verarbeitung** den Zweck **Umwandeln und anonymisieren** wählen.
 2. Wieder den vollständigen Ordner `inputs/` auswählen und starten.
-3. Erwartet werden 15 anonymisierte `.md`-Ergebnisse plus eine
-   `DataSecure-Zuordnung.csv`.
+3. Erwartet werden 15 anonymisierte `.md`-Ergebnisse. Der vollständige
+   Ergebnisstand enthält die Datei- und die beiden Pseudonym-Zuordnungen
+   unter `Vertraulich`.
 4. In den neun PII-Szenarien dürfen die in der Solltabelle genannten fiktiven
    Identifikatoren nicht mehr offen vorkommen. Die Erhaltungsanker bleiben.
 5. In den sechs neutralen Kontrollfällen bleibt der fachliche Inhalt erhalten;
@@ -51,9 +51,9 @@ Evidence gewertet werden, sondern erst für einen daraus neu gebauten Kandidaten
    entstehen.
 6. Die fünf Dokumente der Stapelgruppe `Laura-Stein-Nordlicht` müssen für Laura
    Stein und Nordlicht Digital GmbH jeweils dieselben Pseudonyme verwenden.
-7. Kopf- und Fußzeilen dürfen in keinem anonymisierten Markdown vorkommen.
-   Dokumenthauptteil, Fuß-/Endnoten und Kommentare bleiben, sofern im Szenario
-   vorhanden, enthalten.
+7. Unterstützte Kopf- und Fußzeilen, Haupttext, Fuß-/Endnoten und Kommentare
+   bleiben im fachlich lesbaren Umfang erhalten. Sensible Angaben in diesen
+   Abschnitten müssen im anonymisierten Markdown geprüft und maskiert sein.
 
 ## Reproduzierbar neu erzeugen
 
@@ -64,9 +64,8 @@ Der Generator erneuert ausschließlich den fest gebundenen, ignorierten
 npm run uat:complex-docx
 ```
 
-Der frühere Python-Generator wurde durch diesen plattformneutralen Node-Generator
-ersetzt. Er benötigt nur die ohnehin für Entwicklung und Tests verwendete
-Node-Laufzeit. Die 15 DOCX-Dateien werden deterministisch erzeugt und bleiben
+Der plattformneutrale Node-Generator nutzt die für Entwicklung und Tests
+gebundene Laufzeit. Die 15 DOCX-Dateien werden deterministisch erzeugt und bleiben
 wie alle Dokumentnutzdaten bewusst unversioniert.
 
 Die erzeugten DOCX-Archive werden mit sortierten Einträgen und festen

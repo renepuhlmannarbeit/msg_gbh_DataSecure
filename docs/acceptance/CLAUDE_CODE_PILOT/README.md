@@ -1,6 +1,6 @@
 # Lokaler Claude-Code-Pilot – bestehendes DataSecure-Plugin
 
-Stand: 23.09.2026 · BL-041.20 · **Vorbereitet, keine Host-/Produktionsfreigabe.**
+BL-041.20 · **Vorbereitet, Host- und Produktionsfreigabe ausstehend.**
 Dies ist kein drittes Produkt. Standalone bleibt unabhängig; auch die lokale
 Cowork-Abnahme wird nicht durch diesen Pilot ersetzt. Freigegebene Eingabetypen
 bleiben TXT, Markdown, CSV, DOCX, XLSX und PPTX. PDF/OCR wird dadurch nicht freigegeben.
@@ -17,13 +17,10 @@ oder Modellanfrage. Exit 2 bedeutet BLOCKED, nicht eine fehlgeschlagene Abnahme.
 Die eigentliche Endnutzerinstallation verwendet weiterhin das selbsttragende
 Windows-x64-/macOS-x64-/macOS-ARM64-Paket, nicht ein Source-Node-Ersatzpaket.
 
-Am 23.09.2026: lokale CLI über den offiziellen `claude update` von 2.1.267
-auf **2.1.280** aktualisiert; Versions-/Hilfe-/Plugin-/Marketplace-Vorcheck PASS.
-Keine Modellanfrage. `claude auth status` meldet für diese CLI nicht angemeldet;
-das ist keine Aussage über die Anmeldung in Claude Desktop.
-Die Pilot-Mindestversion 2.1.273 umfasst auch den zu prüfenden Kontosync.
-Der Vorcheck führt selbst kein CLI-Update aus. Linux, WSL, SSH,
-Container und Cloud sind für dieses Paket kein abgenommener Ersatz.
+Die [Pilot-Spezifikation](contract.json) legt Mindestversion und Zielplattformen
+fest. Den Vorcheck mit der tatsächlich installierten CLI ausführen. Den
+Anmeldestatus im vorgesehenen Host vor dem Modelltest separat prüfen.
+Linux, WSL, SSH, Container und Cloud sind für diesen Pilot nicht abgenommen.
 
 ## Claude Code in Claude Desktop
 
@@ -102,9 +99,8 @@ oder erreichtem Limit stoppen; weder Credits kaufen noch Einstellungen ändern.
 
 Auch eine CLI-Anmeldung im Abo genügt nicht allein als Kostennachweis: Ein
 gesetzter API-Key kann einen anderen Abrechnungsweg wählen. Nur Vorhandensein
-prüfen, niemals Schlüssel oder Zugangstoken in Evidence schreiben. Der bisherige
-CLI-Status ist `loggedIn: false`; die Desktop-Anmeldung wurde nicht geprüft.
-Konten werden nicht automatisch ab- oder angemeldet. Herstellerreferenz:
+prüfen, niemals Schlüssel oder Zugangstoken in Evidence schreiben. CLI und
+Desktop werden unabhängig voneinander geprüft. Herstellerreferenz
 [Abo und API-Abrechnung](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan).
 
 Der bestehende [Evalplan](../../../evals/plugin-eval/README.md) bleibt maßgeblich;

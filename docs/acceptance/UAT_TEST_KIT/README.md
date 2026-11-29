@@ -1,6 +1,6 @@
 # Aktuelles Cowork-Plugin-UAT-Testpaket
 
-Stand: 08.09.2026 · gilt für den jeweils installierten, dokumentierten Build
+Aktueller veröffentlichter Cowork-Kandidat ist [RC151](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc151). Jeder Testbericht bindet sein tatsächliches Zielpaket.
 
 Dieses Paket verwendet ausschließlich synthetische Daten. Es ist der aktuelle
 Einstieg für die menschliche **Cowork-Plugin-Abnahme**. Die eigenständige App
@@ -18,11 +18,12 @@ Commit und Zielpaket und führt Windows- und macOS-Evidence getrennt zusammen.
    erzeugt plattformneutral exakt 111 synthetische Dateien unter
    `docs/acceptance/UAT_TEST_KIT/inputs`; Python und historische RC-Kits werden
    dafür nicht benötigt.
-2. Aktuelles Plugin-ZIP bauen und in Claude Desktop über Einstellungen →
-   Anpassen → Plugins hochladen (ein vorhandenes DataSecure-Plugin vorher dort
-   entfernen), Claude Desktop vollständig neu starten und auf der Plugin-Seite
-   Version, Dateiansicht und Aktualisierungszeit prüfen. Der Bereich „Claude
-   Code“ erreicht Cowork nicht.
+2. Das zur Plattform passende normale Cowork-ZIP aus dem oben verlinkten
+   Vorabrelease verwenden oder bei einem neuen Kandidaten dessen gebundenes
+   Zielpaket dokumentieren. In Claude Desktop über Einstellungen → Anpassen →
+   Plugins hochladen und Claude Desktop vollständig neu starten. Auf der
+   Plugin-Seite Version und Ladequelle prüfen. Die Tests laufen im
+   Cowork-Bereich von Claude Desktop.
 3. Die sechs verständlich benannten Fälle aus
    [STEP-BY-STEP.md](STEP-BY-STEP.md) durchführen und
    [EVIDENCE_LOG.csv](EVIDENCE_LOG.csv) ausfüllen.

@@ -1,26 +1,23 @@
 # Claude-Plugin-Evaluation
 
-Stand: 23.09.2026 · lokale Claude CLI 2.1.280 · kein Modelllauf ausgeführt
+Synthetischer Evaluationsplan für das Cowork-Plugin · Modelltests ausstehend
 
 `cases-draft.json` ist die eigenständige, ausschließlich synthetische
 Fallspezifikation für Sicherheits-, Struktur-, Format- und UX-Verträge. Sie hängt
 nicht mehr von einem historischen RC37-Auftrag ab und ist noch kein ausführbares
 Anthropic-Evalformat.
 
-Kostenfreie lokale Probe dieses Reviews:
+Lokaler Vorcheck ohne Modellaufruf
 
 ```text
 claude plugin eval --help
 claude --version
 ```
 
-Am 01.09.2026 stoppte `init --bare` mit `plugin eval is currently in early access`.
-Das ist eine historische Beobachtung, kein heute pauschal gültiger Blocker.
-Die [aktuelle Herstellerdokumentation](https://code.claude.com/docs/en/plugin-evals)
-beschreibt den Fall-/Gradervertrag und nennt mindestens 2.1.269. Nach dem
-offiziellen Update auf 2.1.280 besteht auch der lokale Plugin-Pilotvorcheck.
-Die CLI ist nicht angemeldet; die Desktop-Anmeldung ist separat zu prüfen.
-Hilfe allein beweist keine Ausführbarkeit.
+Die [Herstellerdokumentation](https://code.claude.com/docs/en/plugin-evals)
+beschreibt Voraussetzungen und den Vertrag für Fälle und Grader. Version,
+verfügbare Optionen und Anmeldung am vorgesehenen Zielhost vor einem Modelllauf
+prüfen. Die Hilfeausgabe belegt nur die angebotenen Optionen.
 
 **Verbindliche Kostenentscheidung:** nur das bestehende Claude-Abo mit
 enthaltener Nutzung; keine API-Tokenkosten, Usage Credits oder Extra Usage.
