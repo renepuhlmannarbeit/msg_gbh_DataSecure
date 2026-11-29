@@ -10,7 +10,9 @@ const { preparePartialOfficeImagePlan, prepareOfficeImagePlan, appendOfficeOcr }
 const { encodePng } = require('../plugins/data-secure/server/images/png');
 const readable = require('../plugins/data-secure/server/standalone/readable-markdown');
 const { pdfOcrAction } = require('../plugins/data-secure/server/core/content-ocr-plan');
-const { nativeTextSeparator,nativeColumnOrder,taggedPdfTextLayout,renderPdfOcrLayer } = require('../plugins/data-secure/server/standalone/pdf-text-layout');
+const { nativeTextSeparator, nativeColumnOrder, taggedPdfTextLayout, renderPdfOcrLayer, positionedOcrSpans,
+  positionedOcrCoverage } = require('../plugins/data-secure/server/standalone/pdf-text-layout');
+const { projectRotatedPdfText } = require('../plugins/data-secure/server/standalone/pdf-rotated-text');
 const { projectTaggedPdf } = require('../plugins/data-secure/server/standalone/pdf-structure-projection');
 const visuals = require('../plugins/data-secure/server/standalone/markdown-visuals');
 const metadata = require('../plugins/data-secure/server/core/private-document-metadata');
@@ -160,7 +162,7 @@ async function main() {
       getMetadata:async()=>({metadata:null,info:{IsXFAPresent:false}}),getPage:async number=> {
         const value = pages[number-1]; if (value instanceof Error) throw value; return value;
       },...extra.document };
-    const context = { path,root:'isolated-local-runtime',errors,fail,MAX_UNITS,createPassivePdfContent,pdfOcrRaster,...contract,...readable,...visuals,...metadata,
+    const context = { path,performance,root:'isolated-local-runtime',errors,fail,MAX_UNITS,createPassivePdfContent,pdfOcrRaster,...contract,...readable,...visuals,...metadata,
       conversionTimings:require('../plugins/data-secure/server/standalone/conversion-timings').createConversionTimings(),
       pdfOcrLayoutMode:facts=>require('../plugins/data-secure/server/standalone/pdf-ocr-layout-mode').pdfOcrLayoutMode(JSON.parse(JSON.stringify(facts))),
       renderPdfNativeWordEvidence:async()=>null,
@@ -169,6 +171,7 @@ async function main() {
       selectOptionalPrivatePdfMetadata:input=>metadata.selectOptionalPrivatePdfMetadata(JSON.parse(JSON.stringify(input))),
       populated:value=>Boolean(value && (typeof value !== 'object' || Object.keys(value).length)),
       pdfOcrAction:(opts,facts)=>pdfOcrAction(opts,JSON.parse(JSON.stringify(facts))),nativeTextSeparator,nativeColumnOrder,renderPdfOcrLayer,contactQuality,contactSpans,
+      projectRotatedPdfText, positionedOcrSpans, positionedOcrCoverage,
       // Recreate only the plain argument carrier across the VM realm. The
       // actual production layout/projection and original native items remain.
       taggedPdfTextLayout:input=>taggedPdfTextLayout({items:input.items,structureTree:input.structureTree,pageNumber:input.pageNumber,pageRef:input.pageRef}),
