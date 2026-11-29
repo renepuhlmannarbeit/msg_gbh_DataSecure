@@ -1,6 +1,6 @@
 # Aktueller Iststand
 
-Stand: 29.11.2026 · 3.2.0-rc180 · Testversion veröffentlicht
+Stand: 29.11.2026 · 3.2.0-rc181 · Testversion veröffentlicht
 
 ## RC180-Testpakete vom 29.11.2026
 

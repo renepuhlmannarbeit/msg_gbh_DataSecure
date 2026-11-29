@@ -1,6 +1,6 @@
 # GBH DataSecure – Claude-Plugin
 
-Version 3.2.0-rc180 im Quellbaum. Das aktuelle veröffentlichte Cowork-Plugin steht
+Version 3.2.0-rc181 im Quellbaum. Das aktuelle veröffentlichte Cowork-Plugin steht
 im [RC151-Vorabrelease](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc151)
 bereit. Die [Standalone-App](../../apps/datasecure-standalone/README.md) ist ein
 eigenständiges Offlineprodukt mit eigenen Downloads.

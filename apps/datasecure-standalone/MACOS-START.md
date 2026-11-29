@@ -376,6 +376,7 @@ kein Ersatz für diese Prüfung des heruntergeladenen ZIPs.
 
 ## Installation eines ad-hoc-signierten internen Pilotpakets
 
+Seit RC181 liegt diese Anleitung auch auf dem geöffneten DMG neben der App.
 Beim **DMG** die passende `.dmg` und `.dmg.sha256` gemeinsam herunterladen,
 analog die Prüfsumme kontrollieren, das DMG im Finder öffnen und die sichtbare
 `DataSecure Standalone.app` auf **Programme** oder für die isolierte Neuprobe
