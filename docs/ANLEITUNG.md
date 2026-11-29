@@ -2,6 +2,12 @@
 
 Stand: 11.09.2026 · Version 3.2.0 RC180 · Cowork-Plugin
 
+Für die eigenständige App gelten die Startanleitungen für
+[Windows](../apps/datasecure-standalone/START-WINDOWS.md) und
+[macOS](../apps/datasecure-standalone/MACOS-START.md). DataSecure Standalone
+konvertiert, erkennt Text per OCR und anonymisiert vollständig lokal und offline.
+Die App benötigt weder KI noch Claude, Skills oder ein Online-Konto.
+
 ## Vor dem ersten Lauf
 
 Installieren Sie das für Ihr Betriebssystem bereitgestellte Plugin-ZIP. Der

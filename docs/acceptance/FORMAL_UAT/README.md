@@ -127,8 +127,11 @@ Solange Commit oder Paket-Hash fehlen, ist die Kampagne **nicht gestartet**.
   Dokumenthashes in Git. Paket-Hashes sind ausdrücklich erlaubt und notwendig.
 - In den Evidence-Dateien nur die Rolle `windows-tester` beziehungsweise
   `macos-tester`, keine Klarnamen oder Signaturen eintragen.
-- Standalone muss offline funktionieren. Cowork benötigt Claude Desktop und
-  Internet; die Originalverarbeitung muss dennoch im lokalen Plugin-MCP laufen.
+- Standalone muss offline funktionieren. Konvertierung, OCR und Anonymisierung
+  laufen lokal ohne KI, Claude, Skills oder Online-Konto. Für die Offlineprobe
+  das Netzwerk erst nach dem Download der Pakete und Prüfsummen trennen.
+- Cowork benötigt Claude Desktop und
+  Internet. Die Originalverarbeitung läuft im lokalen Plugin-MCP.
 - Windows- und macOS-Ergebnisse bleiben getrennt auswertbar. Ein gemeinsames GO
   ist nur möglich, wenn alle im Kampagnenmanifest als freizugebend markierten
   Zielhost-/Produktkombinationen N3 und N4 bestanden haben.

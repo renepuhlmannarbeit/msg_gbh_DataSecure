@@ -1,5 +1,13 @@
 # DataSecure Standalone auf macOS starten
 
+**Vollständig lokal und offline.** Konvertierung, Texterkennung (OCR) und
+optionale Anonymisierung laufen auf deinem Rechner. Dafür brauchst du weder
+eine Internetverbindung noch KI, Claude, Skills oder ein Online-Konto.
+DataSecure lädt keine Dokumente oder Ergebnisse hoch.
+
+Lade das passende ZIP oder DMG und seine Prüfsumme vor dem Offlinebetrieb
+herunter. Eine eventuelle Öffnungsabfrage kommt von macOS.
+
 Anleitung für das beiliegende macOS-Testpaket. Version, Build-ID und
 Architektur stehen im App-Fuß und in `STANDALONE-MANIFEST.json`.
 ZIP oder DMG mit der jeweils passenden Prüfsumme desselben Releases oder

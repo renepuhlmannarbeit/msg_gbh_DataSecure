@@ -1,5 +1,14 @@
 # DataSecure Standalone starten (Windows x64)
 
+**Vollständig lokal und offline.** Konvertierung, Texterkennung (OCR) und
+optionale Anonymisierung laufen auf deinem Rechner. Dafür brauchst du weder
+eine Internetverbindung noch KI, Claude, Skills oder ein Online-Konto.
+DataSecure lädt keine Dokumente oder Ergebnisse hoch.
+
+Für den Start verwendet die App das bereits installierte Microsoft Edge
+WebView2 als Windows-Systemkomponente. Lade das passende ZIP und seine
+Prüfsumme vor dem Offlinebetrieb herunter.
+
 Anleitung für das beiliegende Windows-x64-Testpaket. Die genaue Version und
 Build-ID stehen im App-Fuß und in `STANDALONE-MANIFEST.json`; diese Anleitung
 ist kein Nachweis für ein anderes oder bereits veröffentlichtes Paket.

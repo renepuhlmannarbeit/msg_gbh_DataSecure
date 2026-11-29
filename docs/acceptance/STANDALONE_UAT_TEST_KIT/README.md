@@ -19,9 +19,12 @@ Interaktive Zielhostabnahme und automatisierte Paketprüfungen sind eigenständi
    `macos-arm64` bei Apple Silicon oder `macos-x64` bei Intel wählen.
    [Windows-Startanleitung](../../../apps/datasecure-standalone/START-WINDOWS.md) ·
    [Mac-Startanleitung](../../../apps/datasecure-standalone/MACOS-START.md)
-2. Für die Offlineprobe das Netzwerk trennen. Standalone benötigt keine
-   KI-Anbindung. Für Windows wird das vorhandene Microsoft Edge WebView2
-   verwendet. Startmeldung, Betriebssystem und Build-ID im App-Fuß notieren.
+2. Nach dem Download für die Offlineprobe das Netzwerk trennen. Standalone
+   ohne KI, Claude, Skills oder Online-Konto starten. Windows verwendet
+   das bereits installierte Microsoft Edge WebView2. Je einen Lauf zur
+   Konvertierung mit OCR und zur Anonymisierung vollständig offline prüfen.
+   Die Ergebnisse liegen lokal. DataSecure lädt keine Dokumente oder Ergebnisse
+   hoch. Startmeldung, Betriebssystem und Build-ID im App-Fuß notieren.
 3. Für formale Abnahmeevidenz synthetische Dateien und je Lauf einen
    eindeutig gewählten lokalen Ergebnisordner verwenden.
 

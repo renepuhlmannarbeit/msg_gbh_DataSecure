@@ -1,5 +1,10 @@
 # DataSecure Standalone Desktop
 
+**Vollständig lokal und offline.** Konvertierung, Texterkennung (OCR) und
+optionale Anonymisierung laufen auf deinem Rechner. Dafür brauchst du weder
+eine Internetverbindung noch KI, Claude, Skills oder ein Online-Konto.
+DataSecure lädt keine Dokumente oder Ergebnisse hoch.
+
 | Plattform | Aktuelles Testpaket | Startanleitung |
 | --- | --- | --- |
 | Windows x64 | [RC180](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc180) | [Windows](START-WINDOWS.md) |

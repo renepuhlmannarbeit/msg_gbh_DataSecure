@@ -58,10 +58,14 @@ Für die formale Freigabe genügt dieser Einzeltest nicht. Die Windows- und
 Mac-Person verwenden den gemeinsamen
 [N3/N4-Abnahmeplan](acceptance/FORMAL_UAT/README.md): identischer Commit,
 zielsystemspezifische Paket-Hashes, getrennte Evidence-Dateien, N3 vor N4 und
-keine Produktkorrektur innerhalb einer laufenden Kampagne. Standalone wird auf
-dem jeweiligen Zielhost nach `apps/datasecure-standalone/START-WINDOWS.md`
-beziehungsweise `MACOS-START.md` installiert. Die Mac-Architektur wird mit
-`uname -m` dokumentiert; ein einzelner Mac gibt nicht beide Architekturen frei.
+keine Produktkorrektur innerhalb einer laufenden Kampagne.
+
+Standalone wird auf dem jeweiligen Zielhost nach der
+[Windows-Anleitung](../apps/datasecure-standalone/START-WINDOWS.md) oder
+[macOS-Anleitung](../apps/datasecure-standalone/MACOS-START.md) installiert.
+Konvertierung, OCR und Anonymisierung laufen lokal und offline ohne KI,
+Claude, Skills oder Online-Konto. Die Mac-Architektur wird mit `uname -m`
+dokumentiert. Ein einzelner Mac deckt nur seine eigene Architektur ab.
 
 Fehlt der Picker, keinen Chat-Upload, anderen Connector oder Engineeringweg als
 Ersatz verwenden. Plugin-/Connectorstatus, Claude-Version und Richtlinien prüfen.

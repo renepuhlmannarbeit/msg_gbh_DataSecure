@@ -81,15 +81,16 @@ Frühere Paketstände und Messungen stehen in der [Releasehistorie](docs/RELEASE
 ## Standalone-App installieren (Windows, macOS und Linux)
 
 Für die Standalone-App werden **weder Claude noch Cowork, Node.js, Python oder
-Rust** benötigt. Das zur eigenen CPU passende ZIP vollständig entpacken und
-nicht direkt aus dem ZIP starten; auf dem Mac gibt es alternativ ein DMG:
+Rust** benötigt. Konvertierung, OCR und Anonymisierung laufen nach dem Download
+lokal und offline ohne KI, Skills oder Online-Konto. Das passende ZIP vor dem
+Start vollständig entpacken. Auf dem Mac gibt es alternativ ein DMG.
 
 **[RC180: Pakete, Testpläne und Prüfsummen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc180)** ·
 [Linux RC159](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc159)
 
 Für eigene Prüfungen gibt es [synthetische RC164-Testdaten](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/DataSecure-3.2.0-rc164-Abnahmetests.zip),
-einen [Windows-Testplan](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/WINDOWS-TESTPLAN.txt)
-und [Mac-Testhinweise](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/MAC-TEST-HINWEISE.txt).
+einen [Windows-Testplan](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/WINDOWS-TESTPLAN-RC180-OFFLINE.txt)
+und [Mac-Testhinweise](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/MAC-TEST-HINWEISE-RC180-OFFLINE.txt).
 Pro Fall nur dessen EINGABEN wählen. Zusätzlich steht das unveränderte
 [100-Dateien-Testpaket aus RC160](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/DataSecure-Standalone-3.2.0-rc160-Testdatenpaket.zip)
 und die separate [36-Dateien-Large-Beilage](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/DataSecure-3.2.0-rc166-Large-Testdaten.zip)
@@ -107,7 +108,7 @@ Eine manuelle Probe des ersten Starts auf dem Zielrechner bleibt offen.
   [DataSecure-Standalone-3.2.0-rc180-windows-x64.zip](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/DataSecure-Standalone-3.2.0-rc180-windows-x64.zip)
   herunterladen, vollständig entpacken und
   `DataSecure Standalone.exe` doppelklicken. Microsoft Edge WebView2 muss als
-  Windows-Systemkomponente vorhanden sein. [Ausführliche Windows-Anleitung](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/blob/v3.2.0-rc180/apps/datasecure-standalone/START-WINDOWS.md)
+  Windows-Systemkomponente vorhanden sein. [Ausführliche Windows-Anleitung](apps/datasecure-standalone/START-WINDOWS.md)
 - **Mac mit Intel-Prozessor:**
   [ZIP](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/DataSecure-Standalone-3.2.0-rc180-macos-x64.zip)
   oder [DMG](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/DataSecure-Standalone-3.2.0-rc180-macos-x64.dmg)
@@ -118,7 +119,7 @@ Eine manuelle Probe des ersten Starts auf dem Zielrechner bleibt offen.
   oder [DMG](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc180/DataSecure-Standalone-3.2.0-rc180-macos-arm64.dmg)
   herunterladen und genauso installieren.
   Die Architektur zeigt **Apple-Menü → Über diesen Mac**.
-  [Ausführliche macOS-Anleitung](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/blob/v3.2.0-rc180/apps/datasecure-standalone/MACOS-START.md)
+  [Ausführliche macOS-Anleitung](apps/datasecure-standalone/MACOS-START.md)
 - **Linux x64 mit glibc:**
   [DataSecure-Standalone-3.2.0-rc159-linux-x64-glibc.zip](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc159/DataSecure-Standalone-3.2.0-rc159-linux-x64-glibc.zip)
   vollständig entpacken, die enthaltene AppImage ausführbar machen und starten.

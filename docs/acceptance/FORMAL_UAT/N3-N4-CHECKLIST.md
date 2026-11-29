@@ -16,7 +16,7 @@ das Cowork-Plugin.
 | N3-05 | Datei-, Ordner- und Ergebnisweg | Ein Picker je Auswahl, rekursive Unterordner, Auswahlkorrektur, Ergebnisordner, exakte Öffnen-Aktion und produktspezifische Mappingregel stimmen. |
 | N3-06 | Format- und Sicherheitsgrenzen | Alle laut aktuellem Produktvertrag freigegebenen Formate funktionieren; beschädigte, aktive oder verschlüsselte Quellen stoppen wie dokumentiert. Bei einem DS-098-Kandidaten erhält reine DOCX-Konvertierung Kopf-/Fußzeilen, während die Anonymisierung sie nach vollständiger Strukturprüfung auslässt, den engeren Umfang nennt und Hauptteil, Kommentare, Fuß- und Endnoten erhält. |
 | N3-07 | Abbruch, Neustart und Fortsetzung | Kein Doppelstart, keine Duplikate, kein alter Ergebnis-Fallback und konsistenter Stapel-/Pseudonymzustand. |
-| N3-08 | Quellen- und Netzwerkgrenze | Originale bleiben bytegleich. Standalone funktioniert offline; Cowork sendet keine Originaldaten, Pfade oder Dateinamen an Claude. |
+| N3-08 | Quellen- und Netzwerkgrenze | Originale bleiben bytegleich. Standalone startet offline und führt Konvertierung, OCR und Anonymisierung lokal ohne KI, Claude, Skills oder Online-Konto aus. Cowork sendet keine Originaldaten, Pfade oder Dateinamen an Claude. |
 | N3-09 | Serien- und Grenzlauf | Versionsneuer 200-Dateien-Lauf und vereinbarte 500-MiB-Prüfung schließen ohne unzulässigen Teiloutput ab; Zeiten und Referenzhardware werden inhaltsfrei notiert. |
 | N3-10 | Update, Rollback und Entfernen | Aktualisierung und Rückkehr zum freigegebenen Vorgänger verändern weder Quellen noch fertige Exporte; Entfernung löscht keine Nutzdaten. |
 
