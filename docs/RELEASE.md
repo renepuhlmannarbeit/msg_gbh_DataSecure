@@ -2,10 +2,25 @@
 
 Stand: 06.10.2026 (gebundene Cowork-Buildmetadaten) · 3.2.0-rc183 · Veröffentlichungsnachtrag: 30.11.2026
 
-Der aktuelle Quellstand ist RC183-Entwicklungsstand in Paketprüfung. Die
-aktuellen Windows- und Mac-Downloads gehören zum veröffentlichten RC182.
-Die interaktive Abnahme und die menschlichen N3/N4-Produktionsfreigaben
-bleiben offen.
+Der aktuelle Quellstand ist 3.2.0-rc183. Die aktuellen Windows- und
+Mac-Downloads gehören zum veröffentlichten RC183. Die interaktive Abnahme
+und die menschlichen N3/N4-Produktionsfreigaben bleiben offen.
+
+### RC183 – Standalone Windows sowie macOS ZIP und zusätzlich DMG
+
+Quellcommit `ba490d1150eef49217ffb3379d78f6c01636b9c7` bindet das
+[RC183-Test-Pre-Release](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc183).
+Release-Tag `v3.2.0-rc183`.
+Produktfingerprint `b5e9f381b35d8d53739c6c0e02061c983f3f39e9114187fa3905c1329777f31b`.
+
+Die Markdown-Nachkorrektur startet mit allen verfügbaren Dateien, wenn
+keine bearbeitbare Datei einen Inhaltshinweis hat. Beim Schließen der
+geführten Prüfung warnt DataSecure vor dem Verlust vorgemerkter Eingaben.
+
+Windows-Quell-, Rust-, Konverter- und Paketprüfungen sind bestanden.
+Apple Silicon und Intel haben die [nativen Mac-Prüfungen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/actions/runs/46510881405)
+bestanden. Die Mac-Pakete sind ad hoc versiegelt. Die interaktive
+Desktopabnahme steht aus. Die Release-Assets sind mit SHA-256 gebunden.
 
 ### RC182 – Standalone Windows sowie macOS ZIP und zusätzlich DMG
 

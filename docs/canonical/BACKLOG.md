@@ -1,6 +1,6 @@
 # Aktives Entwicklungsbacklog
 
-Stand: 30.11.2026 · Produktstand 3.2.0-rc183 · Paketprüfung
+Stand: 30.11.2026 · Produktstand 3.2.0-rc183 · Testversion veröffentlicht
 
 **BL-010.53 / DS-086 · RC181-Rückmeldungen, 30.11.2026.** Der veröffentlichte
 Windows-Build erreichte auf dem Prüfrechner beim ersten Start mit neuer

@@ -1,6 +1,6 @@
 # Aktueller Iststand
 
-Stand: 30.11.2026 · 3.2.0-rc183 · Paketprüfung
+Stand: 30.11.2026 · 3.2.0-rc183 · Testversion veröffentlicht
 
 RC183 öffnet die freiwillige Markdown-Nachkorrektur mit allen verfügbaren
 Dateien, wenn keine bearbeitbare Datei einen Inhaltshinweis hat. Beim
@@ -11,6 +11,13 @@ RC182 korrigiert die Ergebnisprüfung im Verlauf, die Anzeige unbestätigter
 Ergebnisstände und den Fensterschluss während der Nachbearbeitung. Die
 geführte Prüfung behält vorgemerkte Entscheidungen bei einem fehlgeschlagenen
 Schließversuch für dieselbe erneut bestätigte Prüfgruppe.
+
+## RC183-Testpakete vom 30.11.2026
+
+[Windows x64, Apple Silicon und Intel](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc183)
+verwenden denselben Quellcommit `ba490d1150eef49217ffb3379d78f6c01636b9c7` und Produktfingerprint.
+Die automatisierten Paketprüfungen sind bestanden. Die interaktive
+Zielrechner-Abnahme steht aus. [Prüfumfang und Downloadbindungen](../RELEASE.md)
 
 ## RC182-Testpakete vom 30.11.2026
 

@@ -1,12 +1,12 @@
 # Formale N3/N4-Abnahme mit Windows und macOS
 
-Stand: 30.11.2026 · Standalone Windows/macOS RC182 · Linux RC159 · Cowork RC151
+Stand: 30.11.2026 · Standalone Windows/macOS RC183 · Linux RC159 · Cowork RC151
 
 **Aktueller Windows-/Mac-Standalone-Kandidat:** Das
-[RC182-Test-Pre-Release](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc182)
+[RC183-Test-Pre-Release](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc183)
 bindet Windows x64, macOS Apple Silicon und macOS Intel an denselben
 Produktfingerprint. Der Release-Tag verweist auf Quellcommit
-`aeea4f4cdd851461036827baac5a51d91ab96275`. Beide Mac-ZIPs und beide DMGs sind
+`ba490d1150eef49217ffb3379d78f6c01636b9c7`. Beide Mac-ZIPs und beide DMGs sind
 Teil derselben Testfreigabe. Der Prüfnachweis im Release dokumentiert die
 automatisierten Paket- und Laufzeittests und ihre jeweiligen Grenzen.
 Für die finale Abnahme auf realen Zielrechnern gilt `USER_PENDING`. Eine neue
@@ -47,7 +47,7 @@ passenden Zielpaketen und erfassen ihre Beobachtungen getrennt.
 | Person | Zielhost | Standalone | Cowork-Plugin | Evidenzdatei |
 |---|---|---|---|---|
 | Windows-Tester | Windows 10/11 x64 | N3 und N4 | N3 und N4 in aktueller Claude-Desktop-/Cowork-Version | `WINDOWS-EVIDENCE.csv` |
-| Mac-Tester | Die Paket-Mindestversion und die CPU-Architektur prüfen. Für RC182 deklariert das Paket macOS 13.5. | N3 und N4 mit passendem x64- oder ARM64-Paket | N3 und N4 in der für die Cowork-Kampagne gebundenen Claude-Desktop-Version | `MACOS-EVIDENCE.csv` |
+| Mac-Tester | Die Paket-Mindestversion und die CPU-Architektur prüfen. Für RC183 deklariert das Paket macOS 13.5. | N3 und N4 mit passendem x64- oder ARM64-Paket | N3 und N4 in der für die Cowork-Kampagne gebundenen Claude-Desktop-Version | `MACOS-EVIDENCE.csv` |
 
 Ein einzelner Mac schließt nur seine reale Architektur. Die jeweils andere
 macOS-Architektur bleibt offen, bis sie auf passender Hardware abgenommen wurde.
@@ -109,7 +109,7 @@ Solange Commit oder Paket-Hash fehlen, ist die Kampagne **nicht gestartet**.
    Architektur, Produkt-/Claude-Version und Installationskanal.
 2. [N3/N4-Checkliste](N3-N4-CHECKLIST.md) Abschnitt N3 ausführen.
 3. Nur bei vollständig grünem N3 die produktbezogenen UAT-Fälle ausführen:
-   Für RC182 gelten Standalone S01–S23 einschließlich S14a. In einer
+   Für RC183 gelten Standalone S01–S23 einschließlich S14a. In einer
    separaten Cowork-Kampagne gelten UAT-01–UAT-06.
 4. [N3/N4-Checkliste](N3-N4-CHECKLIST.md) Abschnitt N4 abschließen.
 5. Eigene Evidenzdatei committen und über den im

@@ -1,9 +1,9 @@
-# GBH DataSecure – Standalone Windows/macOS RC182 · Linux RC159 · Cowork RC151
+# GBH DataSecure – Standalone Windows/macOS RC183 · Linux RC159 · Cowork RC151
 
 Quellstand: 3.2.0-rc183
 
 Die Windows- und Mac-Downloads gehören zum separat veröffentlichten
-RC182-Test-Pre-Release. Die Startanleitungen enthalten den Offline-Hinweis
+RC183-Test-Pre-Release. Die Startanleitungen enthalten den Offline-Hinweis
 direkt im Windows-ZIP, in beiden Mac-ZIPs und auf den geöffneten Mac-DMGs.
 
 **Dokumente lokal in Markdown umwandeln – auf Wunsch anonymisiert.**
@@ -12,7 +12,7 @@ lädt keine Dokumente hoch. Die Standalone-App benötigt weder Claude noch eine
 KI-Anbindung. Fertige Markdown-Dateien lassen sich mit Menschen oder anderen
 Werkzeugen verwenden.
 
-**[RC182 für Windows und Mac herunterladen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc182)**
+**[RC183 für Windows und Mac herunterladen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc183)**
 
 | Aufgabe | Was die Standalone-App macht |
 | --- | --- |
@@ -44,11 +44,11 @@ Fertige MD-/CSV-/TXT-/XLSX-Arbeitskopien dürfen manuell bearbeitet werden. Eine
 spätere Appkorrektur erstellt einen neuen Ordner aus der privaten Basis und
 überschreibt keine von Hand geänderten Ergebnisse.
 
-RC182 ist für Windows x64, Apple Silicon und Intel
+RC183 ist für Windows x64, Apple Silicon und Intel
 verfügbar. Der Release-Tag verweist auf Quellcommit
-`aeea4f4cdd851461036827baac5a51d91ab96275`.
+`ba490d1150eef49217ffb3379d78f6c01636b9c7`.
 Alle drei Pakete verwenden den Quellfingerprint
-`a070179bb0c499c6604b977c9edc99de7f88acf4454331373b09599971aaf729`.
+`b5e9f381b35d8d53739c6c0e02061c983f3f39e9114187fa3905c1329777f31b`.
 Das Paket ist ein Test-Pre-Release. Für den eigenen Einsatz bleiben Desktop-
 und Organisationsrichtlinien zu prüfen.
 
@@ -86,15 +86,15 @@ Rust** benötigt. Konvertierung, OCR und Anonymisierung laufen nach dem Download
 lokal und offline ohne KI, Skills oder Online-Konto. Das passende ZIP vor dem
 Start vollständig entpacken. Auf dem Mac gibt es alternativ ein DMG.
 
-**[RC182: Pakete, Testpläne und Prüfsummen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc182)** ·
+**[RC183: Pakete, Testpläne und Prüfsummen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc183)** ·
 [Linux RC159](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc159)
 
-Für eigene Prüfungen gibt es [synthetische RC164-Testdaten](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc182/DataSecure-3.2.0-rc164-Abnahmetests.zip),
-einen [Windows-Testplan](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc182/WINDOWS-TESTPLAN.txt)
-und [Mac-Testhinweise](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc182/MAC-TEST-HINWEISE.txt).
+Für eigene Prüfungen gibt es [synthetische RC164-Testdaten](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc183/DataSecure-3.2.0-rc164-Abnahmetests.zip),
+einen [Windows-Testplan](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc183/WINDOWS-TESTPLAN.txt)
+und [Mac-Testhinweise](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc183/MAC-TEST-HINWEISE.txt).
 Pro Fall nur dessen EINGABEN wählen. Zusätzlich steht das unveränderte
-[100-Dateien-Testpaket aus RC160](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc182/DataSecure-Standalone-3.2.0-rc160-Testdatenpaket.zip)
-und die separate [36-Dateien-Large-Beilage](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc182/DataSecure-3.2.0-rc166-Large-Testdaten.zip)
+[100-Dateien-Testpaket aus RC160](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc183/DataSecure-Standalone-3.2.0-rc160-Testdatenpaket.zip)
+und die separate [36-Dateien-Large-Beilage](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc183/DataSecure-3.2.0-rc166-Large-Testdaten.zip)
 bereit. Die historischen Anleitungen in diesen unveränderten Archiven gelten
 nicht für den neuen Direktablauf; die zwei aktuellen Testpläne sind maßgeblich.
 In der App für den 100-Dateien-Bestand nur den enthaltenen Eingabeordner
@@ -106,18 +106,18 @@ Mindestversion. Der automatische native Test läuft auf macOS 15 je Architektur.
 Eine manuelle Probe des ersten Starts auf dem Zielrechner bleibt offen.
 
 - **Windows 10/11 x64:**
-  [DataSecure-Standalone-3.2.0-rc182-windows-x64.zip](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc182/DataSecure-Standalone-3.2.0-rc182-windows-x64.zip)
+  [DataSecure-Standalone-3.2.0-rc183-windows-x64.zip](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc183/DataSecure-Standalone-3.2.0-rc183-windows-x64.zip)
   herunterladen, vollständig entpacken und
   `DataSecure Standalone.exe` doppelklicken. Microsoft Edge WebView2 muss als
   Windows-Systemkomponente vorhanden sein. [Ausführliche Windows-Anleitung](apps/datasecure-standalone/START-WINDOWS.md)
 - **Mac mit Intel-Prozessor:**
-  [ZIP](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc182/DataSecure-Standalone-3.2.0-rc182-macos-x64.zip)
-  oder [DMG](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc182/DataSecure-Standalone-3.2.0-rc182-macos-x64.dmg)
+  [ZIP](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc183/DataSecure-Standalone-3.2.0-rc183-macos-x64.zip)
+  oder [DMG](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc183/DataSecure-Standalone-3.2.0-rc183-macos-x64.dmg)
   herunterladen, die jeweils passende `.sha256` derselben Release-Seite prüfen
   und die enthaltene `DataSecure Standalone.app` nach **Programme** ziehen.
 - **Mac mit Apple Silicon (M1 oder neuer):**
-  [ZIP](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc182/DataSecure-Standalone-3.2.0-rc182-macos-arm64.zip)
-  oder [DMG](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc182/DataSecure-Standalone-3.2.0-rc182-macos-arm64.dmg)
+  [ZIP](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc183/DataSecure-Standalone-3.2.0-rc183-macos-arm64.zip)
+  oder [DMG](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc183/DataSecure-Standalone-3.2.0-rc183-macos-arm64.dmg)
   herunterladen und genauso installieren.
   Die Architektur zeigt **Apple-Menü → Über diesen Mac**.
   [Ausführliche macOS-Anleitung](apps/datasecure-standalone/MACOS-START.md)
@@ -256,7 +256,7 @@ Desktop-Sitzung kein DataSecure-Picker, ist meist der Connector nicht aktiv,
 die Runtime nicht gestartet oder die Organisation hat lokale Plugin-MCPs
 deaktiviert; siehe IT-Betriebshandbuch.
 
-## Standalone ohne Claude – RC182 testen
+## Standalone ohne Claude – RC183 testen
 
 1. Unter **Neue Verarbeitung** den Zweck wählen: **Nur umwandeln** oder
    **Umwandeln und anonymisieren**. Beim Anonymisieren zwischen **Selbst
@@ -296,10 +296,10 @@ gebundene Quellen können weiterhin ohne Ergebnis ausfallen. Ein Abbruch oder
 Schutzfehler ist keine erfolgreiche Verarbeitung.
 
 Windows ARM64 und Linux ARM64 sind keine aktuellen Pakete. Linux bleibt auf
-RC159 mit eigenem Funktions-/Teststand. Die Desktoptests der drei RC182-Zielpakete
+RC159 mit eigenem Funktions-/Teststand. Die Desktoptests der drei RC183-Zielpakete
 für Windows, Mac Intel und Apple Silicon bleiben Sache der Testenden; insbesondere sind
 Finder, TCC, verwaltete Geräte, VoiceOver und das deklarierte MindestmacOS nicht
-durch CI vollständig abgenommen. Die aktuellen RC182-Downloads sind oben verlinkt;
+durch CI vollständig abgenommen. Die aktuellen RC183-Downloads sind oben verlinkt;
 die menschliche Desktopabnahme bleibt offen.
 
 ## Dokumentation
