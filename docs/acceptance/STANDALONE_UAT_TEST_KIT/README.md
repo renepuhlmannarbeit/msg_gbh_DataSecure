@@ -2,8 +2,8 @@
 
 Stand: 29.11.2026 · Engineering-Pilot 3.2.0-rc182
 
-Dieses Kit beschreibt die sichtbare Desktopprüfung für **RC181 auf Windows
-x64, macOS Apple Silicon und macOS Intel**. Die [Testpakete und Prüfsummen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc181)
+Dieses Kit beschreibt die sichtbare Desktopprüfung für **RC182 auf Windows
+x64, macOS Apple Silicon und macOS Intel**. Die [Testpakete und Prüfsummen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc182)
 gehören zum selben Produktcommit. Linux x64 wird getrennt mit dem [RC159-Paket](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc159)
 und seiner dort beiliegenden Anleitung geprüft. Für Cowork gibt es ein
 [eigenes Testkit](../UAT_TEST_KIT/README.md).
@@ -14,7 +14,7 @@ Interaktive Zielhostabnahme und automatisierte Paketprüfungen sind eigenständi
 
 ## Vorbereitung
 
-1. Passendes RC181-Paket und zugehörige SHA-256-Prüfsumme laden und abgleichen.
+1. Passendes RC182-Paket und zugehörige SHA-256-Prüfsumme laden und abgleichen.
    Windows-ZIP vollständig in einen neuen lokalen Ordner entpacken. Für Mac
    `macos-arm64` bei Apple Silicon oder `macos-x64` bei Intel wählen.
    [Windows-Startanleitung](../../../apps/datasecure-standalone/START-WINDOWS.md) ·
@@ -33,7 +33,7 @@ Interaktive Zielhostabnahme und automatisierte Paketprüfungen sind eigenständi
 `../STANDALONE_COMPLEX_DOCX_TEST_KIT/inputs/01-kundenprofil-kurz.docx` verwenden.
 Der Entwicklernachweis `npm run test:standalone:pkg-04` ist separat.
 
-## Prüfschritte für RC181 unter Windows und macOS
+## Prüfschritte für RC182 unter Windows und macOS
 
 | Schritt | Aktion | Erwartung / PASS |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ Der Entwicklernachweis `npm run test:standalone:pkg-04` ist separat.
 | S12 | Vier Dateien aus `../UAT_TEST_KIT/inputs/01-positive` hineinziehen | Dateinamen und Auswahlanzahl sind lokal sichtbar. Erst **Verarbeitung starten** beginnt den Lauf. Dieselben Quellen lassen sich über die Auswahlbuttons aufnehmen. |
 | S13 | Dateien beziehungsweise Unterordner hinzufügen, Einträge abwählen und leeren. Anschließend die Grenze mit einem übergroßen synthetischen Stapel prüfen | Unterordner werden berücksichtigt. Doppelte Pfade werden übersprungen. Das Limit von 200 Dateien und 500 MiB pro Verarbeitung bleibt wirksam. |
 | S14 | Einen vierformatigen Stapel über **Umwandeln und anonymisieren** und **Selbst entscheiden** verarbeiten. Erforderliche Entscheidungen speichern und fortfahren | Gleiche Personen und Firmen sind im Lauf konsistent ersetzt. Die Ergebnisdateien stehen direkt bereit. Unter `Vertraulich` liegen `Dateizuordnung.csv`, `Pseudonym-Zuordnung.txt` und `Pseudonym-Zuordnung.xlsx` für diesen Stand. |
-| S14a | Ein synthetisches DOCX mit sichtbaren Kopf- und Fußzeilen einmal umwandeln und anschließend anonymisieren | Im normalen RC181-Inhaltsmodus werden unterstützte Kopf- und Fußzeilen in beiden Läufen gelesen. In der anonymisierten Ausgabe unterliegen ihre sensiblen Angaben denselben Prüfungen wie der Haupttext. |
+| S14a | Ein synthetisches DOCX mit sichtbaren Kopf- und Fußzeilen einmal umwandeln und anschließend anonymisieren | Im normalen RC182-Inhaltsmodus werden unterstützte Kopf- und Fußzeilen in beiden Läufen gelesen. In der anonymisierten Ausgabe unterliegen ihre sensiblen Angaben denselben Prüfungen wie der Haupttext. |
 | S15 | XLSX/PPTX, Text-PDF, Scan-PDF und PNG/JPEG/BMP über **Nur umwandeln** mit OCR verarbeiten | Lesbare Eingaben erzeugen Markdown. Nicht vollständig erfasste Objekte erhalten Hinweise. Die Ergebnisse enthalten weiterhin Originalangaben. |
 | S16 | Nach einem Lauf **Neue Verarbeitung** wählen und einen zweiten kleinen Stapel beginnen | Die neue Auswahl beginnt leer. Beide fertigen Läufe bleiben im Verlauf getrennt zu öffnen. |
 | S16a | In **Laufdetails** einen Lauf abschließen lassen. Anschließend einen anderen Zweck wählen und einen neuen Lauf starten | Abschluss und auswählbare Quellen gehören zu unterschiedlichen Läufen. Ein späterer Statusabruf verdrängt den neuen Lauf nicht. |

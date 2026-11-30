@@ -7,17 +7,17 @@ DataSecure lädt keine Dokumente oder Ergebnisse hoch.
 
 | Plattform | Aktuelles Testpaket | Startanleitung |
 | --- | --- | --- |
-| Windows x64 | [RC181](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc181) | [Windows](START-WINDOWS.md) |
-| macOS Apple Silicon und Intel | [RC181](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc181) | [macOS](MACOS-START.md) |
+| Windows x64 | [RC182](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc182) | [Windows](START-WINDOWS.md) |
+| macOS Apple Silicon und Intel | [RC182](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc182) | [macOS](MACOS-START.md) |
 | Linux x64 mit glibc | [RC159](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc159) | [Linux](LINUX-START.md) |
 
-Windows und beide Macs verwenden in RC181 denselben Quellcommit. Die
+Windows und beide Macs verwenden in RC182 denselben Quellcommit. Die
 automatisierten Paketprüfungen sind grün. Die interaktive Zielhost-Abnahme
 bleibt offen. Die Mac-Pakete sind ad hoc versiegelt. Auf Apple Silicon
 `macos-arm64` wählen, auf Intel `macos-x64`. ZIP und DMG enthalten
 je Architektur dieselbe App. [Release- und Prüfnachweise](../../docs/RELEASE.md)
 
-## RC181 bedienen
+## RC182 bedienen
 
 **Keine Verarbeitung ist vorausgewählt.** Die drei Hauptansichten sind
 **Neue Verarbeitung**, **Verlauf** und die **Laufdetails** des geöffneten

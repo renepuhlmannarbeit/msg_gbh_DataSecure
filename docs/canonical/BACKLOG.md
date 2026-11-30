@@ -1,6 +1,6 @@
 # Aktives Entwicklungsbacklog
 
-Stand: 30.11.2026 · Produktstand 3.2.0-rc182 · Paketprüfung
+Stand: 30.11.2026 · Produktstand 3.2.0-rc182 · Testversion veröffentlicht
 
 **BL-010.53 / DS-086 · RC181-Rückmeldungen, 30.11.2026.** Der veröffentlichte
 Windows-Build erreichte auf dem Prüfrechner beim ersten Start mit neuer
@@ -15,8 +15,7 @@ Im lokalen Quellstand wartet der Klick auf die laufenden Abfragen und prüft
 den ausgewählten Lauf einmal. Ansichtswechsel, Fensterschluss und
 Verbindungswechsel verwerfen wartende Klicks. Die vorhandenen Nachweise
 für das Öffnen eines Ergebnisordners gelten weiterhin. Der genaue Zustand
-des gemeldeten Laufs bleibt offen. Der veröffentlichte Build enthält diese
-Quellkorrektur noch nicht.
+des gemeldeten Laufs bleibt offen. Die Korrekturen gehören zum veröffentlichten RC182-Testpaket.
 
 Die anschließende Prüfung bestätigte vier weitere Fehler in den angrenzenden
 Abläufen. Ein bekannter unbestätigter Ergebnisstand konnte nach dem

@@ -1,11 +1,28 @@
 # Release- und Distributionsvertrag
 
-Stand: 06.10.2026 (gebundene Cowork-Buildmetadaten) · 3.2.0-rc182 · Veröffentlichungsnachtrag: 29.11.2026
+Stand: 06.10.2026 (gebundene Cowork-Buildmetadaten) · 3.2.0-rc182 · Veröffentlichungsnachtrag: 30.11.2026
 
-Der aktuelle Quellstand ist RC182-Entwicklungsstand in Paketprüfung. Die
-aktuellen Windows- und Mac-Downloads gehören zum veröffentlichten RC181.
-Die interaktive Abnahme und die menschlichen N3/N4-Produktionsfreigaben
-bleiben offen.
+Der aktuelle Quellstand ist 3.2.0-rc182. Die aktuellen Windows- und
+Mac-Downloads gehören zum veröffentlichten RC182. Die interaktive Abnahme
+und die menschlichen N3/N4-Produktionsfreigaben bleiben offen.
+
+### RC182 – Standalone Windows sowie macOS ZIP und zusätzlich DMG
+
+Quellcommit `aeea4f4cdd851461036827baac5a51d91ab96275` bindet das
+[RC182-Test-Pre-Release](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc182).
+Release-Tag `v3.2.0-rc182`.
+Produktfingerprint `a070179bb0c499c6604b977c9edc99de7f88acf4454331373b09599971aaf729`.
+
+RC182 korrigiert die Ergebnisprüfung im Verlauf, die Darstellung
+unbestätigter Ergebnisstände und den Fensterschluss während der
+Nachbearbeitung. Die geführte Prüfung erhält vorgemerkte Entscheidungen
+bei einem fehlgeschlagenen Schließversuch für dieselbe erneut bestätigte
+Prüfgruppe.
+
+Windows-Quell-, Rust-, Konverter- und Paketprüfungen sind bestanden.
+Apple Silicon und Intel haben die [nativen Mac-Prüfungen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/actions/runs/46487214599)
+bestanden. Die Mac-Pakete sind ad hoc versiegelt. Die interaktive
+Desktopabnahme steht aus. Die Release-Assets sind mit SHA-256 gebunden.
 
 ### RC181 – Standalone Windows sowie macOS ZIP und zusätzlich DMG
 
