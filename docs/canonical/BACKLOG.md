@@ -1,6 +1,40 @@
 # Aktives Entwicklungsbacklog
 
-Stand: 29.11.2026 · Produktstand 3.2.0-rc181 · Testversion veröffentlicht
+Stand: 30.11.2026 · Produktstand 3.2.0-rc182 · Paketprüfung
+
+**BL-010.53 / DS-086 · RC181-Rückmeldungen, 30.11.2026.** Der veröffentlichte
+Windows-Build erreichte auf dem Prüfrechner beim ersten Start mit neuer
+interner Ablage und ohne konfiguriertes Ergebnisziel die betriebsbereite
+Oberfläche. Das vorgeschlagene Ergebnisziel ist keine Startvoraussetzung.
+Die Erststartmeldung auf dem anderen Rechner bleibt ohne eindeutigen
+Fehlercode ungeklärt.
+
+Im Verlauf wurde ein eigener Fehler reproduziert. Während eines laufenden
+Statusabgleichs ging der Klick auf „Bereitstellung erneut prüfen“ verloren.
+Im lokalen Quellstand wartet der Klick auf die laufenden Abfragen und prüft
+den ausgewählten Lauf einmal. Ansichtswechsel, Fensterschluss und
+Verbindungswechsel verwerfen wartende Klicks. Die vorhandenen Nachweise
+für das Öffnen eines Ergebnisordners gelten weiterhin. Der genaue Zustand
+des gemeldeten Laufs bleibt offen. Der veröffentlichte Build enthält diese
+Quellkorrektur noch nicht.
+
+Die anschließende Prüfung bestätigte vier weitere Fehler in den angrenzenden
+Abläufen. Ein bekannter unbestätigter Ergebnisstand konnte nach dem
+Zuklappen oder erneuten Laden der Laufdetails wieder als bereit erscheinen.
+Eine verspätete Antwort einer alten Verbindung konnte die Sperre einer
+neuen Ergebnisprüfung vorzeitig aufheben. Außerdem konnte das native
+Fensterschließen ungespeicherte Nachbearbeitung verwerfen oder eine
+laufende Ergebnisbereitstellung ohne Rückfrage unterbrechen. Die
+Quellkorrekturen halten die Einschränkung beim betroffenen Lauf, prüfen
+die Verbindungszugehörigkeit und fragen beim Schließen nach. Die
+Regressionstests verwenden die Standalone-Renderer mit kontrollierten
+IPC-Antworten.
+
+In der geführten Prüfung verwarf ein fehlgeschlagenes „Zur Verarbeitung“
+bereits vorgemerkte Entscheidungen. Die Oberfläche zeigt sie nach einem
+Fehler erst wieder an, wenn eine frische Abfrage dieselbe Prüf-ID
+bestätigt. Eine andere Prüfgruppe oder ein Verbindungsverlust übernimmt
+keine Eingaben. Der Schließversuch sendet keine Prüfentscheidung.
 
 **BL-050.6 · echter Startup-Befund29.10.nach13:41UTC:** Nutzer startet exakt
 Methodenreview-ZIP2b227eab…/EXEfefad9e8…; alle1198 entpackten Dateien passen.

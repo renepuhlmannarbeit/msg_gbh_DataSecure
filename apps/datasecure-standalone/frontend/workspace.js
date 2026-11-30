@@ -171,6 +171,7 @@
   let historyGeneration = 0, historyRecoveryBusy = false, historySummaryReads = 0,
     historySummaryReadGeneration = 0, historySummaryOwnershipEpoch = 0,
     lastJobSignature = '', problemSignature = '', acknowledged;
+  let releaseQueuedHistoryRecovery = null;
   let lastJobAnnouncement = '', lastJobAnnouncementTerminal = false;
   let workingActionSignature = null;
   const terminalAnnouncementStates = new Set(['results_available', 'completed_without_results', 'export_abandoned', 'failed']);
@@ -329,6 +330,12 @@
   Object.defineProperty(window, '__DATASECURE_RUN_GUIDE__', { value: Object.freeze({
     documents(metadata) {
       if (view !== 'documents' || !metadata || metadata.source !== 'documents' || metadata.batch_id !== documentGuide?.batch_id) return;
+      if (!reconnecting && !contextRequired && metadata.fresh === true && metadata.busy === false &&
+          metadata.dirty === false && metadata.processing_complete === true) {
+        const publication = window.__DATASECURE_PRESENTATION__?.resultPublication(metadata.result_publication);
+        if (publication?.count === metadata.document_count && metadata.document_count > 0)
+          rememberHistoryPublication(metadata.batch_id, publication);
+      }
       documentGuide = metadata; rememberDocumentApproval(metadata); refreshRunGuide();
     },
     overview(batchId) {
@@ -363,6 +370,13 @@
   const expandedHistoryExtras = new Set();
   const historySummaryRequests = new WeakMap();
   const historySummaryRetirements = new Set();
+  // A list receipt for the initial output cannot clear a known restriction
+  // on a later revision. Keep only restrictions, never opening authority.
+  const historyPublicationRestrictions = new Map();
+  function rememberHistoryPublication(batchId, publication) {
+    if (['initial', 'current'].includes(publication.state)) historyPublicationRestrictions.delete(batchId);
+    else historyPublicationRestrictions.set(batchId, publication.state);
+  }
   let historySummaryEpoch = 0;
   let historySignature = '';
   let historyCountObserved = false, historyCountDirty = false, historyCountEpoch = 0,
@@ -519,6 +533,7 @@
     reconnecting = true; contextRequired = true;
     busyGeneration++; historyRecoveryBusy = false; dropOwnership = null; setBusy(false);
     historySummaryOwnershipEpoch++; historySummaryReadGeneration++; historySummaryReads = 0;
+    releaseQueuedHistoryRecovery?.();
     generation++; historyGeneration++; historySummaryEpoch++; historySignature = ''; lastJobSignature = '';
     workingActionSignature = null; current = null;
     for (const retire of historySummaryRetirements) retire();
@@ -553,6 +568,27 @@
   function deliveryFeedback(batchId) {
     feedback('Der Ergebnisordner dieses Laufs ist noch nicht als bereit bestätigt. DataSecure gleicht den Stand erneut ab. Wenn der Hinweis bestehen bleibt, die Hinweise dieses Laufs prüfen; keine neue Kopie starten.', false,
       { batchId, kind: 'delivery-pending' });
+  }
+  async function checkHistoryDelivery(batchId) {
+    if (closed || busy || historyRecoveryBusy || releaseQueuedHistoryRecovery || reconnecting || contextRequired) return;
+    if (historySummaryReads) {
+      // An explicit request waits for the reads already on the Core channel.
+      // Navigation or another connection invalidates that request.
+      const owner = { batchId, kind: 'delivery-waiting' };
+      const navigation = navigationGeneration, connection = connectionEpoch, requestedGeneration = generation;
+      const summariesFinished = new Promise(resolve => { releaseQueuedHistoryRecovery = resolve; });
+      feedback('Ein Statusabgleich läuft. Anschließend prüft DataSecure die Ergebnisdateien dieses Laufs.', false, owner);
+      await summariesFinished;
+      releaseQueuedHistoryRecovery = null;
+      if (closed || busy || reconnecting || contextRequired || navigation !== navigationGeneration ||
+          connection !== connectionEpoch || requestedGeneration !== generation) {
+        if (!closed && feedbackOwner === owner) feedback('');
+        return;
+      }
+    }
+    deliveryFeedback(batchId);
+    await refreshHistory(false, batchId);
+    await refresh();
   }
   function recoveryFeedback(result, batchId) {
     if (!result || result.batch_id !== batchId || !['available', 'pending', 'not_attempted', 'failed'].includes(result.outcome))
@@ -1435,7 +1471,8 @@
     const currentRead = owner => owner && owner.epoch === historySummaryEpoch && owner.connection === connectionEpoch &&
       owner.generation === generation && historySummaryRequests.get(container) === owner.token;
     const load = async () => {
-      if (busy || closed || deferred() || !(view === 'history' || view === 'details' && runDetails?.batchId === entry.batch_id)) return;
+      if (busy || closed || releaseQueuedHistoryRecovery || deferred() ||
+          !(view === 'history' || view === 'details' && runDetails?.batchId === entry.batch_id)) return;
       if (currentRead(pendingRead)) return;
       // Closing retires the visible owner, not the physical serialized read.
       // A quick Markdown-details reopen waits for that read to settle before
@@ -1540,7 +1577,10 @@
         if (pendingRead === owner) pendingRead = null;
         if (ownershipEpoch === historySummaryOwnershipEpoch) {
           historySummaryReads--;
-          if (!historySummaryReads && !closed) schedule(300);
+          if (!historySummaryReads) {
+            releaseQueuedHistoryRecovery?.();
+            if (!closed) schedule(300);
+          }
         }
         if (container.isConnected && historySummaryRequests.get(container) === token) {
           setControlDisabled(reload, false); reload.textContent = reloadLabel; container.removeAttribute('aria-busy');
@@ -1696,6 +1736,11 @@
       // summary buttons that can act on another selected run.
       historySummaryRetirements.clear();
       $('history-list').replaceChildren(); $('run-history-detail').replaceChildren();
+      if (!detailsBatchId) {
+        const recent = new Set(data.entries.slice(0, 5).map(entry => entry.batch_id));
+        for (const batchId of historyPublicationRestrictions.keys())
+          if (!recent.has(batchId)) historyPublicationRestrictions.delete(batchId);
+      }
       $('history-visibility-status').textContent = (Number.isSafeInteger(data.hidden_count) && data.hidden_count > 0
         ? `${data.hidden_count === 1 ? '1 abgeschlossener Lauf' : `${data.hidden_count} abgeschlossene Läufe`} ausgeblendet. ` : '') +
         'Der Verlauf berücksichtigt nur die letzten 5 Läufe. Ältere Läufe rücken beim Ausblenden nicht nach. Dateien und gespeicherte Entscheidungen bleiben erhalten.';
@@ -1900,7 +1945,7 @@
           primary: true, run: () => resumeRun(entry, entry.status === 'review_required') }
           : providing ? null
           : entry.status === 'export_pending' ? { key: 'delivery', label: 'Bereitstellung erneut prüfen', primary: true,
-            run: async () => { deliveryFeedback(entry.batch_id); await refreshHistory(false, entry.batch_id); await refresh(); } }
+            run: () => checkHistoryDelivery(entry.batch_id) }
           : entry.status === 'export_abandoned' ? null
           : !working && hasProblems && !entry.result_count ?
             { key: 'problems-main', label: 'Probleme ansehen', primary: true, run: () => showProblems() }
@@ -1964,12 +2009,14 @@
         // Summary data may improve the next action, but never supersedes an
         // active worker or unprocessed work. File exceptions remain directly
         // visible beside usable results; document opening reloads revisions.
-        let repairObserved = job?.batchId === entry.batch_id && boundRunReview(current)?.phase === 'result_repair_required';
         const updateAction = data => {
           updateRunReview(entry, data);
           const candidate = window.__DATASECURE_PRESENTATION__?.historyReviewProjection(entry, data);
           const ownCurrent = job?.batchId === entry.batch_id && current?.batch_id === entry.batch_id;
-          const displayProof = candidate && (!ownCurrent || boundRunReview(current)) ? candidate : null;
+          const publication = data?.available === true && !data.loading ? window.__DATASECURE_PRESENTATION__?.resultPublication(data.result_publication) : null;
+          if (publication) rememberHistoryPublication(entry.batch_id, publication);
+          const restriction = historyPublicationRestrictions.get(entry.batch_id);
+          const displayProof = candidate && (!restriction || publication) && (!ownCurrent || boundRunReview(current)) ? candidate : null;
           if (historyGuide) historyGuide(displayProof);
           if (finishNext) {
             finishNext.textContent = displayProof ? displayProof.next :
@@ -1978,13 +2025,12 @@
           // Additional historical copies are not a prerequisite for the
           // normal result files. Never turn their approval/ACK counts into
           // another mandatory export or file selection.
-          const publication = data?.available === true && !data.loading ? window.__DATASECURE_PRESENTATION__?.resultPublication(data.result_publication) : null;
           const retainedRestriction = ownCurrent && runReviewSnapshot?.repair_recovery === true && boundRunReview(current);
-          const unsettled = publication && ['pending', 'conflict'].includes(publication.state) ||
+          const unsettled = ['pending', 'conflict'].includes(restriction) ||
             !publication && retainedRestriction?.phase === 'result_pending';
-          const directoryUnavailable = publication?.state === 'unavailable' || !publication && retainedRestriction?.phase === 'results_unavailable';
-          if (candidate && publication) repairObserved = !raw && publication.state === 'repair_required';
-          const needsRepair = !raw && (repairObserved || publication?.state === 'repair_required');
+          const directoryUnavailable = restriction === 'unavailable' || !publication && retainedRestriction?.phase === 'results_unavailable';
+          const needsRepair = !raw && (restriction === 'repair_required' ||
+            !publication && retainedRestriction?.phase === 'result_repair_required');
           stateLabel.textContent = needsRepair ? 'Gespeicherte Anonymisierung sicher nachbearbeiten' : directoryUnavailable ? 'Verarbeitung abgeschlossen · Ergebnisordner nicht verfügbar'
             : unsettled ? 'Verarbeitung beendet · aktueller Ergebnisstand noch nicht bestätigt' : baseStateLabel;
           if (missingLocation && !stateLabel.textContent.includes('Ergebnisordner fehlt')) stateLabel.textContent += ' · Ergebnisordner fehlt';
@@ -2085,6 +2131,7 @@
         statusHeading.className += ' history-status-heading';
         detail.replaceChildren(statusHeading, ...[...detail.children].filter(child => child !== statusHeading));
         list.append(row);
+        if (historyPublicationRestrictions.has(entry.batch_id)) updateAction(null);
         if (focusRequestedSummary) { row.tabIndex = -1; row.focus(); }
       }
       requestedHistorySummaryBatchId = null;
@@ -2105,7 +2152,7 @@
         : 'Verlauf derzeit nicht erreichbar. „Aktualisieren“ prüft nur erneut die lokale Verbindung; es startet keinen Lauf. Wenn das bestehen bleibt, „Diagnose öffnen“ wählen.');
     } }
     finally {
-      if (recovering) { historyRecoveryBusy = false; endBusy(ownership); }
+      if (recovering && ownership === busyGeneration) { historyRecoveryBusy = false; endBusy(ownership); }
       // A changed history snapshot rebuilds its rows. Expanded summaries
       // must not reappear as empty panels; load them only after an exclusive
       // recovery has released the local IPC channel. No unopened row is read.
@@ -2433,13 +2480,15 @@
   $('identities').addEventListener('click', () => perform('open_identity_mappings_directory'));
   // Closing the main window while a run is working (DS-110, 25.11.2026). The
   // shell hands every close request to this renderer and exits by itself when
-  // no answer arrives in time. Nothing working: close at once, as before.
-  // Otherwise the user decides. Pausing is the ordinary pause of that run: the
+  // no answer arrives in time. The user decides if processing, editing or
+  // saving still needs their attention. Pausing is the ordinary pause of a run: the
   // active file is finished, no further file begins, the run stays resumable.
   // A question the user withdraws is told to the shell, so that this request
   // can no longer close the app.
   // What this window knows about work that closing would leave without a window.
   function closeQuestion() {
+    const documentConcern = window.__DATASECURE_DOCUMENTS__?.closeConcern?.();
+    if (documentConcern) return { kind: 'document', reason: documentConcern };
     if (bootstrapFailure) return null; // No core is connected; there is nothing this window could pause.
     if (workStarting) return { kind: 'unknown', reason: 'starting' };
     if (reconnecting && closeStateSeen) return { kind: 'unknown', reason: 'reconnecting' };
@@ -2467,7 +2516,15 @@
     const windowless = 'Den Stand siehst du beim nächsten Öffnen im Verlauf.';
     const anyway = `Wenn du trotzdem jetzt schließt, kann ein Lauf ohne Fenster weiterlaufen. ${windowless}`;
     dialog.dataset.kind = kind; dialog.dataset.reason = reason;
-    if (kind === 'working') {
+    if (kind === 'document') {
+      const unsaved = reason === 'draft';
+      $('close-dialog-title').textContent = unsaved ? 'Die Nachbearbeitung enthält ungespeicherte Änderungen.' : 'Die Nachbearbeitung läuft noch.';
+      $('close-dialog-text').textContent = unsaved
+        ? 'Beim Schließen gehen die ungespeicherten Änderungen dieser Nachbearbeitung verloren. Bereits gespeicherte Stände bleiben erhalten.'
+        : 'DataSecure wartet noch auf die Bestätigung des laufenden Vorgangs. Lass das Fenster offen, bis sein Abschluss angezeigt wird. ' + windowless;
+      $('close-dialog-stay').textContent = 'Fenster offen lassen';
+      $('close-dialog-leave').textContent = unsaved ? 'Änderungen verwerfen und schließen' : 'Trotzdem schließen';
+    } else if (kind === 'working') {
       $('close-dialog-title').textContent = 'Die Verarbeitung ist noch nicht fertig.';
       $('close-dialog-text').textContent = `${total ? `${done} von ${total} ${total === 1 ? 'Datei' : 'Dateien'} ${done === 1 || total === 1 ? 'ist' : 'sind'} fertig. ` : ''}Wenn du jetzt schließt, wird nach der laufenden Datei pausiert. Bereits fertige Dateien bleiben gespeichert; im Ergebnisordner erscheinen die Ergebnisse erst, wenn der ganze Lauf abgeschlossen ist. Den Rest kannst du später im Verlauf fortsetzen. Die Arbeitskopien der offenen Dateien bleiben dafür gespeichert und unterliegen der eingestellten Aufbewahrung.`;
       $('close-dialog-stay').textContent = 'Weiter verarbeiten'; $('close-dialog-leave').textContent = 'Pausieren und schließen';
@@ -2524,7 +2581,7 @@
     // The run stopped working while the question was open. The user had not
     // answered; the window stays and shows what the run reached.
     if (!question) { void withdrawClose(); return; }
-    const transient = dialog.dataset.kind === 'unknown' || ['preparing', 'delivering'].includes(dialog.dataset.reason);
+    const transient = ['unknown', 'document'].includes(dialog.dataset.kind) || ['preparing', 'delivering'].includes(dialog.dataset.reason);
     if (transient && (question.kind !== dialog.dataset.kind || question.reason !== dialog.dataset.reason)) presentClose(question.kind, question.reason);
   }
   function stayOpen() {

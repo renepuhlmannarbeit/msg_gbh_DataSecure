@@ -13,7 +13,7 @@ const el = (id) => document.getElementById(id);
 const counted = (value, one, many) => `${value} ${value === 1 ? one : many}`;
 const state = { draft: null, reviewId: null, cursor: 0, choices: new Map(), history: [],
   rows: [], rowById: new Map(), candidateIndex: new Map(), groups: new Map(), selected: new Set(), inputs: new Map(), page: 0,
-  waiting: false, waitingViewActive: false, handoffAccepted: false, closed: false, disconnected: false, continuing: false, continuationAvailable: false,
+  waiting: false, waitingViewActive: false, handoffAccepted: false, closed: false, closing: false, disconnected: false, continuing: false, continuationAvailable: false,
   generation: 0, loadGeneration: null, pollTimer: null, pollFailures: 0, connectionReady: embedded,
   uncertainAnswer: null, continuationFailure: null, continuationSnapshot: null, lastSession: null };
 const START_FAILURE_TEXT = Object.freeze({
@@ -556,13 +556,17 @@ function undo() {
   (visibleRows().length ? el('exact-text') : el('matrix-filter')).focus();
 }
 
+function snapshotReviewInput(action) {
+  return { reviewId: state.reviewId, action, choices: new Map(state.choices),
+    inputs: new Map(state.inputs), history: state.history.slice(), cursor: state.cursor };
+}
+
 async function sendAnswer(answer) {
   if (state.waiting || (state.closed || state.disconnected) || !state.reviewId) return;
   invalidateLoads();
   const generation = state.generation;
   const markdownContact = state.draft?.ocr_contact_review === true && state.draft.processing_mode === 'markdown-only';
-  const pending = { reviewId: state.reviewId, action: answer.action,
-    choices: new Map(state.choices), inputs: new Map(state.inputs), history: state.history.slice(), cursor: state.cursor };
+  const pending = snapshotReviewInput(answer.action);
   state.waiting = true;
   try {
     const result = await invoke('submit_review', { reviewId: state.reviewId, answer });
@@ -636,7 +640,9 @@ async function poll(manual = false) {
         state.continuationFailure = null;
         setWaiting('Dieses Prüffenster ist nicht mehr mit dem ausgewählten Lauf verbunden. Schließe es und öffne die Prüfung beim passenden Lauf erneut.', false);
         return;
-      } else setWaiting(state.uncertainAnswer
+      } else setWaiting(state.uncertainAnswer?.action === 'close'
+        ? 'Das Verlassen der Prüfung wurde nicht bestätigt. DataSecure fragt den aktuellen Prüfschritt erneut ab.'
+        : state.uncertainAnswer
         ? 'Die Bestätigung deiner Entscheidung ist unklar. DataSecure prüft den zugehörigen Lauf. Bereits geprüfte Ergebnisse können verfügbar sein; die Entscheidung wird nicht automatisch erneut gesendet.'
         : state.continuationFailure
           ? `${reviewFailureMessage({ ...state.continuationSnapshot, error_code: state.continuationFailure, retry_available: false })}\nBeim letzten Fortsetzungsversuch wurde dieser Fehler gemeldet. DataSecure prüft den aktuellen Laufstatus; bitte nicht erneut starten.`
@@ -687,7 +693,9 @@ async function poll(manual = false) {
     }
     render();
     if (pending?.reviewId === session.review_id) {
-      const unconfirmed = 'Die Entscheidung ist nicht bestätigt; dieser Prüfschritt ist weiterhin offen. Deine Eingaben sind erhalten. Bitte prüfen und bewusst erneut freigeben oder später entscheiden.';
+      const unconfirmed = pending.action === 'close'
+        ? 'Das Verlassen der Prüfung wurde nicht bestätigt. Dieser Prüfschritt ist weiterhin offen. Deine Eingaben wurden wieder angezeigt.'
+        : 'Die Entscheidung ist nicht bestätigt; dieser Prüfschritt ist weiterhin offen. Deine Eingaben sind erhalten. Bitte prüfen und bewusst erneut freigeben oder später entscheiden.';
       el('summary').textContent = unconfirmed;
       // The embedded review hides its header including #summary; the status
       // line above the list is visible in both presentations.
@@ -702,7 +710,9 @@ async function poll(manual = false) {
     state.waiting = false;
     state.continuationAvailable = false;
     state.pollFailures += 1;
-    setWaiting(state.uncertainAnswer
+    setWaiting(state.uncertainAnswer?.action === 'close'
+      ? 'Das Verlassen der Prüfung und ihr aktueller Stand sind noch nicht bestätigt. DataSecure fragt den Prüfschritt erneut ab.'
+      : state.uncertainAnswer
       ? 'Die Bestätigung deiner Entscheidung und der Laufstatus konnten noch nicht sicher ermittelt werden. Bereits geprüfte Ergebnisse können verfügbar sein. DataSecure fragt den Status erneut ab; die Entscheidung wird nicht automatisch wiederholt.'
       : state.continuationFailure
         ? `${reviewFailureMessage({ ...state.continuationSnapshot, error_code: state.continuationFailure, retry_available: false })}\nDer aktuelle Laufstatus wird erneut abgefragt.`
@@ -719,7 +729,7 @@ async function poll(manual = false) {
 }
 
 async function continueReview() {
-  if (!invoke || (state.closed || state.disconnected) || state.continuing || !state.continuationAvailable) return;
+  if (!invoke || (state.closed || state.disconnected || state.closing) || state.continuing || !state.continuationAvailable) return;
   invalidateLoads();
   const generation = state.generation;
   state.continuing = true;
@@ -749,19 +759,31 @@ async function continueReview() {
 }
 
 async function closeReviewWindow() {
-  if (state.closed) return;
+  if (state.closed || state.closing) return;
   invalidateLoads();
+  const generation = state.generation;
+  const pending = state.draft && (state.choices.size || state.inputs.size) ? snapshotReviewInput('close') : state.uncertainAnswer;
   const closingMessage = state.draft ? 'Die Prüfung wird verlassen.' : el('waiting-text').textContent;
   clearDraft();
-  setWaiting(closingMessage);
   state.uncertainAnswer = null;
-  state.closed = true;
-  try { await invoke('close_review_window'); }
+  state.continuationAvailable = false;
+  state.waiting = true;
+  state.closing = true;
+  setWaiting(closingMessage);
+  try {
+    const response = await invoke('close_review_window');
+    if (response?.ok !== true) throw Error('review close not confirmed');
+    if (generation === state.generation) state.closed = true;
+  }
   catch {
-    state.closed = false;
+    if (generation !== state.generation) return;
+    // Failed delivery of the native reply does not establish that the review
+    // stayed open. Restore staged values only after a fresh matching read.
+    state.uncertainAnswer = pending;
+    state.waiting = false;
     setWaiting(embedded ? 'Die Prüfung konnte nicht verlassen werden. Bitte erneut versuchen; der Lauf bleibt lokal gespeichert.' : 'Das Fenster konnte nicht automatisch geschlossen werden. Bitte über das X in der Titelleiste schließen. Der Lauf bleibt sicher gespeichert.');
     schedulePoll();
-  }
+  } finally { state.closing = false; }
 }
 
 function changeContact(id, value, selectionStart, selectionEnd) {

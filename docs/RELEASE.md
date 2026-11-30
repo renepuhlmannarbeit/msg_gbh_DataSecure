@@ -1,10 +1,11 @@
 # Release- und Distributionsvertrag
 
-Stand: 06.10.2026 (gebundene Cowork-Buildmetadaten) · 3.2.0-rc181 · Veröffentlichungsnachtrag: 29.11.2026
+Stand: 06.10.2026 (gebundene Cowork-Buildmetadaten) · 3.2.0-rc182 · Veröffentlichungsnachtrag: 29.11.2026
 
-Der aktuelle Quellstand ist 3.2.0-rc181. Die aktuellen Windows- und Mac-Downloads
-gehören zum veröffentlichten RC181. Die interaktive Abnahme und die
-menschlichen N3/N4-Produktionsfreigaben bleiben offen.
+Der aktuelle Quellstand ist RC182-Entwicklungsstand in Paketprüfung. Die
+aktuellen Windows- und Mac-Downloads gehören zum veröffentlichten RC181.
+Die interaktive Abnahme und die menschlichen N3/N4-Produktionsfreigaben
+bleiben offen.
 
 ### RC181 – Standalone Windows sowie macOS ZIP und zusätzlich DMG
 

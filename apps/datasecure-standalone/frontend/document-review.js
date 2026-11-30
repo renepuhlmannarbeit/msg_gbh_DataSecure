@@ -1284,6 +1284,7 @@
   }
   window.__DATASECURE_DOCUMENTS__ = Object.freeze({
     activeBatchId() { return batchId; },
+    closeConcern() { return navigationDraft() ? 'draft' : busy ? 'busy' : null; },
     canOpen(id) {
       if (busy) {
         status('Der lokale Prüfvorgang läuft noch. Warte auf den gespeicherten Stand, bevor du einen anderen Lauf öffnest.');

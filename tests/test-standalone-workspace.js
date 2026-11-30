@@ -3268,6 +3268,72 @@ testAsync('a recovery reply for another run cannot claim this result folder is a
   assert.match(h.el('feedback').className, /error/u);
 });
 
+testAsync('history delivery waits for a running summary and drops a retired request', async () => {
+  for (const interruption of [null, 'navigation', 'close', 'connection']) {
+    let releaseSummary;
+    const summaryRead = new Promise(resolve => { releaseSummary = resolve; });
+    const h = harness({ invoke(command, args, fallback, model) {
+      if (command === 'get_document_review_history_summary') return summaryRead;
+      if (command !== 'get_run_history' || args?.recoverExports !== true) return fallback();
+      model.entries[0] = { ...model.entries[0], status: 'results_available', result_location: 'available', results_available: true };
+      return { local_ui_only: true, external_disclosure: false, entries: model.entries,
+        export_recovery: { batch_id: args.recoverBatchId, outcome: 'available' } };
+    } });
+    const attempts = () => h.calls.filter(call => call.command === 'get_run_history' && call.args?.recoverExports === true);
+    await tick();
+    h.model.entries = [{ batch_id: B, processing_mode: 'markdown-and-anonymize', status: 'export_pending',
+      selected_count: 1, result_count: 1, failed_count: 0 }];
+    await h.act('nav-history');
+    await toggleHistorySummary(h, B);
+    assert.equal(h.calls.filter(call => call.command === 'get_document_review_history_summary').length, 1);
+    await h.act(`history-${B}-delivery`);
+    await h.act(`history-${B}-delivery`);
+    assert.equal(attempts().length, 0, 'the summary still owns the Core read');
+    assert.match(h.el('feedback').textContent, /Ein Statusabgleich läuft/u);
+    if (interruption === 'navigation') await h.act('nav-new');
+    if (interruption === 'close') h.windowEvents.get('beforeunload')();
+    if (interruption === 'connection')
+      h.listeners.get('datasecure-connection')({ payload: { epoch: 2, state: 'recovering' } });
+    releaseSummary(reviewSummary());
+    await tick(); await tick();
+    assert.equal(attempts().length, interruption ? 0 : 1, 'only a current explicit click survives a read');
+    if (!interruption) {
+      assert.equal(attempts()[0].args.recoverBatchId, B);
+      assert.equal(h.el(`history-${B}-results`).textContent, 'Ergebnisordner öffnen');
+    }
+  }
+});
+
+testAsync('a late previous-session result check cannot release a new result check', async () => {
+  const checks = new Map();
+  const h = harness({ invoke(command, args, fallback) {
+    if (command === 'get_run_history' && args?.recoverExports === true)
+      return new Promise(resolve => checks.set(args.recoverBatchId, resolve));
+    return fallback();
+  } });
+  const pending = batch_id => ({ batch_id, processing_mode: 'markdown-and-anonymize', status: 'export_pending',
+    selected_count: 1, result_count: 1, failed_count: 0 });
+  const ordinaryReads = () => h.calls.filter(call => call.command === 'get_run_history' && !call.args?.recoverExports).length;
+  await tick();
+  h.model.entries = [pending(B)]; await h.act('nav-history'); await h.act(`history-${B}-delivery`);
+  h.listeners.get('datasecure-connection')({ payload: { epoch: 2, state: 'recovering' } });
+  h.model.entries = [pending(A)];
+  h.listeners.get('datasecure-connection')({ payload: { epoch: 2, state: 'ready' } });
+  await h.act('connection-retry'); await tick();
+  await h.act(`history-${A}-delivery`);
+  const before = ordinaryReads();
+  checks.get(B)({ local_ui_only: true, external_disclosure: false, entries: [pending(B)],
+    export_recovery: { batch_id: B, outcome: 'pending' } });
+  await tick();
+  await h.act('nav-history');
+  assert.equal(ordinaryReads(), before, 'incoming reads must wait for the new owner');
+  checks.get(A)({ local_ui_only: true, external_disclosure: false, entries: [pending(A)],
+    export_recovery: { batch_id: A, outcome: 'pending' } });
+  await tick();
+  assert.equal(h.el('refresh-history').disabled, false);
+  assert.match(h.el('feedback').textContent, /noch nicht als vollständig bestätigt/u);
+});
+
 testAsync('explicit result recovery owns IPC while pending; background polls and duplicate clicks do not queue', async () => {
   let release;
   const held = new Promise(resolve => { release = resolve; });
@@ -5099,6 +5165,38 @@ testAsync('entity-change guidance describes consequential saving and automatic c
   assert.doesNotMatch(copy, /ausdrücklich freigeben; ein Export startet dadurch nicht/u);
 });
 
+testAsync('a known pending result is not presented as ready after collapsing or reloading its history row', async () => {
+  let publication = { state: 'pending', generation_id: null, count: 2, current_revision: 1 };
+  const h = harness({ invoke(command, args, fallback) {
+    if (command === 'get_document_review_history_summary') {
+      assert.equal(args.batchId, B);
+      if (!publication) throw Error('DOCUMENT_REVIEW_INVALID');
+      return reviewSummary({ result_publication: publication });
+    }
+    return fallback();
+  } });
+  await tick();
+  h.model.entries = [{ ...markdownHistoryEntry(B), processing_mode: 'markdown-and-anonymize', completed_count: 2, failed_count: 0 },
+    markdownHistoryEntry(A)];
+  const opener = () => h.el(`history-${B}-results`);
+  await h.act('nav-history');
+  await toggleHistorySummary(h, B);
+  assert.equal(opener().disabled, true, 'the current result check found a pending revision');
+  await toggleHistorySummary(h, B);
+  assert.equal(opener().disabled, true, 'collapsing the explanation cannot make the results ready');
+  assert.equal(h.el(`history-${A}-results`).disabled, false, 'the restriction is owned by one run');
+  await h.act('refresh-history');
+  assert.equal(opener().disabled, true, 'a list refresh is not new evidence about the revision');
+  publication = null;
+  await toggleHistorySummary(h, B);
+  assert.equal(opener().disabled, true, 'a failed revision check cannot make the results ready');
+  await h.act(opener());
+  assert.equal(h.calls.some(call => call.command === 'open_history_results'), false);
+  publication = { state: 'current', generation_id: 'e'.repeat(32), count: 2, current_revision: 1 };
+  await h.act(`history-${B}-summary-reload`);
+  assert.equal(opener().disabled, false, 'only a successful check of the same run releases the restriction');
+});
+
 testAsync('rendered history summary needs no second approval/export and remains strictly read-only', async () => {
   const h = harness({ invoke(command, _args, fallback) {
     return command === 'get_document_review_history_summary' ? reviewSummary() : fallback();
@@ -5883,6 +5981,65 @@ function closeHarness(extra = {}) {
   return { h, answers, seen, requestClose, commands, release: () => release() };
 }
 const closeAnyway = 'Wenn du trotzdem jetzt schließt, kann ein Lauf ohne Fenster weiterlaufen. Den Stand siehst du beim nächsten Öffnen im Verlauf.';
+testAsync('the native window close protects an unsaved document draft', async () => {
+  const response = documentResponse('markdown-only', 1);
+  const h = harness({ documentRenderer: true, invoke(command, args, fallback) {
+    if (command === 'get_document_reviews') return response;
+    if (command === 'get_document_review_chunk') return { ...response.documents[0], chunk_index: 0,
+      original_text: 'Synthetic private source', markdown: 'Synthetic private draft', local_ui_only: true, external_disclosure: false };
+    if (['acknowledge_close_request', 'confirm_close', 'decline_close_request'].includes(command)) return { ok: true };
+    return fallback();
+  } }); await tick();
+  h.model.entries = [markdownHistoryEntry(B, { selected_count: 1, result_count: 1 })];
+  await h.act('nav-history'); await h.act(`history-${B}-documents`);
+  await h.act(descendants(h.el('documents-list'), node => node.tagName === 'BUTTON')[0]);
+  h.el('document-markdown').value = 'Unsaved draft bound to B'; await h.act('document-markdown', 'input');
+  const close = h.listeners.get('datasecure-close-requested');
+  const commands = name => h.calls.filter(call => call.command === name).map(call => call.args.request);
+  await close({ payload: { request: 1 } });
+  assert.deepEqual(commands('confirm_close'), [], 'the native window cannot close the same draft that blocks navigation');
+  assert.deepEqual(commands('acknowledge_close_request'), [1]);
+  assert.match(h.el('close-dialog-text').textContent, /ungespeicherte/u);
+  await h.act('close-dialog-stay');
+  assert.deepEqual(commands('decline_close_request'), [1]);
+  assert.equal(h.el('document-markdown').value, 'Unsaved draft bound to B');
+  await close({ payload: { request: 2 } });
+  await h.act('close-dialog-leave');
+  assert.deepEqual(commands('confirm_close'), [2], 'explicit confirmation can discard only this uncommitted draft');
+  noAutomaticDecision(h);
+});
+
+testAsync('the native window close offers to wait for a result publication already in progress', async () => {
+  const response = { ...documentResponse('markdown-and-anonymize', 1), processing_complete: true };
+  const pending = { state: 'pending', generation_id: null, count: 1, current_revision: 1 };
+  const published = { state: 'current', generation_id: 'e'.repeat(32), count: 1, current_revision: 1 };
+  let completePublication;
+  const h = harness({ documentRenderer: true, invoke(command, args, fallback) {
+    if (command === 'get_document_reviews') return { ...response, result_publication: pending };
+    if (command === 'get_document_review_history_summary') return reviewSummary({ reviewable_count: 1,
+      approved_count: 0, result_publication: pending });
+    if (command === 'publish_result_documents') return new Promise(resolve => { completePublication = resolve; });
+    if (['acknowledge_close_request', 'confirm_close', 'decline_close_request'].includes(command)) return { ok: true };
+    return fallback();
+  } });
+  await tick();
+  h.model.entries = [markdownHistoryEntry(B, { processing_mode: 'markdown-and-anonymize', selected_count: 1, result_count: 1 })];
+  await h.act('nav-history'); await toggleHistorySummary(h, B); await toggleHistorySummary(h, B);
+  await h.act(`history-${B}-documents`); await h.act('documents-publish');
+  assert.equal(typeof completePublication, 'function');
+  await h.listeners.get('datasecure-close-requested')({ payload: { request: 1 } });
+  assert.equal(h.calls.some(call => call.command === 'confirm_close'), false);
+  assert.match(h.el('close-dialog-title').textContent, /Nachbearbeitung läuft noch/u);
+  completePublication({ ok: true, batch_id: B, result_publication: published, local_ui_only: true, external_disclosure: false });
+  await tick(); await h.poll();
+  assert.equal(h.el('close-dialog').open, false, 'completion retires the question and keeps the window open');
+  assert.equal(h.calls.filter(call => call.command === 'decline_close_request').length, 1);
+  assert.equal(h.el('documents-open-results').disabled, false);
+  await h.act('nav-history');
+  assert.equal(h.el(`history-${B}-results`).disabled, false, 'the successful publication of this same run clears the old restriction');
+  assert.equal(h.calls.filter(call => call.command === 'publish_result_documents').length, 1);
+});
+
 testAsync('closing without a working run closes at once and asks nothing', async () => {
   const { h, requestClose, commands } = closeHarness(); await tick(); await tick();
   assert.equal(typeof h.listeners.get('datasecure-close-requested'), 'function');

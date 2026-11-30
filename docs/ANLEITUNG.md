@@ -1,6 +1,6 @@
 # Anleitung: Dateien mit GBH DataSecure anonymisieren
 
-Stand: 11.09.2026 · Version 3.2.0 RC181 · Cowork-Plugin
+Stand: 11.09.2026 · Version 3.2.0 RC182 · Cowork-Plugin
 
 Für die eigenständige App gelten die Startanleitungen für
 [Windows](../apps/datasecure-standalone/START-WINDOWS.md) und

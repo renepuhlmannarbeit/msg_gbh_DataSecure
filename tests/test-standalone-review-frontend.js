@@ -705,6 +705,44 @@ testAsync('each new private render resets the waiting boundary and clears staged
   assert.equal(h.timers.length, 0);
 });
 
+for (const sameReview of [true, false]) testAsync(`a refused review close restores draft choices only for the same fresh review: ${sameReview}`, async () => {
+  const first = { ready: true, review_id: 'a'.repeat(32), chunk_count: 1 };
+  const next = { ...first, review_id: (sameReview ? 'a' : 'b').repeat(32) };
+  const h = harness([first, next], false, false, { invoke(command, args, normal) {
+    if (command === 'close_review_window') throw Error('close refused');
+    return normal(command, args);
+  } });
+  await new Promise(resolve => setImmediate(resolve));
+  selectAll(h); applySelected(h, 'keep');
+  assert.equal(h.element('release').disabled, false);
+  await h.callbacks.get('close-review')();
+  assert.equal(h.element('review').hidden, true, 'private choices are hidden while the close result is reconciled');
+  await h.timers.shift()();
+  assert.equal(h.element('review').hidden, false);
+  assert.equal(h.element('release').disabled, !sameReview);
+  if (sameReview) assert.match(h.element('matrix-message').textContent, /Verlassen der Prüfung wurde nicht bestätigt/u);
+  assert.equal(h.calls.filter(call => call.command === 'close_review_window').length, 1);
+  assert.equal(h.calls.some(call => call.command === 'submit_review'), false);
+});
+
+testAsync('a lost connection during review close cannot restore the retired review', async () => {
+  let rejectClose;
+  const h = harness(null, false, false, { invoke(command, args, normal) {
+    if (command === 'close_review_window') return new Promise((_, reject) => { rejectClose = reject; });
+    return normal(command, args);
+  } });
+  await new Promise(resolve => setImmediate(resolve));
+  selectAll(h); applySelected(h, 'keep');
+  const closing = h.callbacks.get('close-review')();
+  h.listeners.get('datasecure-connection')({ payload: { state: 'recovering', epoch: 3 } });
+  rejectClose(Error('close reply missing')); await closing;
+  assert.equal(h.element('review').hidden, true);
+  assert.match(h.element('waiting-text').textContent, /Verbindung wurde unterbrochen/u);
+  assert.equal(h.timers.length, 0);
+  assert.equal(h.calls.filter(call => call.command === 'get_review_session').length, 1);
+  assert.equal(h.calls.some(call => call.command === 'submit_review'), false);
+});
+
 testAsync('a stale background status reply cannot replace a new group after failed close recovery', async () => {
   let allowOldStatus, reads = 0;
   const pending = new Promise(resolve => { allowOldStatus = resolve; });
