@@ -133,7 +133,7 @@ function harness(sessions = null, allowOrganizationReview = false, singleFinding
   const presentation = fs.readFileSync(path.join(__dirname, '../apps/datasecure-standalone/frontend/workflow-presentation.js'), 'utf8');
   vm.runInNewContext(presentation + '\n' + source, { window, document: { getElementById: element, createElement, body: { classList: { add() {} } } }, TextDecoder, atob },
     { filename: 'review.js' });
-  return { element, callbacks, calls, draft, timers, timerDelays, mutations, listeners, windowCallbacks,
+  return { element, callbacks, calls, draft, timers, timerDelays, mutations, listeners, windowCallbacks, window,
     activeElement: () => activeElement, unlistens: () => unlistens };
 }
 
@@ -1486,6 +1486,18 @@ testAsync('embedded review relies on its workspace owner without requiring a sec
   h.windowCallbacks.get('beforeunload')();
   const count = h.calls.length; h.callbacks.get('retry')();
   assert.equal(h.calls.length, count);
+});
+
+testAsync('the embedded guide reports only whether staged decisions would be lost', async () => {
+  const h = harness(null, false, false, { embedded: true });
+  await new Promise(resolve => setImmediate(resolve));
+  const hasDraft = h.window.__DATASECURE_REVIEW_HAS_DRAFT__;
+  assert.equal(hasDraft(), false);
+  selectAll(h); applySelected(h, 'keep');
+  assert.equal(hasDraft(), true);
+  assert.equal(h.calls.some(call => call.command === 'submit_review'), false);
+  h.windowCallbacks.get('beforeunload')();
+  assert.equal(hasDraft(), false);
 });
 
 testAsync('the explicit handoff button counts actual occurrence decisions, not grouped rows', async () => {

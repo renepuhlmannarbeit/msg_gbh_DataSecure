@@ -1,6 +1,6 @@
 # DataSecure Standalone – UAT-Testkit
 
-Stand: 29.11.2026 · Engineering-Pilot 3.2.0-rc182
+Stand: 29.11.2026 · Engineering-Pilot 3.2.0-rc183
 
 Dieses Kit beschreibt die sichtbare Desktopprüfung für **RC182 auf Windows
 x64, macOS Apple Silicon und macOS Intel**. Die [Testpakete und Prüfsummen](https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/tag/v3.2.0-rc182)

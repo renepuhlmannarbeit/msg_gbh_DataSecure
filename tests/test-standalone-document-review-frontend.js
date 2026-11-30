@@ -1471,6 +1471,30 @@ testAsync('normalised complex table is a nonblocking notice, not an automatic pr
   assert.equal(h.calls.some(call=>isDecision(call)||['publish_result_documents','continue_history_batch'].includes(call.command)),false);
 });
 
+testAsync('optional Markdown correction initially shows available files when no editable file has a content notice', async () => {
+  for (const unavailableNotice of [false, true]) {
+    const unavailable = { document_id: '3'.repeat(32), name: 'Unavailable.pdf', reason_code: 'RESULTS_MISSING' };
+    const h = harness({ invoke(command) {
+      if (command !== 'get_document_reviews') return;
+      return { local_ui_only: true, external_disclosure: false, processing_mode: 'markdown-only', documents: structuredClone(h.rows),
+        unavailable: unavailableNotice ? [unavailable] : [], not_processed_documents: [], conversion_feedback: {
+          schema: 'datasecure-conversion-feedback/1', ocr_enabled: true, selected_count: unavailableNotice ? 3 : 2,
+          result_count: unavailableNotice ? 3 : 2, not_converted_count: 0, ocr_omitted_count: 0, error_count: 0,
+          content_notice_count: Number(unavailableNotice), pending_count: 0, complete: true },
+        content_notices: unavailableNotice ? [{ document_id: unavailable.document_id, name: unavailable.name,
+          reason_codes: ['SOURCE_COVERAGE_UNVERIFIED'] }] : [] };
+    }});
+    h.rows.forEach(row => { row.processing_mode = 'markdown-only'; });
+    await h.api.open('a'.repeat(64));
+    assert.equal(h.el('documents-filter').value, 'all');
+    assert.equal(h.el('documents-list').children.length, 2);
+    h.el('documents-filter').value = 'notices'; await h.act('documents-filter', 'change');
+    await h.act('documents-reload');
+    assert.equal(h.el('documents-filter').value, 'notices', 'an explicit filter survives refresh');
+    assert.match(textTree(h.el('documents-list')), /Keine verfügbaren Dateien mit Inhaltshinweisen/u);
+  }
+});
+
 testAsync('bound raw notices filter the optional editor; selection and navigation stay within the visible files', async () => {
   const h = harness({ invoke(command) {
     if (command !== 'get_document_reviews') return;

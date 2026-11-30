@@ -2492,6 +2492,10 @@
     if (bootstrapFailure) return null; // No core is connected; there is nothing this window could pause.
     if (workStarting) return { kind: 'unknown', reason: 'starting' };
     if (reconnecting && closeStateSeen) return { kind: 'unknown', reason: 'reconnecting' };
+    // The local review frame reports only whether staged input is at risk.
+    if (view === 'review' && reviewOrigin && !reviewOrigin.closing &&
+        $('review-frame').contentDocument?.defaultView?.__DATASECURE_REVIEW_HAS_DRAFT__?.() === true)
+      return { kind: 'document', reason: 'guided-draft' };
     if (!runWorking(current)) return null;
     if (current.pause_requested === true || closeAfterPause) return { kind: 'pausing', reason: '' };
     if (current.state === 'processing' && validBatchId(current.batch_id)) return { kind: 'working', reason: '' };
@@ -2517,11 +2521,14 @@
     const anyway = `Wenn du trotzdem jetzt schließt, kann ein Lauf ohne Fenster weiterlaufen. ${windowless}`;
     dialog.dataset.kind = kind; dialog.dataset.reason = reason;
     if (kind === 'document') {
-      const unsaved = reason === 'draft';
-      $('close-dialog-title').textContent = unsaved ? 'Die Nachbearbeitung enthält ungespeicherte Änderungen.' : 'Die Nachbearbeitung läuft noch.';
-      $('close-dialog-text').textContent = unsaved
-        ? 'Beim Schließen gehen die ungespeicherten Änderungen dieser Nachbearbeitung verloren. Bereits gespeicherte Stände bleiben erhalten.'
-        : 'DataSecure wartet noch auf die Bestätigung des laufenden Vorgangs. Lass das Fenster offen, bis sein Abschluss angezeigt wird. ' + windowless;
+      const guidedDraft = reason === 'guided-draft';
+      const unsaved = reason === 'draft' || guidedDraft;
+      $('close-dialog-title').textContent = guidedDraft ? 'Die Prüfung enthält ungespeicherte Entscheidungen.'
+        : unsaved ? 'Die Nachbearbeitung enthält ungespeicherte Änderungen.' : 'Die Nachbearbeitung läuft noch.';
+      $('close-dialog-text').textContent = guidedDraft
+        ? 'Vorgemerkte Eingaben können beim Schließen verloren gehen. Bereits gespeicherte Entscheidungen bleiben erhalten.'
+        : unsaved ? 'Beim Schließen gehen die ungespeicherten Änderungen dieser Nachbearbeitung verloren. Bereits gespeicherte Stände bleiben erhalten.'
+          : 'DataSecure wartet noch auf die Bestätigung des laufenden Vorgangs. Lass das Fenster offen, bis sein Abschluss angezeigt wird. ' + windowless;
       $('close-dialog-stay').textContent = 'Fenster offen lassen';
       $('close-dialog-leave').textContent = unsaved ? 'Änderungen verwerfen und schließen' : 'Trotzdem schließen';
     } else if (kind === 'working') {

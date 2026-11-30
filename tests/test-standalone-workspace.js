@@ -5981,6 +5981,29 @@ function closeHarness(extra = {}) {
   return { h, answers, seen, requestClose, commands, release: () => release() };
 }
 const closeAnyway = 'Wenn du trotzdem jetzt schließt, kann ein Lauf ohne Fenster weiterlaufen. Den Stand siehst du beim nächsten Öffnen im Verlauf.';
+testAsync('native close asks before leaving a staged guided decision on the active review frame', async () => {
+  const h = await openDeferredGuideFixture('markdown-and-anonymize', (command, args, fallback) =>
+    ['acknowledge_close_request', 'confirm_close', 'decline_close_request'].includes(command) ? { ok: true } : fallback());
+  assert.equal(h.el('review-view').hidden, false);
+  h.model.state = { state: 'review_required', batch_id: B, processing_mode: 'markdown-and-anonymize', selected_count: 1 };
+  await h.poll();
+  let staged = true;
+  h.el('review-frame').contentDocument = { defaultView: { __DATASECURE_REVIEW_HAS_DRAFT__: () => staged } };
+  const close = h.listeners.get('datasecure-close-requested');
+  const requests = name => h.calls.filter(call => call.command === name).map(call => call.args.request);
+  await close({ payload: { request: 1 } });
+  assert.equal(h.el('close-dialog').open, true);
+  assert.match(h.el('close-dialog-title').textContent, /Prüfung.*ungespeicherte Entscheidungen/u);
+  assert.deepEqual(requests('acknowledge_close_request'), [1]);
+  assert.deepEqual(requests('confirm_close'), []);
+  await h.act('close-dialog-stay'); await tick();
+  assert.deepEqual(requests('decline_close_request'), [1]);
+  assert.equal(staged, true);
+  assert.equal(h.el('review-view').hidden, false);
+  staged = false;
+  await close({ payload: { request: 2 } });
+  assert.deepEqual(requests('confirm_close'), [2]);
+});
 testAsync('the native window close protects an unsaved document draft', async () => {
   const response = documentResponse('markdown-only', 1);
   const h = harness({ documentRenderer: true, invoke(command, args, fallback) {

@@ -16,6 +16,10 @@ const state = { draft: null, reviewId: null, cursor: 0, choices: new Map(), hist
   waiting: false, waitingViewActive: false, handoffAccepted: false, closed: false, closing: false, disconnected: false, continuing: false, continuationAvailable: false,
   generation: 0, loadGeneration: null, pollTimer: null, pollFailures: 0, connectionReady: embedded,
   uncertainAnswer: null, continuationFailure: null, continuationSnapshot: null, lastSession: null };
+const hasStagedInput = input => input.choices.size > 0 || input.inputs.size > 0;
+if (embedded) Object.defineProperty(window, '__DATASECURE_REVIEW_HAS_DRAFT__', { value: () =>
+  !state.closed && !state.closing && !state.disconnected &&
+  (state.draft ? hasStagedInput(state) : state.uncertainAnswer !== null && hasStagedInput(state.uncertainAnswer)) });
 const START_FAILURE_TEXT = Object.freeze({
   LOCAL_REVIEW_START_MISSING: 'Eine benötigte lokale Laufzeit oder Prüfkomponente wurde nicht gefunden.',
   LOCAL_REVIEW_START_DENIED: 'Das Betriebssystem hat den Start der lokalen Prüfkomponente verweigert. Prüfe Ausführungsrechte und Sicherheitsrichtlinien.',
@@ -762,7 +766,7 @@ async function closeReviewWindow() {
   if (state.closed || state.closing) return;
   invalidateLoads();
   const generation = state.generation;
-  const pending = state.draft && (state.choices.size || state.inputs.size) ? snapshotReviewInput('close') : state.uncertainAnswer;
+  const pending = state.draft && hasStagedInput(state) ? snapshotReviewInput('close') : state.uncertainAnswer;
   const closingMessage = state.draft ? 'Die Prüfung wird verlassen.' : el('waiting-text').textContent;
   clearDraft();
   state.uncertainAnswer = null;

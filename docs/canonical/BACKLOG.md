@@ -1,6 +1,6 @@
 # Aktives Entwicklungsbacklog
 
-Stand: 30.11.2026 · Produktstand 3.2.0-rc182 · Testversion veröffentlicht
+Stand: 30.11.2026 · Produktstand 3.2.0-rc183 · Paketprüfung
 
 **BL-010.53 / DS-086 · RC181-Rückmeldungen, 30.11.2026.** Der veröffentlichte
 Windows-Build erreichte auf dem Prüfrechner beim ersten Start mit neuer
@@ -34,6 +34,21 @@ bereits vorgemerkte Entscheidungen. Die Oberfläche zeigt sie nach einem
 Fehler erst wieder an, wenn eine frische Abfrage dieselbe Prüf-ID
 bestätigt. Eine andere Prüfgruppe oder ein Verbindungsverlust übernimmt
 keine Eingaben. Der Schließversuch sendet keine Prüfentscheidung.
+
+**BL-010.53 / DS-086 · RC182-Nachprüfung, 30.11.2026.** Die optionale
+Markdown-Nachkorrektur öffnete im veröffentlichten Windows-Paket mit dem
+leeren Filter „Mit Hinweisen“, obwohl zwei bearbeitbare Dateien vorhanden
+waren. RC183 startet in „Alle Dateien“, wenn kein
+bearbeitbares Dokument einen gebundenen Inhaltshinweis hat. Eine bewusst
+gewählte Ansicht bleibt beim erneuten Laden erhalten.
+
+Die geführte Prüfung konnte vorgemerkte Eingaben beim nativen
+Fensterschließen ohne passende Rückfrage verlieren. RC183
+fragt die eigene eingebettete Prüfoberfläche nur nach einem booleschen
+Entwurfsstatus ab und warnt bei gefährdeten Eingaben. Ohne Entwurf greift
+die bisherige Entscheidung über das Schließen. Beim Abbrechen bleibt die
+Prüfoberfläche erhalten. Die Regression verwendet die tatsächlichen
+Renderer mit kontrollierten IPC-Antworten.
 
 **BL-050.6 · echter Startup-Befund29.10.nach13:41UTC:** Nutzer startet exakt
 Methodenreview-ZIP2b227eab…/EXEfefad9e8…; alle1198 entpackten Dateien passen.

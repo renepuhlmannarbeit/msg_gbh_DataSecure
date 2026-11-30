@@ -101,7 +101,7 @@
   let exportFolderNeeded = false;
   let exportPreparationPending = false;
   let documentProblemCount = 0, documentOmissionCount = 0, processingComplete = false, confirmedCopy = null, completedCopyCount = 0, loading = false;
-  let contentNotices = null, filterMode = 'notices';
+  let contentNotices = null, filterMode = null;
   let sourceNoticeFacts = null;
   let loadedMarkdown = '', markdownPositions = null, originalPositions = null;
   let stateFresh = false, recoveryDraft = null, runMode = null, runPolicy = null;
@@ -756,7 +756,9 @@
         row.reason_codes.every(code => typeof code === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/u.test(code)) &&
         released.some(value => value.document_id === row.document_id && (!value.name || value.name === row.name)));
     contentNotices = validNotices ? new Map(noticed.map(row => [row.document_id, row.reason_codes])) : null;
-    if (!contentNotices) filterMode = 'all';
+    if (raw() && filterMode === null) {
+      filterMode = documents.some(row => contentNotices?.has(row.document_id)) ? 'notices' : 'all';
+    }
     selected = new Set([...selected].filter(id => documents.some(row => row.document_id === id &&
       sameDocumentBinding(previousDocuments.get(id), row))));
     if (comparisonInvalidated) clearText();
@@ -1314,7 +1316,7 @@
       // post-ACK callback from the previous view cannot invalidate fresh state.
       const ownership = ++busyGeneration;
       completedExportReceipt = null; directResultsSupported = false;
-      batchId = id; bulkReviewProgress = null; pendingApproval = null; viewedBindings.clear(); confirmedCopy = null; completedCopyCount = 0; resultPublication = null; documents = []; contentNotices = null; sourceNoticeFacts = null; filterMode = 'notices'; runMode = null; runPolicy = null; processingComplete = false; stateFresh = false; selected.clear(); exportRequest = null; knownExport = null; pendingMetadata = null; exportFolderNeeded = exportPreparationPending; clearText(); renderUnavailable({}); renderReceipts(); render();
+      batchId = id; bulkReviewProgress = null; pendingApproval = null; viewedBindings.clear(); confirmedCopy = null; completedCopyCount = 0; resultPublication = null; documents = []; contentNotices = null; sourceNoticeFacts = null; filterMode = null; runMode = null; runPolicy = null; processingComplete = false; stateFresh = false; selected.clear(); exportRequest = null; knownExport = null; pendingMetadata = null; exportFolderNeeded = exportPreparationPending; clearText(); renderUnavailable({}); renderReceipts(); render();
       $('documents-run').textContent = `Lauf-ID: ${id}`; status('Private Dokumentprüfstände werden geladen …');
       try {
         if (!await reload() || batchId !== id || options.exportPreview !== true) return;
@@ -1332,7 +1334,7 @@
       } catch (error) {
         busy = false; controls(); showError(error, '', false, 'close_document_reviews'); return false;
       }
-      busy = false; loading = false; bulkReviewProgress = null; pendingApproval = null; viewedBindings.clear(); batchId = null; confirmedCopy = null; completedExportReceipt = null; completedCopyCount = 0; resultPublication = null; documents = []; contentNotices = null; filterMode = 'notices'; runMode = null; runPolicy = null; selected.clear(); exportRequest = null; knownExport = null; pendingMetadata = null; exportFolderNeeded = false;
+      busy = false; loading = false; bulkReviewProgress = null; pendingApproval = null; viewedBindings.clear(); batchId = null; confirmedCopy = null; completedExportReceipt = null; completedCopyCount = 0; resultPublication = null; documents = []; contentNotices = null; filterMode = null; runMode = null; runPolicy = null; selected.clear(); exportRequest = null; knownExport = null; pendingMetadata = null; exportFolderNeeded = false;
       directResultsSupported = false;
       if ($('document-export-dialog').open) $('document-export-dialog').close();
       clearText(); renderReceipts(); render(); return true;

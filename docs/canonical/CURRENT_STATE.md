@@ -1,6 +1,11 @@
 # Aktueller Iststand
 
-Stand: 30.11.2026 · 3.2.0-rc182 · Testversion veröffentlicht
+Stand: 30.11.2026 · 3.2.0-rc183 · Paketprüfung
+
+RC183 öffnet die freiwillige Markdown-Nachkorrektur mit allen verfügbaren
+Dateien, wenn keine bearbeitbare Datei einen Inhaltshinweis hat. Beim
+Schließen des Fensters warnt die geführte Prüfung vor dem Verlust
+vorgemerkter Eingaben.
 
 RC182 korrigiert die Ergebnisprüfung im Verlauf, die Anzeige unbestätigter
 Ergebnisstände und den Fensterschluss während der Nachbearbeitung. Die
