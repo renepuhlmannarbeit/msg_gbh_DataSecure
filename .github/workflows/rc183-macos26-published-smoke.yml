@@ -1,0 +1,42 @@
+name: RC183 published macOS 26 startup
+
+on:
+  push:
+    branches:
+      - codex/rc183-macos26-published-smoke
+    paths:
+      - .github/workflows/rc183-macos26-published-smoke.yml
+
+permissions:
+  contents: read
+
+jobs:
+  published-startup:
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ba490d1150eef49217ffb3379d78f6c01636b9c7
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22.23.2'
+      - name: Launch the published RC183 ZIP in the fresh regular profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$(git rev-parse HEAD)" == ba490d1150eef49217ffb3379d78f6c01636b9c7 ]]
+          [[ "$(uname -m)" == arm64 && "$(/usr/bin/sw_vers -productVersion)" == 26.* ]]
+          fixture="$(mktemp -d "${RUNNER_TEMP}/rc183-published.XXXXXXXX")"
+          archive="$fixture/rc183.zip"
+          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error \
+            --location --retry 2 --max-time 180 --output "$archive" \
+            'https://github.com/renepuhlmannarbeit/msg_gbh_DataSecure/releases/download/v3.2.0-rc183/DataSecure-Standalone-3.2.0-rc183-macos-arm64.zip'
+          printf '%s  %s\n' '637d92f6407db4f3d28192b41a93595495803c8c0980d1710787daba50d233a8' "$archive" \
+            | /usr/bin/shasum -a 256 --check --status
+          echo 'RC183_PUBLISHED_ZIP_SHA256_PASS'
+          /usr/bin/ditto -x -k "$archive" "$fixture/unpacked"
+          app="$fixture/unpacked/DataSecure-Standalone-3.2.0-rc183-macos-arm64/DataSecure Standalone.app"
+          bash tests/manual/standalone-macos-regular-start.sh --app "$app"
